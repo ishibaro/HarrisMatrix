@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Matriz de Harris</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.35.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="vendor/tabler/tabler-icons.min.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
+<script src="vendor/leaflet/leaflet.js"></script>
 <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
@@ -60,6 +60,7 @@
       <button onclick="goHome()" id="btn-home" class="icon sm" title="Home"><i class="ti ti-home"></i></button>
       <select class="lang-select" id="work-lang-select" onchange="setLang(this.value)"></select>
       <button onclick="toggleTheme()" id="btn-theme" class="icon sm"><i class="ti ti-moon" id="theme-icon"></i></button>
+      <button onclick="openSettings()" id="btn-set" class="icon sm"><i class="ti ti-settings"></i></button>
       <button onclick="openRefs()" class="icon sm"><i class="ti ti-license"></i></button>
     </div>
   </header>
@@ -92,6 +93,9 @@
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/matrix.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/matrixview.js"></script>
+<script src="js/uepicker.js"></script>
 <script src="js/views.js"></script>
 <script src="js/modals.js"></script>
 <script src="js/samples.js"></script>

@@ -131,7 +131,7 @@ label.field .lbl{display:block;font-size:11px;color:var(--text2);margin-bottom:3
 .sec-card.is-active{border-color:var(--coral);cursor:default}
 
 /* ── Map ── */
-#map-div{flex:1;min-height:300px}
+#map-div{flex:1;min-height:300px;isolation:isolate} /* keeps Leaflet layers (z-index up to 1000) below the app windows */
 
 /* ── v0.5: language select + logo ── */
 select.lang-select{background:var(--bg2);border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none}
@@ -139,3 +139,55 @@ select.lang-select:focus{border-color:var(--blue)}
 .home-logo-img{height:56px;margin-bottom:14px;object-fit:contain}
 .help-logo-img{height:28px;vertical-align:middle;margin-right:8px}
 .about-logo-img{height:40px;margin-bottom:8px}
+
+/* ── v0.7: matrix viewport ── */
+.mat-vp{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--bg);cursor:grab;touch-action:none;user-select:none;outline:none}
+.mat-vp:focus-visible{box-shadow:inset 0 0 0 2px var(--blue)}
+.mat-vp.dragging,.mat-vp.dragging *{cursor:grabbing!important}
+.mat-vp>svg:first-child{display:block;font-family:sans-serif}
+#pane-relmat:not(.rm-split) .mat-vp{height:70vh}
+.mat-ctl{position:absolute;right:12px;bottom:12px;display:flex;gap:2px;padding:3px;background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r);cursor:default}
+.mat-ctl button{border-color:transparent;min-height:28px;min-width:28px;justify-content:center}
+.mat-pct{min-width:50px!important;font-variant-numeric:tabular-nums}
+.mat-mini{position:absolute;left:12px;bottom:12px;background:var(--surface);border:0.5px solid var(--border2);border-radius:4px;cursor:pointer;touch-action:none}
+.mm-n{fill:var(--text3)}
+.mm-f{fill:var(--blue);fill-opacity:.15;stroke:var(--blue);stroke-width:1.5;vector-effect:non-scaling-stroke}
+/* zoomed out: names grow inside their box, lines keep a visible width */
+.mv-far .nt{font-size:var(--far);font-weight:600}
+.mv-far rect,.mv-far ellipse,.mv-far line,.mv-far path{vector-effect:non-scaling-stroke}
+.mv-tiny .mv-lbl{display:none}
+
+/* ── v0.7: unit picker ── */
+.ue-field{position:relative}
+.ue-field input{padding-right:30px;height:34px}
+.ue-field button{position:absolute;right:2px;top:2px;height:30px;width:28px;padding:0;justify-content:center;border:none;color:var(--text2)}
+.ue-cell{width:100%;justify-content:space-between;background:var(--bg2);border-color:var(--border);padding:7px 10px}
+.ue-cell span{overflow:hidden;text-overflow:ellipsis}
+.ue-cell i{color:var(--text3)}
+.ue-pk{position:fixed;z-index:200;display:flex;flex-direction:column;max-height:380px;background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.28);overflow:hidden}
+.ue-pk-q{margin:8px 8px 0;width:auto;flex-shrink:0}
+.ue-pk-sort{display:flex;gap:2px;padding:6px 8px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.ue-pk-sort button{border-color:transparent;color:var(--text2);font-size:11px;padding:4px 7px}
+.ue-pk-sort button.on{color:var(--text);background:var(--bg3)}
+.ue-pk-list{overflow-y:scroll;flex:1;min-height:0;max-height:300px;padding:4px}
+.ue-pk-row{display:flex;align-items:center;gap:7px;min-height:30px;padding:3px 7px;border-radius:5px;cursor:pointer;font-size:12px}
+.ue-pk-row:hover{background:var(--bg2)}
+.ue-pk-row.sel{background:rgba(59,139,212,.2)}
+.ue-pk-row b{font-weight:500;white-space:nowrap}
+.ue-pk-row .swatch{margin:0;width:12px;height:12px}
+.ue-pk-row .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)}
+.ue-pk-row .f{color:var(--text2);font-size:11px}
+.ue-pk-row.new{color:var(--blue)}
+.ue-pk-none{padding:14px;text-align:center;color:var(--text2);font-size:12px}
+.mv-tiny line{stroke-width:1}
+.ue-pk-list::-webkit-scrollbar{width:11px}
+.ue-pk-list::-webkit-scrollbar-track{background:var(--bg2)}
+.ue-pk-list::-webkit-scrollbar-thumb{background:var(--text3);border-radius:6px;border:2px solid var(--bg2)}
+
+/* ── v0.7: legend and settings ── */
+.mat-leg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 16px;border-bottom:0.5px solid var(--border);font-size:12px;color:var(--text2)}
+.mat-leg span{display:inline-flex;align-items:center;gap:5px}
+.set-h{font-size:13px;font-weight:500;margin:16px 0 6px}
+.set-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.set-row input{margin-top:2px}
+.set-row small{display:block;font-size:11px;color:var(--text2);margin-top:2px}

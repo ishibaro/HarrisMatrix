@@ -109,14 +109,13 @@ function buildRelPanel(an){
     <div style="background:var(--bg2);border-radius:var(--r-lg);padding:12px;margin-bottom:14px">
       <div style="display:grid;grid-template-columns:1fr 160px 1fr auto;gap:8px;align-items:end">
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('ue_origin')}</div>
-          <input list="ue-dl" id="new-ue1" placeholder="${t('name_num')}…" autocomplete="off"></div>
+          ${ueFieldHTML('new-ue1')}</div>
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('relation')}</div>
           <select id="new-rel">${RELACIONES.map(r=>`<option value="${r}">${relLabel(r)}</option>`).join('')}</select></div>
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('ue_dest')}</div>
-          <input list="ue-dl" id="new-ue2" placeholder="${t('name_num')}…" autocomplete="off"></div>
-        <button class="primary" onclick="addRelation()" style="height:34px"><i class="ti ti-plus"></i> ${t('add')}</button>
+          ${ueFieldHTML('new-ue2')}</div>
+        <button class="primary" id="new-add" onclick="addRelation()" style="height:34px"><i class="ti ti-plus"></i> ${t('add')}</button>
       </div>
-      <datalist id="ue-dl">${activeSecUEs().map(u=>`<option value="${esc(u.nombre)}">`).join('')}</datalist>
     </div>`;
   if(!secRels.length){h+=`<div class="empty"><i class="ti ti-arrows-join"></i><span>${t('no_rels')}</span></div>`;}
   else{
@@ -135,9 +134,9 @@ function buildRelPanel(an){
       else if(isRed&&!filterRedundant)marker='<span title="redundante" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>';
       h+=`<tr style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
         <td style="padding:4px 8px;color:var(--text3);font-size:11px">${i+1}${marker}</td>
-        <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','ue1_id',this.value)">${secUESelect(r.ue1_id)}</select></td>
+        <td style="padding:4px 8px">${ueCellHTML(r.id,'ue1_id',r.ue1_id)}</td>
         <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','tipo',this.value)">${RELACIONES.map(x=>`<option value="${x}"${x===r.tipo?' selected':''}>${relLabel(x)}</option>`).join('')}</select></td>
-        <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','ue2_id',this.value)">${secUESelect(r.ue2_id)}</select></td>
+        <td style="padding:4px 8px">${ueCellHTML(r.id,'ue2_id',r.ue2_id)}</td>
         <td style="padding:4px 8px"><button class="danger sm icon" onclick="deleteRel('${r.id}')"><i class="ti ti-trash"></i></button></td>
       </tr>`;
     });
@@ -146,20 +145,19 @@ function buildRelPanel(an){
   h+=`</div>`;return h;
 }
 
-function buildMatPanel(an){
-  const r=buildMatrixSVG(an);
+function buildMatPanel(an,r){
   const sec=secById(activeSecId);
   let h=`<div style="padding:9px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <span style="font-size:11px;color:var(--text2)"><i class="ti ti-layers-subtract" style="color:var(--coral)"></i> ${esc(sec?.nombre||'—')}</span>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${filterRedundant?'checked':''} onchange="filterRedundant=this.checked;render()" style="width:auto;accent-color:var(--blue)"> ${t('hide_red')}</label>
-    <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${useColors?'checked':''} onchange="useColors=this.checked;render()" style="width:auto;accent-color:var(--blue)"> ${t('use_colors')}</label>
+    <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${useColors?'checked':''} onchange="setPref('colors',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('use_colors')}</label>
+    <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${PREFS.byType?'checked':''} onchange="setPref('byType',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('by_type')}</label>
     <div style="flex:1"></div>
     <button class="sm" onclick="exportSVG()"><i class="ti ti-download"></i> SVG</button>
     <button class="sm" onclick="exportPNG()"><i class="ti ti-photo"></i> PNG</button>
   </div>
-  <div style="padding:16px;overflow:auto;flex:1">
-    ${r?`<svg id="matrix-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r.W} ${r.H}" width="${r.W}" height="${r.H}" style="display:block;font-family:sans-serif">${r.content}</svg>`:`<div class="empty"><i class="ti ti-binary-tree"></i><span>${t('mat_empty')}</span></div>`}
-  </div>`;
+  ${r&&PREFS.byType?`<div class="mat-leg">${matrixLegend(an).map(l=>`<span><svg width="42" height="24" viewBox="-7 -6 80 44" aria-hidden="true">${shapeSVG(l.kind,0,0,'none',l.kind==='corte'?CC:'var(--text2)',2.5)}</svg>${l.label}</span>`).join('')}</div>`:''}
+  ${r?matViewHTML(r):`<div class="empty"><i class="ti ti-binary-tree"></i><span>${t('mat_empty')}</span></div>`}`;
   return h;
 }
 
@@ -171,38 +169,38 @@ function toggleCollapse(side){
   render();
 }
 
+let splitRatio=null; // kept across renders
+function applySplit(){
+  const left=document.getElementById('rm-left'),right=document.getElementById('rm-right');
+  if(!left||!right||splitRatio===null||leftCollapsed||rightCollapsed)return;
+  left.style.flex=`0 0 ${splitRatio*100}%`;
+  right.style.flex=`0 0 calc(${(1-splitRatio)*100}% - 12px)`;
+}
 function initDrag(){
-  const handle=document.getElementById('rm-handle');
-  const left=document.getElementById('rm-left');
-  const right=document.getElementById('rm-right');
-  if(!handle||!left||!right)return;
-  let dragging=false,startX=0,startRatio=0;
+  const handle=document.getElementById('rm-handle'),left=document.getElementById('rm-left');
+  if(!handle||!left)return;
   handle.addEventListener('mousedown',e=>{
-    if(e.target.classList.contains('split-collapse-btn'))return;
-    dragging=true;startX=e.clientX;
-    const total=left.parentElement.offsetWidth;
-    startRatio=left.offsetWidth/total;
+    if(e.target.classList.contains('split-collapse-btn')||leftCollapsed||rightCollapsed)return;
+    const total=handle.parentElement.offsetWidth,startX=e.clientX,r0=left.offsetWidth/total;
+    const move=ev=>{splitRatio=Math.max(0.2,Math.min(0.8,r0+(ev.clientX-startX)/total));applySplit();};
+    const up=()=>{document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);};
+    document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);
     e.preventDefault();
   });
-  document.addEventListener('mousemove',e=>{
-    if(!dragging)return;
-    const container=handle.parentElement;
-    const dx=e.clientX-startX;
-    const ratio=Math.max(0.2,Math.min(0.8,startRatio+dx/container.offsetWidth));
-    left.style.flex=`0 0 ${ratio*100}%`;
-    right.style.flex=`0 0 calc(${(1-ratio)*100}% - 12px)`;
-  });
-  document.addEventListener('mouseup',()=>{dragging=false;});
 }
 
 function renderRelmat(an){
   const pane=document.getElementById('pane-relmat');
   if(!activeSecId){noSecPane(pane);return;}
+  closeUEPicker();
+  const r=buildMatrixSVG(an);
+  const oldLeft=document.getElementById('rm-left'),keep=oldLeft?oldLeft.scrollTop:0; // edits must not jump back to the top
   const mobile=window.innerWidth<1024;
   if(mobile){
     pane.classList.remove('rm-split');
     pane.style.display='block';pane.style.overflow='auto';
-    pane.innerHTML=buildRelPanel(an)+`<div style="border-top:2px solid var(--border)">${buildMatPanel(an)}</div>`;
+    pane.innerHTML=buildRelPanel(an)+`<div style="border-top:2px solid var(--border)">${buildMatPanel(an,r)}</div>`;
+    initMatrixView(r);
     return;
   }
   // Desktop: side by side
@@ -220,9 +218,11 @@ function renderRelmat(an){
       <button class="split-collapse-btn" onclick="toggleCollapse('right')" title="${rc?'Expand':'Collapse'}">${rArrow}</button>
     </div>
     <div id="rm-right" class="split-right" style="${rc?'display:none':'flex:1'}">
-      ${buildMatPanel(an)}
+      ${buildMatPanel(an,r)}
     </div>`;
-  setTimeout(initDrag,0);
+  applySplit();initDrag();
+  document.getElementById('rm-left').scrollTop=keep;
+  initMatrixView(r);
 }
 
 // ── Mapa ────────────────────────────────────────────────────
@@ -300,6 +300,8 @@ function helpES(){return`
   <tr><td><code>Sin contacto</code></td><td>No hay relación física directa</td><td>No physical relationship</td></tr>
 </table>
 
+<h3>Símbolos por tipo y configuración</h3>
+<p>Con <strong>Ver por tipo</strong>, cada unidad usa un símbolo de diagrama de flujo según su tipo: depósito, rectángulo; relleno, documento; piso, romboide; muro, rectángulo con doble borde lateral; columna, cilindro; derrumbe, rectángulo con la parte superior inclinada; corte y fosa, elipse. Los demás tipos se dibujan como depósito. En <strong>Configuración</strong> (engrane) decides si las líneas llevan flecha.</p>
 <h3>Diagnóstico</h3>
 <p>Analiza la consistencia del grafo en tiempo real: errores (ciclos, duplicados), advertencias (redundancias, unidades sin relaciones, roca madre fuera de posición) y estadísticas de la sección.</p>
 
@@ -363,6 +365,9 @@ function helpEN(){return`
   <tr><td><code>Contemporary with</code></td><td>A and B formed at the same time</td><td>Contemporánea</td></tr>
   <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
 </table>
+<h3>Symbols by type and settings</h3>
+<p>With <strong>View by type</strong>, each unit uses a flowchart symbol for its type: deposit, rectangle; fill, document; floor, parallelogram; wall, rectangle with double side borders; column, cylinder; tumble, rectangle with a slanted top; cut and pit, ellipse. Other types are drawn as deposits. In <strong>Settings</strong> (gear) you choose whether lines have arrows.</p>
+
 <h2>Keyboard shortcuts</h2>
 <table>
   <tr><th>Shortcut</th><th>Action</th></tr>

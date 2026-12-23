@@ -5,6 +5,37 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.7.0] — en desarrollo
+
+### Nuevo
+- **Zoom y arrastre en la matriz**: rueda o pellizco para acercar hacia el
+  cursor, arrastrar para moverse (también sobre una UE), Mayús + rueda para ir
+  de lado, y botones para acercar, alejar, 100 % y ver toda la matriz. Teclado:
+  + − 0 1 y flechas. Un mapa pequeño muestra qué parte se ve. Cada sección
+  recuerda su vista. De lejos, los nombres crecen dentro de su caja.
+- **Buscador de UE con lista** en origen y destino: barra de desplazamiento,
+  búsqueda por nombre o etiqueta, y orden por nombre, creación o posición
+  estratigráfica, en ambos sentidos. Sustituye también las listas de la tabla.
+
+- **Ver por tipo**: símbolos de diagrama de flujo en la matriz. Depósito,
+  rectángulo; relleno, documento; piso, romboide; muro, proceso predefinido;
+  columna, cilindro; derrumbe, entrada manual; corte y fosa, elipse. Incluye leyenda, también en SVG y PNG.
+- **Configuración** (engrane): líneas con o sin flecha, ver por tipo, colores,
+  tema e idioma. Se recuerda en cada computadora.
+
+### Corregido
+- La app ya no necesita internet para mostrar los iconos ni para abrir el mapa
+  (el mapa de fondo de OpenStreetMap sí lo necesita).
+- Las ventanas de la app ya no quedan debajo del mapa.
+- El nombre de una UE se lee sobre cualquier color, en tema claro y oscuro.
+- Las líneas de las etiquetas ya no cruzan los nombres de otras UE en pantalla.
+- Al editar una relación, la lista ya no salta al inicio ni se pierde el ancho
+  de los paneles.
+- La exportación a PNG reduce la resolución si la matriz es demasiado grande
+  para el tamaño máximo de imagen.
+
+---
+
 ## [0.6.2] — 2026-11-02
 
 ### Nuevo

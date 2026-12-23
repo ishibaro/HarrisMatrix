@@ -128,14 +128,46 @@ function wrapName(name,avail){
   if(!fit(rest)){let m=0;while(m<rest.length&&fit(rest.slice(0,m+1)+'…'))m++;rest=rest.slice(0,m)+'…';cutFlag=true;}
   return{lines:[l1,rest],fs,cut:cutFlag};
 }
-function nodeTextSVG(name,cx,cy,fill,isEllipse){
-  const w=wrapName(name,isEllipse?NW-4:NW-10),full=esc(String(name==null?'':name));
+// Black or white, whichever reads better on a unit's own colour.
+function _lum(hex){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'');if(!m)return null;const c=m.slice(1).map(h=>{const v=parseInt(h,16)/255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+function inkOn(hex,prefer){
+  const l=_lum(hex);if(l===null)return prefer||'var(--text)';
+  const p=prefer?_lum(prefer):null;if(p!==null&&(Math.max(l,p)+0.05)/(Math.min(l,p)+0.05)>=4.5)return prefer;
+  return l>0.179?'#1f1f1d':'#ffffff';
+}
+function nodeTextSVG(name,cx,cy,fill,avail,far){
+  const w=wrapName(name,avail),full=esc(String(name==null?'':name));
   const tt=(w.cut||w.lines.length>1)?`<title>${full}</title>`:'';
   const base=`text-anchor="middle" dominant-baseline="central" font-size="${w.fs}" font-weight="500" fill="${fill}"`;
-  if(w.lines.length===1)return `${tt}<text x="${cx}" y="${cy}" ${base}>${esc(w.lines[0])}</text>`;
+  // far = largest size at which the name still fits its box, used when zoomed out
+  const fz=far?` class="nt" style="--far:${Math.min(24,w.fs*avail/Math.max(1,_tw(w.lines[0],w.fs))).toFixed(1)}px"`:'';
+  if(w.lines.length===1)return `${tt}<text x="${cx}" y="${cy}"${fz} ${base}>${esc(w.lines[0])}</text>`;
   return `${tt}<text x="${cx}" y="${cy-6}" ${base}>${esc(w.lines[0])}</text><text x="${cx}" y="${cy+6}" ${base}>${esc(w.lines[1])}</text>`;
 }
 
+// ── Shapes: flowchart symbols by type of unit ──────────────
+// All fit the same box, so layout and connectors do not depend on them.
+// With "view by type" off, only cuts differ (ellipse), as in earlier versions.
+const TYPE_SHAPE={Relleno:'relleno',Muro:'muro',Piso:'piso',Columna:'columna',Derrumbe:'derrumbe'};
+const SHAPE_TEXT={deposito:NW-10,corte:NW-4,relleno:NW-10,muro:NW-18,piso:NW-12,columna:NW-10,derrumbe:NW-10};
+const SHAPE_DY={relleno:-2,columna:3,derrumbe:1}; // centres the name in the usable part of the symbol
+function shapeOf(tipo){return isCorteType(tipo||'')?'corte':(PREFS.byType&&TYPE_SHAPE[tipo])||'deposito';}
+function shapeSVG(kind,x,y,fill,stroke,sw){
+  const a=`fill="${fill}" stroke="${stroke}" stroke-width="${sw}"`,r=x+NW,b=y+NH,cx=x+NW/2;
+  if(kind==='corte')return `<ellipse cx="${cx}" cy="${y+NH/2}" rx="${NW/2+5}" ry="${NH/2+4}" ${a}/>`;
+  if(kind==='relleno')return `<path d="M${x} ${y}H${r}V${b}Q${x+NW*0.75} ${b-9} ${cx} ${b}T${x} ${b}Z" stroke-linejoin="round" ${a}/>`;         // document
+  if(kind==='piso')return `<path d="M${x+5} ${y}H${r+5}L${r-5} ${b}H${x-5}Z" stroke-linejoin="round" ${a}/>`;                                   // input/output
+  if(kind==='columna')return `<path d="M${x} ${y+4}A${NW/2} 4 0 0 1 ${r} ${y+4}V${b-4}A${NW/2} 4 0 0 1 ${x} ${b-4}Z" ${a}/><path d="M${x} ${y+4}A${NW/2} 4 0 0 0 ${r} ${y+4}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`; // cylinder
+  if(kind==='derrumbe')return `<path d="M${x} ${y+6}L${r} ${y-6}V${b}H${x}Z" stroke-linejoin="round" ${a}/>`;                                  // manual input
+  if(kind==='muro')return `<rect x="${x}" y="${y}" width="${NW}" height="${NH}" ${a}/><path d="M${x+6} ${y}V${b}M${r-6} ${y}V${b}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`; // predefined process
+  return `<rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="4" ${a}/>`;
+}
+// Which symbols the current matrix uses: [{kind,label}]. Empty when not viewing by type.
+function matrixLegend(an){
+  if(!PREFS.byType)return[];
+  const used=new Set(an.layout.named.map(n=>shapeOf(an.typeOf[n])));
+  return ['deposito','relleno','derrumbe','piso','muro','columna','corte'].filter(k=>used.has(k)).map(kind=>({kind,label:t('shape_'+kind)}));
+}
 function buildMatrixSVG(an,opts={}){
   const transparent=opts.transparent||false,colors=opts.colors!==undefined?opts.colors:useColors;
   const{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,redundantIds}=an;
@@ -145,13 +177,14 @@ function buildMatrixSVG(an,opts={}){
   const maxLvl=Math.max(...named.map(n=>nodeLevel.get(n)));
   let minC=Infinity,maxC=-Infinity;colOf.forEach(c=>{minC=Math.min(minC,c);maxC=Math.max(maxC,c);});
   const numCols=maxC-minC+1;
-  const LA=180,W=Math.max(numCols*(NW+HGAP)-HGAP+MX*2,300)+LA,H=(maxLvl+1)*(NH+VGAP)-VGAP+MY*2+28;
+  const LA=180;let W=Math.max(numCols*(NW+HGAP)-HGAP+MX*2,300)+LA,H=(maxLvl+1)*(NH+VGAP)-VGAP+MY*2+28;
   function gcx(c){return MX+(c-minC)*(NW+HGAP)}
   const pos=new Map();
   byLvl.forEach((g,lvl)=>{const y=MY+lvl*(NH+VGAP);g.forEach(n=>{const x=gcx(colOf.get(n));pos.set(n,{x,y,cx:x+NW/2,cy:y+NH/2});});});
   const activeEdges=filterRedundant?edges.filter(e=>!redundantIds.has(e.relId)):edges;
   const childrenOf=new Map();
   activeEdges.forEach(e=>{if(e.type!=='sobre')return;const p1=pos.get(e.u1),p2=pos.get(e.u2);if(!p1||!p2||Math.abs(p1.cy-p2.cy)<5)return;if(!childrenOf.has(e.u1))childrenOf.set(e.u1,[]);childrenOf.get(e.u1).push(e.u2);});
+  const AR=PREFS.arrows?' marker-end="url(#ab)"':'',GP=PREFS.arrows?4:0;
   const dFill=transparent?'transparent':'var(--node-fill)';
   const dText=transparent?'#1f1f1d':'var(--text)';
   const dText2=transparent?'#6a6a64':'var(--text2)';
@@ -175,12 +208,12 @@ function buildMatrixSVG(an,opts={}){
       // Single child: straight line or L-jog
       const{cp,tc}=cd[0];const yEnt=cp.y-(tc?5:0);
       if(Math.abs(pp.cx-cp.cx)<3){
-        p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${yEnt-4}" stroke="${CB}" stroke-width="1.5" marker-end="url(#ab)"/>`);
+        p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${yEnt-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
       }else{
         const mid=yExit+Math.round(VGAP*0.45);
         p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${mid}" stroke="${CB}" stroke-width="1.5"/>`);
         p.push(`<line x1="${pp.cx}" y1="${mid}" x2="${cp.cx}" y2="${mid}" stroke="${CB}" stroke-width="1.5"/>`);
-        p.push(`<line x1="${cp.cx}" y1="${mid}" x2="${cp.cx}" y2="${yEnt-4}" stroke="${CB}" stroke-width="1.5" marker-end="url(#ab)"/>`);
+        p.push(`<line x1="${cp.cx}" y1="${mid}" x2="${cp.cx}" y2="${yEnt-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
       }
       return;
     }
@@ -200,9 +233,12 @@ function buildMatrixSVG(an,opts={}){
       // Sort by level (topmost first), draw only one drop per cx column
       group.sort((a,b)=>a.yTop-b.yTop);
       const{cp,yTop}=group[0];
-      if(yTop>jogY+4)p.push(`<line x1="${cp.cx}" y1="${jogY}" x2="${cp.cx}" y2="${yTop-4}" stroke="${CB}" stroke-width="1.5" marker-end="url(#ab)"/>`);
+      if(yTop>jogY+4)p.push(`<line x1="${cp.cx}" y1="${jogY}" x2="${cp.cx}" y2="${yTop-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
     });
   });
+  // Labels and their leader lines go under the nodes, so they never cross out a name
+  const rxmx=Math.max(...named.map(n=>(pos.get(n)||{x:0}).x+NW)),lx=rxmx+22;
+  named.forEach(n=>{const u=ueById(n);if(!u||!u.etiqueta)return;const q=pos.get(n);if(!q)return;const nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);p.push(`<text x="${lx}" y="${q.cy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic" class="mv-lbl">${esc(u.etiqueta)}</text>`);});
   // Nodes - clickable for popup
   const sorted=[...named].sort((a,b)=>(isCorteType(typeOf[a]||'')?1:0)-(isCorteType(typeOf[b]||'')?1:0));
   sorted.forEach(n=>{
@@ -210,13 +246,18 @@ function buildMatrixSVG(an,opts={}){
     const u=ueById(n),fillColor=(colors&&u&&u.color)?u.color:dFill;
     const isC=isCorteType(typeOf[n]||'');
     const click=opts.static?'':`onclick="openUEPopup('${n}')" style="cursor:pointer"`;
+    const own=fillColor!==dFill,far=!transparent&&!opts.static;
     const hi=!!(opts.highlight&&opts.highlight.has(n));
-    if(isC){p.push(`<g ${click}><ellipse cx="${q.cx}" cy="${q.cy}" rx="${NW/2+5}" ry="${NH/2+4}" fill="${fillColor}" stroke="${hi?HL:CC}" stroke-width="${hi?3:1.5}"/>${nodeTextSVG(nameOf[n],q.cx,q.cy,CC,true)}</g>`);}
-    else{p.push(`<g ${click}><rect x="${q.x}" y="${q.y}" width="${NW}" height="${NH}" rx="4" fill="${fillColor}" stroke="${hi?HL:dBrd2}" stroke-width="${hi?3:1}"/>${nodeTextSVG(nameOf[n],q.cx,q.cy,dText,false)}</g>`);}
+    const kind=shapeOf(typeOf[n]),ink=own?inkOn(fillColor,isC?CC:undefined):isC?CC:dText;
+    p.push(`<g ${click}>${shapeSVG(kind,q.x,q.y,fillColor,hi?HL:isC?CC:PREFS.byType?dText3:dBrd2,hi?3:isC?1.5:1)}${nodeTextSVG(nameOf[n],q.cx,q.cy+(SHAPE_DY[kind]||0),ink,SHAPE_TEXT[kind],far)}</g>`);
   });
-  const rxmx=Math.max(...named.map(n=>(pos.get(n)||{x:0}).x+NW)),lx=rxmx+22;
-  named.forEach(n=>{const u=ueById(n);if(!u||!u.etiqueta)return;const q=pos.get(n);if(!q)return;const nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);p.push(`<text x="${lx}" y="${q.cy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic">${u.etiqueta}</text>`);});
-  return{content:p.join(''),W,H};
+  // Exports carry their own legend; on screen it sits above the drawing
+  if(opts.legend){const lg=matrixLegend(an);if(lg.length){
+    const per=Math.max(1,Math.floor((W-MX)/190));
+    lg.forEach((l,i)=>{const x=(MX+(i%per)*190)/0.6,y=(H+Math.floor(i/per)*30)/0.6;p.push(`<g transform="scale(0.6)">${shapeSVG(l.kind,x,y,dFill,l.kind==='corte'?CC:dText2,1.5)}</g><text x="${x*0.6+50}" y="${y*0.6+10}" dominant-baseline="central" font-size="11" fill="${dText2}">${esc(l.label)}</text>`);});
+    H+=Math.ceil(lg.length/per)*30+10;
+  }}
+  return{content:p.join(''),W,H,pos};
 }
 
 // ── Popup: click on matrix node ────────────────────────────

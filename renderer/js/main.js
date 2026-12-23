@@ -100,6 +100,7 @@ function render(){
   document.querySelector('#btn-open .btn-lbl').textContent=t('open_file');
   const wsel=document.getElementById('work-lang-select');
   if(wsel)wsel.value=LANG;
+  const bs=document.getElementById('btn-set');bs.title=t('settings');bs.setAttribute('aria-label',t('settings'));
   renderSecSelector();
   // Pane
   if(currentTab==='secciones')renderSecciones();
@@ -217,15 +218,15 @@ async function newProject(){
 
 // ── Matrix export ──────────────────────────────────────────
 function exportSVG(){
-  const an=analyze(),r=buildMatrixSVG(an,{transparent:true,colors:useColors});if(!r)return;
+  const an=analyze(),r=buildMatrixSVG(an,{transparent:true,colors:useColors,legend:true});if(!r)return;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r.W} ${r.H}" width="${r.W}" height="${r.H}" style="font-family:sans-serif">${r.content}</svg>`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='matriz_harris.svg';a.click();
 }
 function exportPNG(){
-  const an=analyze(),r=buildMatrixSVG(an,{transparent:true,colors:useColors});if(!r)return;
+  const an=analyze(),r=buildMatrixSVG(an,{transparent:true,colors:useColors,legend:true});if(!r)return;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r.W} ${r.H}" width="${r.W}" height="${r.H}" style="font-family:sans-serif">${r.content}</svg>`;
   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=r.W*2;c.height=r.H*2;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.drawImage(img,0,0);URL.revokeObjectURL(url);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='matriz_harris.png';a.click();};img.src=url;
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const z=Math.min(2,16000/r.W,16000/r.H,Math.sqrt(2.4e8/(r.W*r.H)));c.width=r.W*z;c.height=r.H*z;const ctx=c.getContext('2d');ctx.scale(z,z);ctx.drawImage(img,0,0);URL.revokeObjectURL(url);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='matriz_harris.png';a.click();};img.src=url;
 }
 
 // ── Theme / Language ───────────────────────────────────────
