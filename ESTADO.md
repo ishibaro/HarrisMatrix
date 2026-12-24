@@ -29,7 +29,7 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
       creación o estratigrafía.
 - [x] Avisar antes de que "Ver ejemplo" o "Abrir" reemplacen el proyecto.
 - [x] Corregir las etiquetas que se enciman.
-- [ ] Subir el número de versión en `package.json`, `APP_VERSION` y README.
+- [x] Subir el número de versión en `package.json`, `APP_VERSION` y README.
 - [ ] Probar los instaladores en Windows y Mac.
 
 ## Después

@@ -2,7 +2,7 @@
 
 **A desktop editor for stratigraphic recording. Describe the relationships between stratigraphic units and the Harris Matrix is computed for you.**
 
-*Version 0.6.2 · [Versión en español](#español)*
+*Version 0.7.0 · [Versión en español](#español)*
 
 ![Screenshot](docs/screenshot.png)
 
@@ -19,6 +19,11 @@ HM is an stratigraphic units composer that helps you build Harris Matrix. Instea
 - Interface in English and Spanish. More languages can be added with a single JSON file in `renderer/lang/`.
 - **Samples** (C14 BP, error, material, x/y/z) attached to each stratigraphic unit, with nominal CE/BCE and HE/BH dates (uncalibrated, approximate).
 - **Automatic horizontal layout** of the matrix. To place a unit elsewhere, put it above/below another unit or between two, with a live preview.
+- **Zoom and pan** in the matrix, with an overview map and keyboard shortcuts.
+- **Units as cards, a list or levels**, sorted by name, creation or stratigraphy, next to a schematic column of layers.
+- **Symbols by type of unit** (fill, floor, wall, cut…), with a legend and optional hatching, also in SVG and PNG exports.
+- Three styles (Strata, Cut and Classic), each with a light and a dark theme.
+- Works offline. Only the OpenStreetMap background of the map needs an internet connection.
 - **GeoPackage export (.gpkg)** for QGIS: project, excavation units, stratigraphic units, samples and relationships.
 - Includes Harris's Figure 12 and extra cases as a worked example.
 
@@ -58,7 +63,7 @@ The result is created in `dist/`.
 
 ## Feedback
 
-This is an early version (0.6.2). Bug reports and suggestions are very welcome.
+This is an early version (0.7.0). Bug reports and suggestions are very welcome.
 
 ## License
 
@@ -84,6 +89,11 @@ HM es un gestor de unidades estratigráficas que puede producir matrices de Harr
 - Interfaz en español e inglés. Se pueden añadir más idiomas con un solo archivo JSON en `renderer/lang/`.
 - **Muestras** (C14 BP, error, material, x/y/z) vinculadas a cada unidad estratigráfica, con fechas nominales CE/BCE y HE/BH (sin calibrar, aproximadas).
 - **Posición horizontal automática** en la matriz. Para colocar una unidad en otro lugar, ponla sobre/bajo otra unidad o entre dos, con vista previa en vivo.
+- **Zoom y arrastre** en la matriz, con mapa pequeño y atajos de teclado.
+- **Unidades en tarjetas, lista o niveles**, ordenadas por nombre, creación o estratigrafía, junto a una columna esquemática de estratos.
+- **Símbolos por tipo de unidad** (relleno, piso, muro, corte…), con leyenda y achurado opcional, también al exportar a SVG y PNG.
+- Tres estilos (Estratos, Corte y Clásico), cada uno con tema claro y oscuro.
+- Funciona sin internet. Solo el fondo de OpenStreetMap del mapa necesita conexión.
 - **Exportación a GeoPackage (.gpkg)** para QGIS: proyecto, unidades de excavación, unidades estratigráficas, muestras y relaciones.
 - Incluye la Figura 12 de Harris y casos adicionales como ejemplo.
 
@@ -123,7 +133,7 @@ El resultado se crea en `dist/`.
 
 ### Comentarios
 
-Es una versión temprana (0.6.2). Los reportes de errores y sugerencias son muy bienvenidos.
+Es una versión temprana (0.7.0). Los reportes de errores y sugerencias son muy bienvenidos.
 
 ### Licencia
 
