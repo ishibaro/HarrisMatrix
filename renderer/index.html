@@ -8,13 +8,16 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <script src="vendor/leaflet/leaflet.js"></script>
 <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/estratos.css">
+<script>/* set the look before the first paint */(function(d){var s="estratos";try{var p=JSON.parse(localStorage.getItem("harris-prefs"));if(p&&p.style==="clasico")s="clasico";d.setAttribute("data-theme",localStorage.getItem("harris-theme")||"dark");}catch(e){}d.setAttribute("data-style",s);})(document.documentElement)</script>
 </head>
 <body>
 <!-- ── Home screen ── -->
 <div id="home-screen" class="active">
+  <div id="home-es"></div>
   <img src="img/logo.svg" class="home-logo-img" alt="" onerror="this.style.display='none'">
   <div class="home-logo">Matriz de Harris</div>
-  <div class="home-sub" id="home-sub">editor estratigráfico · v0.6.2</div>
+  <div class="home-sub" id="home-sub">editor estratigráfico </div>
   <div class="home-cards">
     <div class="home-card" onclick="startNewProjectFlow()">
       <i class="ti ti-folder-plus card-icon"></i>
@@ -46,6 +49,7 @@
 
 <!-- ── Work area ── -->
 <div id="work-area" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+  <aside id="side"></aside>
   <header>
     <span class="brand" id="ui-title">Matriz de Harris</span>
     <div class="hdr-sep"></div>
@@ -93,6 +97,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/matrix.js"></script>
+<script src="js/estratos.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/matrixview.js"></script>
 <script src="js/uepicker.js"></script>

@@ -21,7 +21,20 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   rectángulo; relleno, documento; piso, romboide; muro, proceso predefinido;
   columna, cilindro; derrumbe, entrada manual; corte y fosa, elipse. Incluye leyenda, también en SVG y PNG.
 - **Configuración** (engrane): líneas con o sin flecha, ver por tipo, colores,
-  tema e idioma. Se recuerda en cada computadora.
+  estilo, tema e idioma. Se recuerda en cada computadora.
+- **Estilo "Estratos"**, el nuevo aspecto predeterminado, con tema claro y
+  oscuro. El aspecto anterior sigue disponible, sin cambios: Configuración >
+  Estilo > Clásico. En "Estratos":
+  - Pantalla de inicio nueva, con "Continuar" para volver al proyecto abierto.
+  - Las secciones van en una barra lateral, cada una con una columna de sus
+    estratos en orden y con su color. Con más de seis aparece un buscador.
+  - Al hacer clic en una UE de la matriz, su ficha se abre al lado y se
+    resaltan sus líneas y relaciones. En ventanas angostas sigue la ventana
+    emergente.
+  - La matriz se dibuja sobre papel milimétrico.
+- **Archivo de ejemplo grande** (`renderer/data/ejemplo-monte-tlaloc.harris.json`):
+  5 secciones, 334 UE (300 en una sola) y 65 muestras. **Es ficticio**: solo
+  sirve para mostrar y probar el programa. Por ahora se abre con "Abrir".
 
 ### Corregido
 - La app ya no necesita internet para mostrar los iconos ni para abrir el mapa

@@ -107,7 +107,7 @@ function buildRelPanel(an){
   let h=`<div style="padding:14px 16px">
     <div style="font-size:12px;color:var(--text2);margin-bottom:12px">${t('rel_intro')}</div>
     <div style="background:var(--bg2);border-radius:var(--r-lg);padding:12px;margin-bottom:14px">
-      <div style="display:grid;grid-template-columns:1fr 160px 1fr auto;gap:8px;align-items:end">
+      <div class="rel-new" style="display:grid;grid-template-columns:1fr 160px 1fr auto;gap:8px;align-items:end">
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('ue_origin')}</div>
           ${ueFieldHTML('new-ue1')}</div>
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('relation')}</div>
@@ -119,7 +119,7 @@ function buildRelPanel(an){
     </div>`;
   if(!secRels.length){h+=`<div class="empty"><i class="ti ti-arrows-join"></i><span>${t('no_rels')}</span></div>`;}
   else{
-    h+=`<table style="width:100%;border-collapse:collapse"><thead><tr style="font-size:11px;color:var(--text2)">
+    h+=`<table class="rel-table" style="width:100%;border-collapse:collapse"><thead><tr style="font-size:11px;color:var(--text2)">
       <th style="padding:5px 8px;width:28px">#</th>
       <th style="padding:5px 8px">${t('ue_origin')}</th>
       <th style="padding:5px 8px;width:190px">${t('relation')}</th>
@@ -132,7 +132,7 @@ function buildRelPanel(an){
       if(an.selfIds.has(r.id))marker='<span title="auto-ref" style="margin-left:4px">‼️</span>';
       else if(an.dupIds.has(r.id))marker='<span title="duplicado" style="margin-left:4px">❗</span>';
       else if(isRed&&!filterRedundant)marker='<span title="redundante" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>';
-      h+=`<tr style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
+      h+=`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
         <td style="padding:4px 8px;color:var(--text3);font-size:11px">${i+1}${marker}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue1_id',r.ue1_id)}</td>
         <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','tipo',this.value)">${RELACIONES.map(x=>`<option value="${x}"${x===r.tipo?' selected':''}>${relLabel(x)}</option>`).join('')}</select></td>
@@ -148,7 +148,7 @@ function buildRelPanel(an){
 function buildMatPanel(an,r){
   const sec=secById(activeSecId);
   let h=`<div style="padding:9px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <span style="font-size:11px;color:var(--text2)"><i class="ti ti-layers-subtract" style="color:var(--coral)"></i> ${esc(sec?.nombre||'—')}</span>
+    <span class="mat-sec" style="font-size:11px;color:var(--text2)"><i class="ti ti-layers-subtract" style="color:var(--coral)"></i> ${esc(sec?.nombre||'—')}</span>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${filterRedundant?'checked':''} onchange="filterRedundant=this.checked;render()" style="width:auto;accent-color:var(--blue)"> ${t('hide_red')}</label>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${useColors?'checked':''} onchange="setPref('colors',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('use_colors')}</label>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${PREFS.byType?'checked':''} onchange="setPref('byType',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('by_type')}</label>
@@ -156,7 +156,7 @@ function buildMatPanel(an,r){
     <button class="sm" onclick="exportSVG()"><i class="ti ti-download"></i> SVG</button>
     <button class="sm" onclick="exportPNG()"><i class="ti ti-photo"></i> PNG</button>
   </div>
-  ${r&&PREFS.byType?`<div class="mat-leg">${matrixLegend(an).map(l=>`<span><svg width="42" height="24" viewBox="-7 -6 80 44" aria-hidden="true">${shapeSVG(l.kind,0,0,'none',l.kind==='corte'?CC:'var(--text2)',2.5)}</svg>${l.label}</span>`).join('')}</div>`:''}
+  ${r&&PREFS.byType?`<div class="mat-leg">${matrixLegend(an).map(l=>`<span><svg width="42" height="24" viewBox="-7 -6 80 44" aria-hidden="true">${legendIcon(l.kind)}</svg>${l.label}</span>`).join('')}</div>`:''}
   ${r?matViewHTML(r):`<div class="empty"><i class="ti ti-binary-tree"></i><span>${t('mat_empty')}</span></div>`}`;
   return h;
 }
@@ -172,6 +172,7 @@ function toggleCollapse(side){
 let splitRatio=null; // kept across renders
 function applySplit(){
   const left=document.getElementById('rm-left'),right=document.getElementById('rm-right');
+  if(left&&right&&splitRatio===null&&isEstratos()&&!leftCollapsed&&!rightCollapsed){left.style.flex='0 0 360px';return;}
   if(!left||!right||splitRatio===null||leftCollapsed||rightCollapsed)return;
   left.style.flex=`0 0 ${splitRatio*100}%`;
   right.style.flex=`0 0 calc(${(1-splitRatio)*100}% - 12px)`;
@@ -194,8 +195,9 @@ function renderRelmat(an){
   if(!activeSecId){noSecPane(pane);return;}
   closeUEPicker();
   const r=buildMatrixSVG(an);
+  matRes=r;
   const oldLeft=document.getElementById('rm-left'),keep=oldLeft?oldLeft.scrollTop:0; // edits must not jump back to the top
-  const mobile=window.innerWidth<1024;
+  const mobile=window.innerWidth<(isEstratos()?1100:1024);
   if(mobile){
     pane.classList.remove('rm-split');
     pane.style.display='block';pane.style.overflow='auto';
@@ -218,11 +220,12 @@ function renderRelmat(an){
       <button class="split-collapse-btn" onclick="toggleCollapse('right')" title="${rc?'Expand':'Collapse'}">${rArrow}</button>
     </div>
     <div id="rm-right" class="split-right" style="${rc?'display:none':'flex:1'}">
-      ${buildMatPanel(an,r)}
+      ${isEstratos()?`<div class="mat-col">${buildMatPanel(an,r)}</div><aside id="ue-ficha"></aside>`:buildMatPanel(an,r)}
     </div>`;
   applySplit();initDrag();
   document.getElementById('rm-left').scrollTop=keep;
   initMatrixView(r);
+  if(isEstratos()){if(selUE&&!activeSecUEIds().has(selUE))selUE=null;paintSel();renderFicha();}
 }
 
 // ── Mapa ────────────────────────────────────────────────────
@@ -301,6 +304,7 @@ function helpES(){return`
 </table>
 
 <h3>Símbolos por tipo y configuración</h3>
+<p>En <strong>Configuración</strong>, el <strong>Estilo</strong> cambia el aspecto de toda la aplicación: «Estratos» o «Clásico». Los dos tienen tema claro y oscuro, y el proyecto no cambia. En «Estratos», al hacer clic en una unidad de la matriz su ficha aparece a la derecha.</p>
 <p>Con <strong>Ver por tipo</strong>, cada unidad usa un símbolo de diagrama de flujo según su tipo: depósito, rectángulo; relleno, documento; piso, romboide; muro, rectángulo con doble borde lateral; columna, cilindro; derrumbe, rectángulo con la parte superior inclinada; corte y fosa, elipse. Los demás tipos se dibujan como depósito. En <strong>Configuración</strong> (engrane) decides si las líneas llevan flecha.</p>
 <h3>Diagnóstico</h3>
 <p>Analiza la consistencia del grafo en tiempo real: errores (ciclos, duplicados), advertencias (redundancias, unidades sin relaciones, roca madre fuera de posición) y estadísticas de la sección.</p>
@@ -366,6 +370,7 @@ function helpEN(){return`
   <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
 </table>
 <h3>Symbols by type and settings</h3>
+<p>In <strong>Settings</strong>, <strong>Style</strong> changes the look of the whole app: "Strata" or "Classic". Both have a light and a dark theme, and the project does not change. In "Strata", clicking a unit in the matrix shows its record on the right.</p>
 <p>With <strong>View by type</strong>, each unit uses a flowchart symbol for its type: deposit, rectangle; fill, document; floor, parallelogram; wall, rectangle with double side borders; column, cylinder; tumble, rectangle with a slanted top; cut and pit, ellipse. Other types are drawn as deposits. In <strong>Settings</strong> (gear) you choose whether lines have arrows.</p>
 
 <h2>Keyboard shortcuts</h2>

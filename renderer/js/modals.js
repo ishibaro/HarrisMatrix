@@ -126,7 +126,7 @@ function openSecForm(id,flowMode){
   document.getElementById('modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)tryClose()">
     <div class="modal">
       <h2>${editing?t('edit_sec'):t('new_sec')}<button class="icon sm" onclick="tryClose()"><i class="ti ti-x"></i></button></h2>
-      ${flowMode?`<div style="font-size:12px;color:var(--blue);margin-bottom:12px;background:rgba(59,139,212,0.08);padding:8px 10px;border-radius:var(--r)"><i class="ti ti-info-circle"></i> ${LANG==='es'?'Paso 2 de 2: Define la primera sección del proyecto.':'Step 2 of 2: Define the first section of the project.'}</div>`:''}
+      ${flowMode?`<div style="font-size:12px;color:var(--blue);margin-bottom:12px;background:var(--blue-bg);padding:8px 10px;border-radius:var(--r)"><i class="ti ti-info-circle"></i> ${LANG==='es'?'Paso 2 de 2: Define la primera sección del proyecto.':'Step 2 of 2: Define the first section of the project.'}</div>`:''}
       <label class="field"><span class="lbl">${t('sec_name')}</span>
         <input id="s-nom" value="${esc(v.nombre)}" placeholder="${LANG==='es'?'ej. Sección A / Sondeo 1':'e.g. Section A / Trench 1'}" oninput="markDirty()"></label>
       <div class="grid2">
@@ -169,7 +169,7 @@ function openProject(){
   document.getElementById('modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)tryClose()">
     <div class="modal">
       <h2>${t('project')}<button class="icon sm" onclick="tryClose()"><i class="ti ti-x"></i></button></h2>
-      ${projectFlow?`<div style="font-size:12px;color:var(--blue);margin-bottom:12px;background:rgba(59,139,212,0.08);padding:8px 10px;border-radius:var(--r)"><i class="ti ti-info-circle"></i> ${LANG==='es'?'Paso 1 de 2: Define el proyecto.':'Step 1 of 2: Define the project.'}</div>`:''}
+      ${projectFlow?`<div style="font-size:12px;color:var(--blue);margin-bottom:12px;background:var(--blue-bg);padding:8px 10px;border-radius:var(--r)"><i class="ti ti-info-circle"></i> ${LANG==='es'?'Paso 1 de 2: Define el proyecto.':'Step 1 of 2: Define the project.'}</div>`:''}
       <label class="field"><span class="lbl">${t('site_name')}</span><input id="p-nom" value="${esc(p.nombre)}" oninput="markDirty()"></label>
       <div class="grid2">
         <label class="field"><span class="lbl">${t('director')}</span><input id="p-dir" value="${esc(p.director||'')}" oninput="markDirty()"></label>

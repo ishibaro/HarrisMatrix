@@ -34,6 +34,9 @@ function mvApply(){
   const m=60;
   s.x=Math.min(vw-m,Math.max(m-W*s.k,s.x));s.y=Math.min(vh-m,Math.max(m-H*s.k,s.y));
   g.setAttribute('transform',`translate(${s.x} ${s.y}) scale(${s.k})`);
+  // graph paper of the "Estratos" style moves with the drawing
+  let gs=10*s.k;while(gs<6)gs*=5;while(gs>24)gs/=2;
+  vp.style.setProperty('--gx',s.x+'px');vp.style.setProperty('--gy',s.y+'px');vp.style.setProperty('--g',gs+'px');
   g.classList.toggle('mv-far',s.k<MV_FAR);
   g.classList.toggle('mv-tiny',s.k<MV_TINY);
   document.getElementById('mat-pct').textContent=Math.round(s.k*100)+'%';

@@ -1,5 +1,6 @@
 
 // ── App state ──────────────────────────────────────────────
+const APP_VERSION='0.6.2';
 let appState='home'; // 'home' | 'work'
 
 function goHome(){
@@ -7,6 +8,7 @@ function goHome(){
   document.getElementById('home-screen').classList.add('active');
   const wa=document.getElementById('work-area');
   wa.style.display='none';
+  renderHomeLabels();
 }
 function leaveHome(){
   appState='work';
@@ -101,7 +103,8 @@ function render(){
   const wsel=document.getElementById('work-lang-select');
   if(wsel)wsel.value=LANG;
   const bs=document.getElementById('btn-set');bs.title=t('settings');bs.setAttribute('aria-label',t('settings'));
-  renderSecSelector();
+  renderSecSelector();renderSide();
+  [['btn-gpkg','export_gpkg'],['btn-save','save'],['btn-open','open_file']].forEach(([id,k])=>{const b=document.getElementById(id);b.title=t(k);b.setAttribute('aria-label',t(k));});
   // Pane
   if(currentTab==='secciones')renderSecciones();
   else if(currentTab==='unidades')renderUnidades(an);
@@ -119,7 +122,7 @@ function renderHomeLabels(){
   const hti=document.getElementById('home-theme-icon2');
   const thm=document.documentElement.getAttribute('data-theme');
   if(hti)hti.className=thm==='dark'?'ti ti-moon':'ti ti-sun';
-  document.getElementById('home-sub').textContent=LANG==='es'?'editor estratigráfico · v0.6.2':'stratigraphic editor · v0.6.2';
+  document.getElementById('home-sub').textContent=(LANG==='es'?'editor estratigráfico':'stratigraphic editor')+' · v'+APP_VERSION;
   document.getElementById('hc-new').textContent=t('hc_new');
   document.getElementById('hc-new-d').textContent=t('hc_new_d');
   document.getElementById('hc-open').textContent=t('hc_open');
@@ -128,6 +131,7 @@ function renderHomeLabels(){
   document.getElementById('hc-ex-d').textContent=t('hc_ex_d');
   document.getElementById('hc-help').textContent=t('hc_help');
   document.getElementById('hc-help-d').textContent=t('hc_help_d');
+  renderHomeEstratos();
 }
 
 function populateLangSelectors(){
@@ -154,7 +158,7 @@ function initOrRefreshMap(){
   const bounds=[];
   locs.forEach(s=>{
     const lat=parseFloat(s.lat),lon=parseFloat(s.lon),isActive=s.id===activeSecId;
-    const icon=L.divIcon({className:'',html:`<div style="width:12px;height:12px;border-radius:50%;background:${isActive?'#D85A30':'#3B8BD4'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>`,iconSize:[12,12],iconAnchor:[6,6]});
+    const icon=L.divIcon({className:'',html:`<div style="width:12px;height:12px;border-radius:50%;background:${isActive?'var(--coral)':'var(--blue)'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>`,iconSize:[12,12],iconAnchor:[6,6]});
     const m=L.marker([lat,lon],{icon}).addTo(leafletMap).bindTooltip(`<strong>${s.nombre||'—'}</strong>`,{permanent:false,direction:'top',offset:[0,-8]});
     leafletMarkers.push(m);bounds.push([lat,lon]);
   });
