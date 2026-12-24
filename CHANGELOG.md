@@ -11,6 +11,9 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Mapa**: al hacer clic en un punto se ve la columna de estratos de su sección, y
   al pulsarla se abre su matriz. Si varias secciones comparten coordenadas, el punto
   las muestra todas.
+- **Ayuda nueva** (en curso): temas, buscador, dibujos hechos por el propio programa y
+  "Abrir este ejemplo". El botón "?" y F1 abren la página de la vista. Primera página:
+  "Relaciones".
 
 ### Privacidad
 - **La app solo se conecta a internet para el fondo del mapa** (OpenStreetMap), al

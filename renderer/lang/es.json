@@ -117,6 +117,8 @@
     "tl_map": "Mapa",
     "tl_diag": "Diagnóstico",
     "tl_help": "Ayuda",
+    "hp_find": "Buscar en la ayuda",
+    "hp_open": "Abrir este ejemplo",
     "new_sec": "Nueva sección",
     "edit_sec": "Editar sección",
     "sec_name": "Nombre de sección",

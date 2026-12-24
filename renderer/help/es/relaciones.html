@@ -1,0 +1,67 @@
+<p class="hp-lead">Una relación describe cómo están dos unidades de estratificación (UdE) entre sí. Con las relaciones de una sección, el programa calcula su matriz.</p>
+
+<h2>Añadir una relación</h2>
+<ol>
+  <li>Abre la vista <b data-t="tl_relmat"></b>. La relación se añadirá a la sección activa.</li>
+  <li>En <b data-t="ue_origin"></b>, escribe el nombre de una unidad o elígela en la lista.</li>
+  <li>Elige la <b data-t="relation"></b>.</li>
+  <li>En <b data-t="ue_dest"></b>, escribe o elige la otra unidad.</li>
+  <li>Pulsa <b data-t="add"></b> o <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. La matriz se actualiza y el cursor vuelve al primer campo.</li>
+</ol>
+<p>Se lee en el orden en que se escribe: «A sobre B» significa que A está encima de B. Si escribes un nombre que no existe, la unidad se crea con el tipo <b data-t="type_estrato"></b>, que puedes cambiar después.</p>
+
+<h2>Tipos de relación</h2>
+<table class="hp-rels">
+  <thead><tr><th>Relación</th><th>En la matriz</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><th data-rel="Sobre"></th><td><figure data-rels="A|Sobre|B"></figure></td><td>A está encima de B, así que es más reciente. Una línea las une y A queda más arriba.</td></tr>
+    <tr><th data-rel="Corta"></th><td><figure data-rels="A:Corte|Corta|B"></figure></td><td>A interrumpe a B, así que es más reciente. En el cálculo equivale a <b data-rel="Sobre"></b>. La elipse no viene de la relación, sino del tipo de la unidad: <b data-t="type_corte"></b>, <b data-t="type_fosa"></b> o <b data-t="type_superficie"></b>.</td></tr>
+    <tr><th data-rel="Contemporánea"></th><td><figure data-rels="A|Contemporánea|B"></figure></td><td>A y B son del mismo momento. Quedan en el mismo nivel, unidas por una línea discontinua.</td></tr>
+    <tr><th data-rel="Igual a"></th><td><figure data-rels="A|Igual a|B"></figure></td><td>A y B son la misma unidad con dos nombres; por ejemplo, porque aparece en dos cortes de la excavación. Se dibuja una sola caja, y cada nombre conserva sus datos.</td></tr>
+    <tr><th data-rel="Sin contacto"></th><td><figure data-rels="A|Sin contacto|B"></figure></td><td>A y B no se tocan. Queda registrado, pero no dibuja ninguna línea ni cambia el orden.</td></tr>
+    <tr><th data-rel="Anterior a"></th><td><figure data-rels="A|Anterior a|B"></figure></td><td>A es más antigua que B. Equivale a «B sobre A» y sirve para registrar de abajo hacia arriba.</td></tr>
+  </tbody>
+</table>
+
+<h2>Ejemplo</h2>
+<div class="hp-ex">
+  <div>
+    <p>La Figura 12 de Harris viene incluida en el programa. Estas son algunas de sus relaciones:</p>
+    <table>
+      <thead><tr><th data-t="ue_origin"></th><th data-t="relation"></th><th data-t="ue_dest"></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td data-rel="Sobre"></td><td>2</td></tr>
+        <tr><td>5</td><td data-rel="Sobre"></td><td>6</td></tr>
+        <tr><td>7</td><td data-rel="Contemporánea"></td><td>8</td></tr>
+        <tr><td>Natural Ground</td><td data-rel="Anterior a"></td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p>La unidad 6 es un corte. Las unidades 7 y 8 comparten nivel porque son contemporáneas.</p>
+    <p><button data-open="harris"></button></p>
+    <p class="hp-small">El ejemplo reemplaza al proyecto abierto. Si hay uno, el programa pregunta antes.</p>
+  </div>
+  <figure data-example="harris" data-sec="0"></figure>
+</div>
+
+<h2>Qué relaciones registrar</h2>
+<p>Basta con los contactos directos. Si A está sobre B y B está sobre C, ya se deduce que A está sobre C. Registrar también esa relación no es un error: el programa la marca como redundante, y <b data-t="hide_red"></b> quita su línea de la matriz.</p>
+<div class="hp-pair">
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|C"><figcaption>Con la relación redundante</figcaption></figure>
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|C" data-hide><figcaption>Con las redundantes ocultas</figcaption></figure>
+</div>
+
+<h2>Cambiar o eliminar una relación</h2>
+<p>En la lista, haz clic en una unidad o en la relación para cambiarla. El botón <i class="ti ti-trash" aria-hidden="true"></i> elimina la relación sin preguntar; <kbd>Ctrl</kbd>+<kbd>Z</kbd> la recupera. Las unidades no se eliminan, pero una unidad sin relaciones no aparece en la matriz.</p>
+<p>Junto al número de cada relación puede aparecer una marca:</p>
+<table>
+  <thead><tr><th>Marca</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><td>🔁</td><td>Redundante: ya se deduce de otras relaciones.</td></tr>
+    <tr><td>❗</td><td>Duplicada: la misma relación está registrada antes.</td></tr>
+    <tr><td>‼️</td><td>La unidad está relacionada consigo misma. Hay que corregirla.</td></tr>
+  </tbody>
+</table>
+<p>Si las relaciones se contradicen entre sí, <b data-t="tl_diag"></b> indica cuáles.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="unidades"></a></li><li><a data-page="posicion"></a></li><li><a data-page="diagnostico"></a></li><li><a data-page="calculo"></a></li></ul>

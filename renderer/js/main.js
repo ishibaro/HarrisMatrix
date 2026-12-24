@@ -358,7 +358,7 @@ if(window.electronAPI){
     else if(action==='undo'||action==='redo')undoAny(action);
     else if(action==='settings')menuGo(openSettings);
     else if(action==='examples')menuGo(openExamples);
-    else if(action==='help')menuGo(()=>{leaveHome();switchTab('help');});
+    else if(action==='help')menuGo(openHelpHere);
   });
 }
 

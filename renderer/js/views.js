@@ -76,7 +76,7 @@ function buildRelPanel(an){
   const secIds=activeSecUEIds();
   const secRels=DB.relaciones.filter(r=>r.ue1_id&&r.ue2_id&&secIds.has(r.ue1_id)&&secIds.has(r.ue2_id));
   let h=`<div style="padding:14px 16px">
-    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">${t('rel_intro')}</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${t('rel_intro')}</span>${helpBtn('relaciones')}</div>
     <div style="background:var(--bg2);border-radius:var(--r-lg);padding:12px;margin-bottom:14px">
       <div class="rel-new" style="display:grid;grid-template-columns:1fr 160px 1fr auto;gap:8px;align-items:end">
         <div><div style="font-size:11px;color:var(--text2);margin-bottom:3px">${t('ue_origin')}</div>
@@ -229,13 +229,7 @@ function renderDiagnostico(an){
   h+=`</div></div>`;pane.innerHTML=h;
 }
 
-// ── Help ─────────────────────────────────────────────────────
-function renderHelp(){
-  const pane=document.getElementById('pane-help');
-  const es=LANG==='es';
-  pane.innerHTML=`<div class="help-body"><img src="img/logo.svg" class="help-logo-img" alt="" onerror="this.style.display='none'">${es?helpES():helpEN()}</div>`;
-}
-
+// ── Previous help: until every page of js/help.js is written ──
 function helpES(){return`
 <h2>¿Qué es la Matriz de Harris?</h2>
 <p>La Matriz de Harris es el método estándar para registrar y analizar la secuencia estratigráfica de un yacimiento arqueológico. Fue desarrollada por <strong>Edward C. Harris</strong> en 1973 y publicada en <em>Principles of Archaeological Stratigraphy</em> (1979, Academic Press).</p>

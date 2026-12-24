@@ -21,6 +21,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Datos, análisis y deshacer | `js/data.js` |
 | Dibujo | `js/matrix.js`, `js/routing.js`, `js/matrixview.js` |
 | Vistas y formularios | `js/views.js`, `unitsview.js`, `samples.js`, `modals.js`, `position.js`, `uepicker.js` |
+| Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
 | Exportar | `js/gpkg.js`; SVG, PNG y GeoJSON en `js/main.js` |
@@ -64,12 +65,25 @@ usan una carpeta temporal.
 | `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
+| `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
 | `arranque.mjs` | La app ya compilada. La ejecuta GitHub al hacer los instaladores |
 
 Los cuatro primeros cargan `renderer/js` en Node, sin ventana. Las matrices de ArchEd
 son inventadas (`util/arched.mjs` escribe los archivos); las matrices reales no van al
 repositorio, que es público. Una función nueva entra con su prueba.
+
+## Ayuda
+
+Los temas y títulos están en `help/index.json`; cada página es un HTML en `help/es/` y
+`help/en/`. Una página nueva no necesita cambios en el código: se escribe en los dos
+idiomas y se quita `"pending"` del índice. `"view"` la une a una vista (F1) y `"words"`
+añade palabras al buscador. El "?" se pone en la vista con `helpBtn('id')`.
+
+Lo que puede cambiar no se copia, se toma del programa: los nombres de botones
+(`data-t`), las relaciones (`data-rel`) y los dibujos, que hace el mismo código que la
+matriz (`data-rels`, o `data-example` para un ejemplo incluido). Siguen el estilo y el
+tema elegidos.
 
 ## Rendimiento y memoria
 

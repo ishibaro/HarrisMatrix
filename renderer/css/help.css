@@ -1,0 +1,62 @@
+/* Help: topics on the left, one page on the right. Colours come from the theme. */
+#pane-help.active{overflow:hidden;container-type:inline-size}
+.hp{display:grid;grid-template-columns:236px minmax(0,1fr);height:100%;font-size:14px}
+.hp-nav{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border)}
+#hp-q{flex:none;width:auto;margin:16px 14px 6px;padding:8px 10px;font-size:14px}
+#hp-list{flex:1;overflow:auto;min-height:0;padding:4px 8px 24px}
+#hp-list h3{font-size:13px;font-weight:600;color:var(--text2);margin:16px 8px 4px}
+#hp-list ul{list-style:none}
+#hp-list button,#hp-list .hp-off{display:block;width:100%;padding:6px 8px;border:0;border-radius:var(--r);font-size:14px;line-height:1.35;text-align:left;white-space:normal;min-height:0}
+#hp-list button:active{transform:none}
+#hp-list button.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.hp-off{color:var(--text3)}
+#hp-list .hp-res button{padding:9px 8px;margin-top:4px}
+.hp-res b{display:block;font-weight:600}
+.hp-res small{display:block;font-size:12px;color:var(--text2);font-weight:400}
+.hp-res span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--text2);font-weight:400}
+.hp mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:2px}
+.hp-none{padding:12px 8px;color:var(--text2)}
+
+.hp-main{overflow:auto;padding:28px clamp(20px,4cqw,48px) 64px;line-height:1.6;color:var(--text);outline:0}
+.hp-main>*{max-width:760px}
+.hp-head{margin-bottom:10px}
+.hp-head p{font-size:13px;color:var(--text2)}
+.hp-head h1{font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.015em}
+.hp-lead{font-size:17px;line-height:1.5;color:var(--text2)}
+.hp-main h2{font-size:20px;font-weight:700;line-height:1.25;margin:36px 0 10px}
+.hp-main p{margin-bottom:10px}
+.hp-main b{font-weight:600}
+.hp-main ol{padding-left:22px;margin-bottom:12px}
+.hp-main li{margin-bottom:5px;padding-left:4px}
+.hp-main kbd{font:inherit;font-size:12px;padding:1px 6px;border:1px solid var(--border2);border-radius:4px;background:var(--bg2)}
+.hp-main table{width:100%;border-collapse:collapse;margin:10px 0 16px}
+.hp-main :is(th,td){padding:9px 14px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.hp-main thead th{font-size:13px;font-weight:500;color:var(--text2);padding-block:5px;border-color:var(--border2)}
+.hp-main figure{margin:0}
+.hp-main figure svg{display:block;max-width:100%;height:auto}
+.hp-main figcaption{margin-top:8px;font-size:13px;color:var(--text2)}
+.hp-rels :is(th,td){vertical-align:middle}
+.hp-rels tbody th{width:128px;font-weight:600}
+.hp-rels td:nth-child(2){width:206px}
+.hp-rels svg{zoom:.9}
+.hp-ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:start}
+.hp-ex svg{max-height:540px;width:auto}
+.hp-pair{display:flex;flex-wrap:wrap;gap:20px 64px;margin:16px 0}
+.hp-pair svg{zoom:.9}
+.hp-main .hp-small{font-size:13px;color:var(--text2)}
+.hp-main a[href]{color:var(--blue)}
+.hp-see{list-style:none;display:flex;flex-wrap:wrap;gap:4px 24px}
+.hp-main .hp-see li{padding:0}
+@container (max-width:680px){
+  .hp{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .hp-nav{border-right:0;border-bottom:1px solid var(--border)}
+  /* the topics open when the finder has the focus */
+  #hp-list{max-height:46vh}
+  #hp-q{margin-bottom:14px}
+  .hp-nav:not(:focus-within) #hp-list{display:none}
+  .hp-rels tbody th{width:110px}
+  .hp-rels td:nth-child(2){width:170px}
+  .hp-rels svg{zoom:.75}
+  .hp-ex{grid-template-columns:1fr}
+}
+.help-q{flex:none;color:var(--text2)}

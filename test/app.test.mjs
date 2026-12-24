@@ -171,6 +171,30 @@ test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su
   await win.locator('.map-sec').first().click()
   assert.deepEqual(await win.evaluate(() => [activeSecId, currentTab, document.querySelectorAll('#mat-g path').length > 1]), ['s1', 'relmat', true])
 })
+test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y los dibujos no tocan el proyecto', async () => {
+  await poner(proyecto(['A sobre B', 'B sobre C', 'A sobre C']))
+  const antes = await win.evaluate(() => JSON.stringify([DB, activeSecId, filterRedundant]))
+  await win.locator('.help-q').click()
+  await win.waitForFunction(() => currentTab === 'help' && document.querySelector('#hp-main h1'))
+  assert.equal(await win.locator('#hp-main h1').innerText(), 'Relaciones')
+  assert.equal(await win.locator('.hp-rels figure svg').count(), 6)
+  // el dibujo del ejemplo es su matriz: diez unidades
+  assert.equal(await win.locator('[data-example] svg g:not([id])').count(), 10)
+  // con la relación redundante hay más trazos que sin ella
+  const [con, sin] = await win.locator('.hp-pair figure').evaluateAll(f => f.map(x => x.querySelectorAll('svg > path').length))
+  assert.ok(con > sin && sin >= 2, `${con} y ${sin}`)
+  await win.locator('#hp-q').fill('LINEA discontinua') // sin acentos ni mayúsculas
+  assert.equal(await win.locator('.hp-res b').first().innerText(), 'Tipos de relación')
+  await win.locator('#hp-q').press('Enter')
+  assert.ok(await win.evaluate(() => document.getElementById('hp-main').scrollTop > 100))
+  await win.locator('#hp-q').fill('zzz')
+  assert.equal(await win.locator('.hp-res').count(), 0)
+  assert.equal(await win.evaluate(() => JSON.stringify([DB, activeSecId, filterRedundant])), antes)
+  await win.locator('[data-open]').click() // pregunta antes de reemplazar
+  await win.locator('#cc-ok').click()
+  await win.waitForFunction(() => currentTab === 'relmat' && DB.secciones.length === 3)
+  assert.deepEqual(errores, [])
+})
 test('los enlaces no sacan a la app de su página', async () => {
   await app.evaluate(({ shell }) => { shell.openExternal = async u => { globalThis.__fuera = u } })
   await win.evaluate(() => { const a = document.createElement('a'); a.href = 'https://www.openstreetmap.org/'; document.body.appendChild(a); a.click(); a.remove() })

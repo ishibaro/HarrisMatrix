@@ -1,0 +1,67 @@
+<p class="hp-lead">A relationship describes how two units of stratification (UoS) stand to each other. The program calculates the matrix of a section from its relationships.</p>
+
+<h2>Add a relationship</h2>
+<ol>
+  <li>Open the <b data-t="tl_relmat"></b> view. The relationship will be added to the active section.</li>
+  <li>In <b data-t="ue_origin"></b>, type the name of a unit or choose it from the list.</li>
+  <li>Choose the <b data-t="relation"></b>.</li>
+  <li>In <b data-t="ue_dest"></b>, type or choose the other unit.</li>
+  <li>Press <b data-t="add"></b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The matrix is updated and the cursor returns to the first field.</li>
+</ol>
+<p>It reads in the order you write it: "A above B" means that A lies on top of B. If you type a name that does not exist, the unit is created with the type <b data-t="type_estrato"></b>, which you can change later.</p>
+
+<h2>Types of relationship</h2>
+<table class="hp-rels">
+  <thead><tr><th>Relationship</th><th>In the matrix</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><th data-rel="Sobre"></th><td><figure data-rels="A|Sobre|B"></figure></td><td>A lies on top of B, so it is more recent. A line joins them and A is drawn higher.</td></tr>
+    <tr><th data-rel="Corta"></th><td><figure data-rels="A:Corte|Corta|B"></figure></td><td>A interrupts B, so it is more recent. In the calculation it is equivalent to <b data-rel="Sobre"></b>. The ellipse does not come from the relationship but from the type of the unit: <b data-t="type_corte"></b>, <b data-t="type_fosa"></b> or <b data-t="type_superficie"></b>.</td></tr>
+    <tr><th data-rel="Contemporánea"></th><td><figure data-rels="A|Contemporánea|B"></figure></td><td>A and B belong to the same moment. They share a level, joined by a dashed line.</td></tr>
+    <tr><th data-rel="Igual a"></th><td><figure data-rels="A|Igual a|B"></figure></td><td>A and B are the same unit under two names; for example, because it appears in two trenches. A single box is drawn, and each name keeps its own data.</td></tr>
+    <tr><th data-rel="Sin contacto"></th><td><figure data-rels="A|Sin contacto|B"></figure></td><td>A and B do not touch. This is recorded, but it draws no line and does not change the order.</td></tr>
+    <tr><th data-rel="Anterior a"></th><td><figure data-rels="A|Anterior a|B"></figure></td><td>A is older than B. It is equivalent to "B above A" and is useful when recording from the bottom up.</td></tr>
+  </tbody>
+</table>
+
+<h2>Example</h2>
+<div class="hp-ex">
+  <div>
+    <p>Harris's Figure 12 is included in the program. These are some of its relationships:</p>
+    <table>
+      <thead><tr><th data-t="ue_origin"></th><th data-t="relation"></th><th data-t="ue_dest"></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td data-rel="Sobre"></td><td>2</td></tr>
+        <tr><td>5</td><td data-rel="Sobre"></td><td>6</td></tr>
+        <tr><td>7</td><td data-rel="Contemporánea"></td><td>8</td></tr>
+        <tr><td>Natural Ground</td><td data-rel="Anterior a"></td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p>Unit 6 is a cut. Units 7 and 8 share a level because they are contemporary.</p>
+    <p><button data-open="harris"></button></p>
+    <p class="hp-small">The example replaces the open project. If there is one, the program asks first.</p>
+  </div>
+  <figure data-example="harris" data-sec="0"></figure>
+</div>
+
+<h2>Which relationships to record</h2>
+<p>Direct contacts are enough. If A is above B and B is above C, it already follows that A is above C. Recording that relationship as well is not an error: the program marks it as redundant, and <b data-t="hide_red"></b> removes its line from the matrix.</p>
+<div class="hp-pair">
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|C"><figcaption>With the redundant relationship</figcaption></figure>
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|C" data-hide><figcaption>With redundant ones hidden</figcaption></figure>
+</div>
+
+<h2>Change or delete a relationship</h2>
+<p>In the list, click a unit or the relationship to change it. The <i class="ti ti-trash" aria-hidden="true"></i> button deletes the relationship without asking; <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings it back. The units are not deleted, but a unit without relationships does not appear in the matrix.</p>
+<p>A mark may appear next to the number of a relationship:</p>
+<table>
+  <thead><tr><th>Mark</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>🔁</td><td>Redundant: it already follows from other relationships.</td></tr>
+    <tr><td>❗</td><td>Duplicate: the same relationship is recorded earlier.</td></tr>
+    <tr><td>‼️</td><td>The unit is related to itself. It must be corrected.</td></tr>
+  </tbody>
+</table>
+<p>If relationships contradict each other, <b data-t="tl_diag"></b> shows which ones.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="unidades"></a></li><li><a data-page="posicion"></a></li><li><a data-page="diagnostico"></a></li><li><a data-page="calculo"></a></li></ul>
