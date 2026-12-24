@@ -181,6 +181,7 @@ function saveSec(id){
   const data={proyecto_id:DB.proyecto.id,nombre,lat:(document.getElementById('s-lat').value||'').trim(),lon:(document.getElementById('s-lon').value||'').trim(),notes:(document.getElementById('s-not').value||'').trim()};
   if(id)Object.assign(secById(id),data);
   else{const nid=uuid();DB.secciones.push({id:nid,...data});if(!activeSecId)setActiveSec(nid);}
+  saveSnapshot();
   const wasFlow=secFlow;formDirty=false;secFlow=false;closeModal();
   if(wasFlow){leaveHome();switchTab('unidades');}else render();
 }
@@ -218,6 +219,7 @@ function saveProject(){
   DB.proyecto.nombre=(document.getElementById('p-nom').value||'').trim()||t('untitled');
   DB.proyecto.director=(document.getElementById('p-dir').value||'').trim();
   DB.proyecto.temporada=(document.getElementById('p-sea').value||'').trim();
+  saveSnapshot();
   const wasFlow=projectFlow;formDirty=false;projectFlow=false;
   if(wasFlow){closeModal();openSecForm(null,true);}else{closeModal();render();}
 }

@@ -22,6 +22,8 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   Google en cada arranque.
 
 ### Corregido
+- Deshacer después de crear o cambiar una sección ya no la hace perder: antes desaparecía
+  y rehacer no la recuperaba. Igual con los datos del proyecto.
 - El aviso de una unidad relacionada consigo misma salía en español en la app en inglés.
 - Los enlaces del mapa ("OpenStreetMap", "Leaflet") se abren en el navegador. Antes
   la web ocupaba la ventana de la app.

@@ -80,6 +80,17 @@ test('deshacer lleva a la sección del cambio, y no guarda más de 50 pasos', as
   assert.equal(await win.evaluate(() => { setActiveSec('s2'); ensureUE('Z'); saveSnapshot(); setActiveSec('s1'); undo(); return activeSecId }), 's2')
   assert.equal(await win.evaluate(() => { for (let i = 0; i < 70; i++) { ensureUE('N' + i); saveSnapshot() } return _undoHist.length }), 50)
 })
+test('crear una sección o cambiar el proyecto se deshace y se rehace', async () => {
+  await poner(proyecto(['A sobre B']))
+  const nombres = () => win.evaluate(() => [DB.proyecto.nombre, ...DB.secciones.map(s => s.nombre)])
+  await win.evaluate(() => { ensureUE('C'); saveSnapshot(); openSecForm(); document.getElementById('s-nom').value = 'S2'; saveSec(null) })
+  await win.evaluate(() => { openProject(); document.getElementById('p-nom').value = 'Otro'; saveProject() })
+  assert.deepEqual(await nombres(), ['Otro', 'S1', 'S2'])
+  await win.evaluate(() => undo()); assert.deepEqual(await nombres(), ['Prueba', 'S1', 'S2'])
+  await win.evaluate(() => undo()); assert.deepEqual(await nombres(), ['Prueba', 'S1'])
+  assert.deepEqual(await cuenta(), [1, 3, 1])
+  await win.evaluate(() => { redo(); redo() }); assert.deepEqual(await nombres(), ['Otro', 'S1', 'S2'])
+})
 test('Ctrl+Z mientras se escribe deshace el texto, no el proyecto', async () => {
   await poner(proyecto(['A sobre B']))
   await win.evaluate(() => { ensureUE('C'); saveSnapshot(); render(); const i = document.createElement('input'); i.id = 'prueba'; document.body.appendChild(i); i.focus() })
