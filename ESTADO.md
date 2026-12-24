@@ -67,8 +67,6 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 
 - Con cientos de UE, cada cambio tarda alrededor de un cuarto de segundo en
   redibujarse.
-- Si dos unidades se registran a la vez como "sobre" y "contemporánea", el
-  Diagnóstico no avisa y la relación "sobre" no se dibuja.
 - Los instaladores no están firmados; el sistema muestra una advertencia.
 
 ## Ejemplos incluidos

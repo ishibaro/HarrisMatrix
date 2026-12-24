@@ -110,7 +110,13 @@ function analyze(){
   const adjOut=new Map();groups.forEach(g=>adjOut.set(g,[]));
   const graphEdges=[];
   edges.filter(e=>e.type==='sobre').forEach(e=>{
-    const g1=rep(e.u1),g2=rep(e.u2);if(g1===g2)return;
+    const g1=rep(e.u1),g2=rep(e.u2);
+    if(g1===g2){ // one above the other and, at the same time, contemporary: it cannot be drawn
+      const direct=edges.some(c=>c.type==='contemp'&&((c.u1===e.u1&&c.u2===e.u2)||(c.u1===e.u2&&c.u2===e.u1))),a=nameOf[e.u1],b=nameOf[e.u2];
+      errors.push({msg:LANG==='es'?`Contradicción: "${a}" está sobre "${b}", pero también son contemporáneas${direct?'':' a través de otras unidades'}. No se dibuja que una esté sobre la otra.`
+        :`Contradiction: "${a}" is above "${b}", but they are also contemporary${direct?'':' through other units'}. The one-above-the-other relationship is not drawn.`,relId:e.relId});
+      return;
+    }
     if(!adjOut.get(g1).includes(g2)){adjOut.get(g1).push(g2);graphEdges.push({from:g1,to:g2,relId:e.relId});}
   });
 

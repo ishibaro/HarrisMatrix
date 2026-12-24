@@ -76,6 +76,9 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - En el ejemplo de la Figura 12, las coordenadas x, y de las muestras estaban
   invertidas.
 - "Abrir" rechaza los archivos JSON que no son proyectos de la aplicación.
+- El Diagnóstico avisa si dos unidades están una sobre la otra y a la vez son
+  contemporáneas, directamente o a través de otras. Antes esa relación
+  desaparecía del dibujo sin aviso.
 - En SVG y PNG, las unidades sin color tienen relleno blanco: las líneas ya no se
   ven a través de ellas. El fondo de la imagen sigue transparente.
 - La exportación a PNG reduce la resolución si la matriz es demasiado grande
