@@ -51,6 +51,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 ## Mapa y QGIS
 
 - [x] ~~Mapa de secciones, incluido en la app~~
+- [x] ~~Columna de la sección al hacer clic en su punto, con acceso a la matriz~~ (0.9.0)
 - [ ] Elegir el fondo: calles o ninguno
 - [ ] Capas propias, siempre locales: GeoJSON, KML, GPKG, SHP y GeoTIFF, en ese orden
 - [ ] Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios
@@ -103,7 +104,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Listas y tablas largas más ligeras~~ (0.8.0)
 - [x] ~~Actualizar Electron de la 36 a la 43, la última para macOS 12~~ (0.9.0)
 - [ ] Pasar a Electron 44 o posterior, cuando se pueda dejar macOS 12
-- [?] Corrector ortográfico: descarga su diccionario de Google. Quitarlo o dejarlo
+- [x] ~~Ninguna conexión salvo el fondo del mapa; sin corrector ortográfico de Google~~ (0.9.0)
 - [ ] Incluir solo los idiomas de Chromium que se usan (unos 40 MB menos instalada)
 - [ ] Guardar en un archivo temporal y renombrar, para no dañar el proyecto si se
   corta la luz al guardar

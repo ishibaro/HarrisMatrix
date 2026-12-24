@@ -7,6 +7,22 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ## [0.9.0] — en desarrollo
 
+### Nuevo
+- **Mapa**: al hacer clic en un punto se ve la columna de estratos de su sección, y
+  al pulsarla se abre su matriz. Si varias secciones comparten coordenadas, el punto
+  las muestra todas.
+
+### Privacidad
+- **La app solo se conecta a internet para el fondo del mapa** (OpenStreetMap), al
+  abrir la pestaña Mapa. Cualquier otra conexión está bloqueada.
+- Sin corrector ortográfico: Chromium descargaba su diccionario de un servidor de
+  Google en cada arranque.
+
+### Corregido
+- Los enlaces del mapa ("OpenStreetMap", "Leaflet") se abren en el navegador. Antes
+  la web ocupaba la ventana de la app.
+- En el tema oscuro, las barras de desplazamiento ya no son blancas.
+
 ### Cambiado
 - **Electron 43** (antes 36), con siete versiones de correcciones de seguridad.
   **En Mac hace falta macOS 12 o posterior**; la 0.8.0 es la última que funciona en

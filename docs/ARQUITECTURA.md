@@ -64,7 +64,7 @@ usan una carpeta temporal.
 | `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
-| `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta |
+| `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
 | `arranque.mjs` | La app ya compilada. La ejecuta GitHub al hacer los instaladores |
 
 Los cuatro primeros cargan `renderer/js` en Node, sin ventana. Las matrices de ArchEd
@@ -215,6 +215,7 @@ Lo que EchM puede aportar es **la estratigrafía junto a las fechas**. De la mat
 | Decisión | Motivo |
 |---|---|
 | Funciona sin internet | Se usa en campo. Librerías y fuentes van en `renderer/vendor/` |
+| Solo se conecta al fondo del mapa | Decisión del autor: ningún intercambio con Google ni con nadie. `main.js` bloquea lo demás y una prueba lo vigila |
 | El proyecto es un JSON legible | Nadie debe quedar atrapado, como pasó con ArchEd |
 | Los lectores no adivinan | Ante una versión desconocida, error claro en vez de datos dudosos |
 | Un archivo nuevo no se abre mal en una app vieja | Número de esquema; la app pide actualizar |

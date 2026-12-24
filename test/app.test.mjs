@@ -13,13 +13,13 @@ import { escribirHM, INVENTADA } from './util/arched.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'echm-')), datos = path.join(tmp, 'datos')
 const exe = createRequire(import.meta.url)('electron'), pkg = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'))
-let app, win, errores = [], red = []
+const netlog = path.join(tmp, 'red.json') // todo lo que Chromium intenta por la red, también por su cuenta
+let app, win, errores = [], veces = 0
 
 async function abrirApp() {
-  app = await _electron.launch({ executablePath: exe, args: [RAIZ, `--user-data-dir=${datos}`], timeout: 60000 })
+  app = await _electron.launch({ executablePath: exe, args: [RAIZ, `--user-data-dir=${datos}`, `--log-net-log=${netlog}.${veces++}`], timeout: 60000 })
   win = await app.firstWindow()
   win.on('pageerror', e => errores.push(e.message))
-  win.on('request', r => { if (/^https?:/.test(r.url())) red.push(r.url()) })
   await win.waitForFunction(() => typeof LANG_DICT !== 'undefined' && LANG_DICT.strings && document.querySelector('#home-screen.active, .tab.active'))
   await win.waitForTimeout(300)
 }
@@ -65,8 +65,6 @@ test('todas las vistas, en los tres estilos, dos temas y dos idiomas, sin errore
   await win.evaluate(async () => { setPref('style', 'estratos'); await setLang('es') })
   assert.deepEqual(errores, [])
 })
-test('sin el mapa, la app no pide nada a internet', () => assert.deepEqual(red, []))
-
 test('deshacer y rehacer: añadir y borrar relaciones', async () => {
   await poner(proyecto(['A sobre B', 'B sobre C']))
   await win.evaluate(() => { deleteRel(DB.relaciones[0].id) })
@@ -159,6 +157,27 @@ test('eliminar una sección elimina lo que contiene, y se puede deshacer', async
   await win.evaluate(() => undo())
   assert.deepEqual(await cuenta(), antes)
 })
+test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su matriz', async () => {
+  const d = proyecto(['A sobre B', 'B sobre C'])
+  d.secciones[0].lat = '19.4'; d.secciones[0].lon = '-98.7'
+  d.secciones.push({ id: 's2', nombre: '<b>S2</b>', lat: '19.4', lon: '-98.7' }, { id: 's3', nombre: 'S3', lat: '19.5', lon: '-98.6' })
+  await poner(d)
+  await win.evaluate(() => { setActiveSec('s3'); switchTab('mapa') })
+  await win.waitForFunction(() => document.querySelectorAll('.map-pt').length === 2) // dos secciones en el mismo sitio
+  await win.waitForTimeout(500)
+  await win.locator('.map-pt').first().click()
+  assert.deepEqual(await win.locator('.map-sec b').allInnerTexts(), ['S1', '<b>S2</b>'])
+  assert.equal(await win.locator('.map-sec').first().locator('svg.core rect').count(), 4)
+  await win.locator('.map-sec').first().click()
+  assert.deepEqual(await win.evaluate(() => [activeSecId, currentTab, document.querySelectorAll('#mat-g path').length > 1]), ['s1', 'relmat', true])
+})
+test('los enlaces no sacan a la app de su página', async () => {
+  await app.evaluate(({ shell }) => { shell.openExternal = async u => { globalThis.__fuera = u } })
+  await win.evaluate(() => { const a = document.createElement('a'); a.href = 'https://www.openstreetmap.org/'; document.body.appendChild(a); a.click(); a.remove() })
+  await win.waitForTimeout(400)
+  assert.equal(await app.evaluate(() => globalThis.__fuera), 'https://www.openstreetmap.org/')
+  assert.match(win.url(), /^file:/)
+})
 test('GeoPackage con el proyecto grande', async () => {
   await poner(json('data/ejemplo-monte-tlaloc.harris.json'))
   assert.equal(await win.evaluate(async () => { const b = await buildGPKG(DB); return b.length > 50000 && new TextDecoder().decode(b.slice(0, 15)) }), 'SQLite format 3')
@@ -200,4 +219,16 @@ test('al volver a abrir la app, el proyecto sigue ahí', async () => {
   await app.close()
   await abrirApp()
   assert.deepEqual(await cuenta(), [1, 3, 2])
+})
+
+test('la app solo se conecta al fondo del mapa: nada de Google ni de nadie más', async () => {
+  assert.equal(await win.evaluate(() => fetch('https://example.com').then(() => 'pasó', () => 'bloqueado')), 'bloqueado')
+  await win.evaluate(() => { const x = document.createElement('textarea'); x.id = 'prueba'; document.body.appendChild(x); x.focus() })
+  await win.keyboard.type('palabra mal escirta ') // el corrector pedía su diccionario a Google
+  await win.waitForTimeout(3000)
+  await app.close()
+  const sitios = new Set()
+  for (let i = 0; i < veces; i++) for (const [, h] of fs.readFileSync(`${netlog}.${i}`, 'utf8').matchAll(/"(?:https?|wss?):\/\/([^/":]+)/g)) sitios.add(h)
+  sitios.delete('example.com') // el intento bloqueado de esta prueba
+  assert.deepEqual([...sitios].filter(h => !/^[abc]\.tile\.openstreetmap\.org$/.test(h)), [])
 })

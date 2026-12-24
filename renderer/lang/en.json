@@ -159,6 +159,7 @@
     "mat_empty": "Define relationships to see the matrix.",
     "export_geojson": "Export GeoJSON",
     "no_secs_map": "No sections with coordinates.",
+    "map_open": "Open the matrix",
     "diag_clean": "No errors or warnings.",
     "errors": "Errors",
     "warnings": "Warnings",

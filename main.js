@@ -109,6 +109,7 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration:  false,
+      spellcheck:       false,   // it downloads its dictionaries from Google
       preload: path.join(__dirname, 'preload.js'),
     },
   })
@@ -116,6 +117,12 @@ function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http://') || url.startsWith('https://')) shell.openExternal(url)
     return { action: 'deny' }
+  })
+  // Links open in the browser, never in place of the app
+  mainWindow.webContents.on('will-navigate', (e, url) => {
+    if (url === mainWindow.webContents.getURL()) return   // reload
+    e.preventDefault()
+    if (/^https?:/.test(url)) shell.openExternal(url)
   })
   mainWindow.on('closed', () => { mainWindow = null })
   if (process.env.NODE_ENV === 'development') mainWindow.webContents.openDevTools()
@@ -204,6 +211,15 @@ ipcMain.on('win:refocus', () => {
 // ── Lifecycle ─────────────────────────────────────────────
 app.whenReady().then(() => {
   buildMenu()
+  // The background of the map is the only thing the app may ask the internet for
+  // Turning the spelling checker off is not enough: it would still ask Google for the
+  // dictionary at start. Without languages and without an address, it does not.
+  session.defaultSession.setSpellCheckerEnabled(false)
+  session.defaultSession.setSpellCheckerLanguages([])
+  session.defaultSession.setSpellCheckerDictionaryDownloadURL('file:///none/')
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) => {
+    cb({ cancel: !/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(d.url) })
+  })
   // SVG, PNG and GeoJSON are saved as downloads: same folder as the rest
   session.defaultSession.on('will-download', (_, item) => {
     item.setSaveDialogOptions({ defaultPath: path.join(startDir(), item.getFilename()) })

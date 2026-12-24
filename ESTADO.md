@@ -44,6 +44,8 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Pruebas en el repositorio: `npm test`.
 - [x] Electron 43 y electron-builder 26.
 - [x] Recordar la última carpeta.
+- [x] Mapa: columna de la sección en cada punto, que abre su matriz.
+- [x] Sin corrector ortográfico, y ninguna conexión salvo el fondo del mapa.
 - [ ] Ayuda nueva: primero una página terminada, para aprobarla; después, las demás.
 - [ ] Revisión visual en los tres estilos, los dos temas y los dos idiomas.
 - [ ] Documentos y README.
@@ -73,8 +75,8 @@ Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está 
 
 - Con miles de unidades en una sección, cada cambio tarda más de medio segundo.
 - La 0.8.0 usa Electron 36, que ya no recibe correcciones de seguridad.
-- El corrector ortográfico de Chromium intenta descargar su diccionario de un
-  servidor de Google. Falta decidir si se quita.
+- En la 0.8.0 y anteriores, el corrector ortográfico de Chromium pide su diccionario
+  a un servidor de Google al arrancar (corregido en la 0.9.0).
 - Si en ArchEd se movieron unidades a mano, ese acomodo no se conserva: el dibujo
   se calcula a partir de las relaciones.
 - Los instaladores no están firmados; el sistema muestra una advertencia.

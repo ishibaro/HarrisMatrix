@@ -163,15 +163,28 @@ function initOrRefreshMap(){
   leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
   const locs=DB.secciones.filter(s=>s.lat&&s.lon&&!isNaN(parseFloat(s.lat))&&!isNaN(parseFloat(s.lon)));
   if(!locs.length)return;
-  const bounds=[];
-  locs.forEach(s=>{
-    const lat=parseFloat(s.lat),lon=parseFloat(s.lon),isActive=s.id===activeSecId;
-    const icon=L.divIcon({className:'',html:`<div style="width:12px;height:12px;border-radius:50%;background:${isActive?'var(--coral)':'var(--blue)'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>`,iconSize:[12,12],iconAnchor:[6,6]});
-    const m=L.marker([lat,lon],{icon}).addTo(leafletMap).bindTooltip(`<strong>${esc(s.nombre||'—')}</strong>`,{permanent:false,direction:'top',offset:[0,-8]});
-    leafletMarkers.push(m);bounds.push([lat,lon]);
+  const bounds=[],at=new Map(); // sections in the same place share one point
+  locs.forEach(s=>{const k=parseFloat(s.lat)+','+parseFloat(s.lon);if(!at.has(k))at.set(k,[]);at.get(k).push(s);});
+  at.forEach(secs=>{
+    const p=[parseFloat(secs[0].lat),parseFloat(secs[0].lon)],on=secs.some(s=>s.id===activeSecId),names=secs.map(s=>s.nombre||'—').join(', ');
+    const icon=L.divIcon({className:'map-pt'+(on?' on':''),html:'<i></i>',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-8]});
+    const m=L.marker(p,{icon,title:names,alt:names}).addTo(leafletMap).bindPopup(()=>mapPopup(secs),{maxWidth:340,maxHeight:260});
+    leafletMarkers.push(m);bounds.push(p);
   });
   if(bounds.length===1)leafletMap.setView(bounds[0],15);
   else leafletMap.fitBounds(bounds,{padding:[40,40]});
+}
+
+// What a point shows: the column of layers of each section, which opens its matrix
+function mapPopup(secs){
+  const lv=sectionLevels(),box=document.createElement('div');box.className='map-pop';
+  secs.forEach(s=>{
+    const b=document.createElement('button');b.type='button';b.className='map-sec';
+    b.innerHTML=`${coreSVG(lv[s.id])}<span><b>${esc(s.nombre||'—')}</b><small>${DB.unidades.filter(u=>u.seccion_id===s.id).length} ${t('stat_ues')}</small><em>${t('map_open')} <i class="ti ti-arrow-right" aria-hidden="true"></i></em></span>`;
+    b.onclick=()=>{leafletMap.closePopup();selUE=null;activeSecId=s.id;switchTab('relmat');};
+    box.appendChild(b);
+  });
+  return box;
 }
 
 // ── GeoJSON export ─────────────────────────────────────────
