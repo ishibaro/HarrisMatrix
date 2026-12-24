@@ -1,7 +1,7 @@
 
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16)});}
 
-const SCHEMA_VERSION=6;
+const SCHEMA_VERSION=7; // 7 = has "Igual a"; files without it are still written as 6
 const DB={proyecto:{id:uuid(),nombre:'Proyecto sin título',director:'',temporada:'',fecha:''},secciones:[],unidades:[],muestras:[],relaciones:[]};
 let activeSecId=null;
 
@@ -61,12 +61,12 @@ function munsellSuggestions(input){
 function nrm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')}
 
 // Relation type map — "Anterior a" is INVERTED before analysis
-const REL_MAP={sobre:'sobre',corta:'sobre',encima:'sobre',interfaz:'sobre',contemporanea:'contemp',correlacion:'contemp',sincontacto:'nocontact','anteriora':'sobre_inv'};
+const REL_MAP={sobre:'sobre',corta:'sobre',encima:'sobre',interfaz:'sobre',contemporanea:'contemp',correlacion:'contemp',iguala:'equal',sincontacto:'nocontact','anteriora':'sobre_inv'};
 
 // ── Analyze ────────────────────────────────────────────────
 function analyze(){
   const errors=[],warnings=[];
-  if(!activeSecId)return{nodes:[],edges:[],typeOf:{},orderOf:{},nameOf:{},nodeLevel:new Map(),errors,warnings,redundantIds:new Set(),dupIds:new Set(),selfIds:new Set(),numPhases:0,orphanCount:0,layout:{named:[],byLvl:new Map(),firstSeen:{},colOf:new Map(),issues:[]}};
+  if(!activeSecId)return{nodes:[],edges:[],drawEdges:[],eq:new Map(),groupOf:new Map(),boxName:()=>'',typeOf:{},orderOf:{},nameOf:{},nodeLevel:new Map(),errors,warnings,redundantIds:new Set(),dupIds:new Set(),selfIds:new Set(),numPhases:0,orphanCount:0,layout:{named:[],byLvl:new Map(),firstSeen:{},colOf:new Map(),issues:[]}};
 
   const secUEs=activeSecUEs();
   const secUEIds=activeSecUEIds();
@@ -104,6 +104,13 @@ function analyze(){
   const parent={};nodes.forEach(n=>parent[n]=n);
   function find(x){return parent[x]===x?x:(parent[x]=find(parent[x]))}
   function union(a,b){parent[find(a)]=find(b)}
+  // "Igual a": one unit recorded under several names. The group is drawn as a single
+  // box; `eq` gives, for each unit, the first of its group.
+  const eqs=edges.filter(e=>e.type==='equal'),eq=new Map(),groupOf=new Map();
+  eqs.forEach(e=>union(e.u1,e.u2));
+  {const g=new Map();nodes.forEach(n=>{const r=find(n);if(!g.has(r))g.set(r,[]);g.get(r).push(n);});
+   g.forEach(m=>m.forEach(n=>{eq.set(n,m[0]);groupOf.set(n,m);}));}
+  const boxName=n=>(groupOf.get(n)||[n]).map(m=>nameOf[m]).join('=');
   edges.filter(e=>e.type==='contemp').forEach(e=>union(e.u1,e.u2));
   const rep=n=>find(n);
   const groups=[...new Set(nodes.map(rep))];
@@ -111,6 +118,11 @@ function analyze(){
   const graphEdges=[];
   edges.filter(e=>e.type==='sobre').forEach(e=>{
     const g1=rep(e.u1),g2=rep(e.u2);
+    if(eq.get(e.u1)===eq.get(e.u2)){
+      errors.push({msg:LANG==='es'?`Contradicción: "${nameOf[e.u1]}" está sobre "${nameOf[e.u2]}", pero también son iguales (la misma unidad). No se dibuja que una esté sobre la otra.`
+        :`Contradiction: "${nameOf[e.u1]}" is above "${nameOf[e.u2]}", but they are also equal (the same unit). The one-above-the-other relationship is not drawn.`,relId:e.relId});
+      return;
+    }
     if(g1===g2){ // one above the other and, at the same time, contemporary: it cannot be drawn
       const direct=edges.some(c=>c.type==='contemp'&&((c.u1===e.u1&&c.u2===e.u2)||(c.u1===e.u2&&c.u2===e.u1))),a=nameOf[e.u1],b=nameOf[e.u2];
       errors.push({msg:LANG==='es'?`Contradicción: "${a}" está sobre "${b}", pero también son contemporáneas${direct?'':' a través de otras unidades'}. No se dibuja que una esté sobre la otra.`
@@ -143,17 +155,28 @@ function analyze(){
     while(stack.length&&!found){const cur=stack.pop();if(cur===edge.to){found=true;break;}if(!visited.has(cur)){visited.add(cur);(adjOut.get(cur)||[]).forEach(n=>stack.push(n));}}
     if(found)redundantIds.add(edge.relId);
   });
+  if(eqs.length){ // the same relationship, recorded for another name of the unit
+    const k=e=>eq.get(e.u1)+'>'+eq.get(e.u2),ks=new Set(edges.filter(e=>redundantIds.has(e.relId)).map(k));
+    edges.forEach(e=>{if(e.type==='sobre'&&ks.has(k(e)))redundantIds.add(e.relId);});
+  }
+  // What the matrix draws: relationships between boxes, each one once
+  const drawEdges=[],dk=new Set();
+  edges.forEach(e=>{
+    if(e.type==='equal')return;
+    const u1=eq.get(e.u1),u2=eq.get(e.u2),k=e.type==='contemp'?[u1,u2].sort().join('~'):u1+'>'+u2;
+    if(u1===u2||dk.has(k))return;dk.add(k);drawEdges.push({...e,u1,u2});
+  });
   if(redundantIds.size)warnings.push({msg:`${redundantIds.size} ${LANG==='es'?'redundante(s)':'redundant'}`,kind:'redundant'});
 
   const orphans=secUEs.filter(u=>!edges.some(e=>e.u1===u.id||e.u2===u.id));
   orphans.forEach(u=>warnings.push({msg:`${u.nombre}: ${LANG==='es'?'sin relaciones':'no relationships'}`,kind:'orphan'}));
 
   // Horizontal layout (also used by the matrix viewer): position warnings
-  const partial={nodes,edges,orderOf,nameOf,nodeLevel};
+  const partial={nodes,edges,drawEdges,eq,groupOf,orderOf,nameOf,nodeLevel};
   const layout=computeLayout(partial);
   const es=LANG==='es';
   layout.issues.forEach(i=>{
-    const names=i.ids.map(n=>`"${nameOf[n]}"`).join(', ');
+    const names=i.ids.map(n=>`"${boxName(n)}"`).join(', ');
     if(i.kind==='overlap')warnings.push({msg:es?`Se empalman en el nivel F${i.level+1}: ${names}. Cambia su posición horizontal.`:`Overlapping at level F${i.level+1}: ${names}. Change their horizontal position.`,kind:'overlap'});
     else if(i.kind==='posref')warnings.push({msg:es?`${names}: su posición depende de una UE que ya no está en la matriz, es de su mismo nivel o es ella misma. Se usa la posición automática.`:`${names}: its position depends on a unit that is no longer in the matrix, is at its own level or is itself. Automatic position used.`,kind:'overlap'});
     else if(i.kind==='poscycle')warnings.push({msg:es?`${names}: su posición forma un ciclo con otras unidades. Se usa la posición automática.`:`${names}: its position forms a loop with other units. Automatic position used.`,kind:'overlap'});
@@ -168,7 +191,7 @@ function analyze(){
     if(uLevel<maxLvl)warnings.push({msg:`${LANG==='es'?'Roca madre':'Bedrock'} "${u.nombre}" ${LANG==='es'?'no está en el nivel más bajo':'is not at the lowest level'}`,kind:'bedrock'});
   });
 
-  return{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,errors,warnings,redundantIds,dupIds,selfIds,layout,cycle:cycleFound,numPhases:new Set([...nodeLevel.values()]).size,orphanCount:orphans.length};
+  return{nodes,edges,drawEdges,eq,groupOf,boxName,typeOf,orderOf,nameOf,nodeLevel,errors,warnings,redundantIds,dupIds,selfIds,layout,cycle:cycleFound,numPhases:new Set([...nodeLevel.values()]).size,orphanCount:orphans.length};
 }
 
 // ── Undo / Redo ───────────────────────────────────────────
@@ -185,16 +208,17 @@ function saveSnapshot(){
 
 function undo(){
   if(_undoIdx<1)return;
-  _undoIdx--;_applySnap();
+  const at=JSON.parse(_undoHist[_undoIdx])._sid;_undoIdx--;_applySnap(at);
 }
 function redo(){
   if(_undoIdx>=_undoHist.length-1)return;
   _undoIdx++;_applySnap();
 }
-function _applySnap(){
+// at: the section in which the change being undone was made
+function _applySnap(at){
   const s=JSON.parse(_undoHist[_undoIdx]);
   DB.proyecto=s.proyecto;DB.secciones=s.secciones;
   DB.unidades=s.unidades;DB.muestras=s.muestras||[];DB.relaciones=s.relaciones;
-  activeSecId=s._sid||DB.secciones[0]?.id||null;
+  activeSecId=[at,s._sid].find(i=>i&&secById(i))||DB.secciones[0]?.id||null;
   _undoing=true;render();_undoing=false;
 }

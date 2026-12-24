@@ -12,24 +12,32 @@ let filterRedundant=false,useColors=true;
 // Anchored/legacy units are "heavy": inside each level a weighted isotonic
 // regression keeps >= 1 slot between neighbours while moving each unit as little
 // as possible, so automatic units give way to them and groups stay centred.
+// Units that are "equal" share one box, which stands for all of them. Its position
+// is the one chosen for any of them.
+function posOwner(id,an){
+  const g=(an.groupOf&&an.groupOf.get(id))||[id];
+  return g.find(m=>{const u=ueById(m);return u&&(u.pos_modo==='alinear'||u.pos_modo==='entre');})||g.find(m=>an.orderOf[m]!==undefined)||id;
+}
 function computeLayout(an){
-  const{nodes,edges,orderOf,nodeLevel}=an;
+  const{nodes,nodeLevel,eq}=an,edges=an.drawEdges;
+  const orderOf={};nodes.forEach(n=>{const o=an.orderOf[posOwner(n,an)];if(o!==undefined)orderOf[n]=o;});
   const ids=activeSecUEIds();
-  const named=nodes.filter(n=>DB.relaciones.some(r=>(r.ue1_id===n||r.ue2_id===n)&&ids.has(r.ue1_id)&&ids.has(r.ue2_id)));
+  const inRel=nodes.filter(n=>DB.relaciones.some(r=>(r.ue1_id===n||r.ue2_id===n)&&ids.has(r.ue1_id)&&ids.has(r.ue2_id)));
+  const named=[...new Set(inRel.map(n=>eq.get(n)))];
   const out={named,byLvl:new Map(),firstSeen:{},colOf:new Map(),issues:[]};
   if(!named.length)return out;
   const byLvl=out.byLvl,firstSeen=out.firstSeen,issues=out.issues;
   named.forEach(n=>{const l=nodeLevel.get(n);if(!byLvl.has(l))byLvl.set(l,[]);byLvl.get(l).push(n);});
-  let fi=0;DB.relaciones.forEach(r=>{[r.ue1_id,r.ue2_id].forEach(id=>{if(id&&!(id in firstSeen))firstSeen[id]=fi++;});});
+  let fi=0;DB.relaciones.forEach(r=>{[eq.get(r.ue1_id),eq.get(r.ue2_id)].forEach(id=>{if(id&&!(id in firstSeen))firstSeen[id]=fi++;});});
   const MO=999999;
   byLvl.forEach(g=>g.sort((a,b)=>{const oa=orderOf[a]!==undefined?orderOf[a]:MO,ob=orderOf[b]!==undefined?orderOf[b]:MO;return oa!==ob?oa-ob:(firstSeen[a]||0)-(firstSeen[b]||0);}));
 
   // anchors: validate references (must be drawn, another unit, another level)
   const inM=new Set(named),anch=new Map();
   named.forEach(n=>{
-    const u=ueById(n);if(!u||(u.pos_modo!=='alinear'&&u.pos_modo!=='entre'))return;
-    const refs=u.pos_modo==='entre'?[u.pos_a,u.pos_b]:[u.pos_a];
-    const bad=refs.some(r=>!r||r===n||!inM.has(r)||nodeLevel.get(r)===nodeLevel.get(n))||(u.pos_modo==='entre'&&u.pos_a===u.pos_b);
+    const u=ueById(posOwner(n,an));if(!u||(u.pos_modo!=='alinear'&&u.pos_modo!=='entre'))return;
+    const refs=(u.pos_modo==='entre'?[u.pos_a,u.pos_b]:[u.pos_a]).map(r=>eq.get(r)||r);
+    const bad=refs.some(r=>!r||r===n||!inM.has(r)||nodeLevel.get(r)===nodeLevel.get(n))||(u.pos_modo==='entre'&&refs[0]===refs[1]);
     if(bad)issues.push({kind:'posref',ids:[n]});else anch.set(n,{modo:u.pos_modo,refs});
   });
   // anchors that depend on each other in a loop are ignored
@@ -40,7 +48,7 @@ function computeLayout(an){
     cyc.forEach(n=>{anch.delete(n);issues.push({kind:'poscycle',ids:[n]});});
   })();
 
-  const useLegacy=n=>{const u=ueById(n);return orderOf[n]!==undefined&&!(u&&(u.pos_modo==='alinear'||u.pos_modo==='entre'));};
+  const useLegacy=n=>{const u=ueById(posOwner(n,an));return orderOf[n]!==undefined&&!(u&&(u.pos_modo==='alinear'||u.pos_modo==='entre'));};
   const vals=[...new Set(named.filter(useLegacy).map(n=>orderOf[n]))].sort((a,b)=>a-b);
   const o2c={};vals.forEach((o,i)=>o2c[o]=i);
   const center=vals.length?(vals.length-1)/2:0;
@@ -82,13 +90,14 @@ function computeLayout(an){
       cl=i<tg.length?[tg[i]]:[];
     }
   });
+  inRel.forEach(n=>x.set(n,x.get(eq.get(n)))); // the other names of a box are where the box is
   return out;
 }
 
 // Describes where a unit sits horizontally, e.g. "Automática · entre 3 y 4".
 function posLabelFor(id,an){
-  an=an||analyze();const L=an.layout,u=ueById(id);
-  const nm=n=>an.nameOf[n]||ueName(n),es=LANG==='es';
+  an=an||analyze();const L=an.layout,u=ueById(posOwner(id,an));
+  const nm=n=>an.eq.has(n)?an.boxName(n):ueName(n),es=LANG==='es';
   const mode=u&&u.pos_modo;
   if(mode==='alinear'&&u.pos_a)return t('pos_aligned_with')+' '+nm(u.pos_a);
   if(mode==='entre'&&u.pos_a&&u.pos_b)return t('pos_between_lbl')+' '+nm(u.pos_a)+' '+t('pos_and')+' '+nm(u.pos_b);
@@ -96,7 +105,7 @@ function posLabelFor(id,an){
   const base=u&&u.orden?t('pos_legacy')+' '+u.orden:t('pos_auto');
   if(x===undefined)return base+' · '+t('pos_not_drawn');
   let same=[],left=null,right=null;
-  L.colOf.forEach((c,n)=>{if(n===id)return;
+  L.named.forEach(n=>{const c=L.colOf.get(n);if(n===(an.eq.get(id)||id))return;
     if(Math.abs(c-x)<1e-6)same.push(n);
     else if(c<x&&(!left||c>left.c))left={c,ns:[n]};else if(c<x&&Math.abs(c-left.c)<1e-6)left.ns.push(n);
     else if(c>x&&(!right||c<right.c))right={c,ns:[n]};else if(c>x&&Math.abs(c-right.c)<1e-6)right.ns.push(n);});
@@ -121,7 +130,7 @@ function wrapName(name,avail){
   const fs=11,fit=x=>_tw(x,fs)<=avail,chars=[...s];
   let n=0;while(n<chars.length&&fit(chars.slice(0,n+1).join('')))n++;      // longest prefix that fits
   let cut=n;                                                               // prefer a natural break point
-  for(let c=Math.min(n,chars.length-1);c>0;c--){if(/\s/.test(chars[c])||/[\-_.\/]/.test(chars[c-1])){cut=c;break;}}
+  for(let c=Math.min(n,chars.length-1);c>0;c--){if(/\s/.test(chars[c])||/[\-_.\/=]/.test(chars[c-1])){cut=c;break;}}
   const l1=chars.slice(0,cut).join('').trim();
   let rest=chars.slice(cut).join('').trim(),cutFlag=false;
   if(!fit(rest)){let m=0;while(m<rest.length&&fit(rest.slice(0,m+1)+'…'))m++;rest=rest.slice(0,m)+'…';cutFlag=true;}
@@ -169,7 +178,9 @@ function matrixLegend(an){
 }
 function buildMatrixSVG(an,opts={}){
   const transparent=opts.transparent||false,colors=opts.colors!==undefined?opts.colors:useColors;
-  const{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,redundantIds}=an;
+  const{typeOf,nameOf,nodeLevel,redundantIds,boxName}=an,edges=an.drawEdges;
+  const members=n=>an.groupOf.get(n)||[n];
+  const cutBox=n=>members(n).length>1&&wrapName(boxName(n),SHAPE_TEXT[shapeOf(typeOf[n])]).cut; // its full name goes to the right
   const{CB,CG,CC,HL,CCink}=matPal(transparent),es=isEstratos();
   const L=an.layout||computeLayout(an);
   const{named,byLvl,colOf}=L;
@@ -180,11 +191,11 @@ function buildMatrixSVG(an,opts={}){
   // with the name of its unit; above LR rows they continue in another column.
   const LR=7,LH=14,labels=[];let LA=180;
   byLvl.forEach((g,lvl)=>{
-    const us=g.filter(n=>(ueById(n)||{}).etiqueta).sort((a,b)=>colOf.get(a)-colOf.get(b));if(!us.length)return;
+    const us=g.slice().sort((a,b)=>colOf.get(a)-colOf.get(b)).flatMap(n=>[...(cutBox(n)?[{pre:'',e:boxName(n)}]:[]),...members(n).filter(m=>(ueById(m)||{}).etiqueta).map(m=>({pre:String(nameOf[m]),e:ueById(m).etiqueta}))]);if(!us.length)return;
     let dx=0;
     for(let i=0;i<us.length;i+=LR){
       const col=us.slice(i,i+LR),rows=Math.min(us.length,LR);let wide=0;
-      col.forEach((n,k)=>{const e=ueById(n).etiqueta,pre=us.length>1?String(nameOf[n]):'';wide=Math.max(wide,_tw(pre?pre+'  '+e:e,11));labels.push({lvl,dx,dy:(k-(rows-1)/2)*LH,pre,e});});
+      col.forEach((n,k)=>{const e=n.e,pre=us.length>1?n.pre:'';wide=Math.max(wide,_tw(pre?pre+'  '+e:e,11));labels.push({lvl,dx,dy:(k-(rows-1)/2)*LH,pre,e});});
       dx+=wide+18;
     }
     LA=Math.max(LA,dx+14);
@@ -203,7 +214,7 @@ function buildMatrixSVG(an,opts={}){
   const rxmx=Math.max(Math.max(...cxs.values())+NW/2,R.right+6);
   let W=Math.max(rxmx+MX,300)+LA,H=R.bottom+MY+28;
   const pos=new Map();
-  byLvl.forEach((g,lvl)=>g.forEach(n=>{const cx=cxs.get(n),y=ys[lvl];pos.set(n,{x:cx-NW/2,y,cx,cy:y+NH/2});}));
+  byLvl.forEach((g,lvl)=>g.forEach(n=>{const cx=cxs.get(n),y=ys[lvl],q={x:cx-NW/2,y,cx,cy:y+NH/2};members(n).forEach(m=>pos.set(m,q));}));
   const AR=PREFS.arrows?' marker-end="url(#ab)"':'';
   const dFill=transparent?'#ffffff':'var(--node-fill)';
   const dText=transparent?'#1f1f1d':'var(--text)';
@@ -232,7 +243,7 @@ function buildMatrixSVG(an,opts={}){
   const lx=rxmx+22;
   byLvl.forEach(g=>{
     // one leader line per level, from its last labelled unit
-    const n=g.filter(m=>(ueById(m)||{}).etiqueta).sort((a,b)=>colOf.get(b)-colOf.get(a))[0];if(!n)return;
+    const n=g.filter(m=>cutBox(m)||members(m).some(k=>(ueById(k)||{}).etiqueta)).sort((a,b)=>colOf.get(b)-colOf.get(a))[0];if(!n)return;
     const q=pos.get(n),nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;
     p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);
   });
@@ -242,13 +253,13 @@ function buildMatrixSVG(an,opts={}){
   const sorted=[...named].sort((a,b)=>(isCorteType(typeOf[a]||'')?1:0)-(isCorteType(typeOf[b]||'')?1:0));
   sorted.forEach(n=>{
     const q=pos.get(n);if(!q)return;
-    const u=ueById(n),fillColor=(colors&&u&&u.color)?u.color:dFill;
+    const cu=members(n).map(ueById).find(u=>u&&u.color),fillColor=(colors&&cu)?cu.color:dFill;
     const isC=isCorteType(typeOf[n]||'');
     const click=opts.static?'':`onclick="openUEPopup('${n}')" style="cursor:pointer"`;
     const own=fillColor!==dFill,far=!transparent&&!opts.static;
-    const hi=!!(opts.highlight&&opts.highlight.has(n));
+    const hi=!!(opts.highlight&&members(n).some(m=>opts.highlight.has(m)));
     const kind=shapeOf(typeOf[n]),ink=own?inkOn(fillColor,isC?CCink:undefined):isC?CC:dText;
-    p.push(`<g ${click}>${shapeSVG(kind,q.x,q.y,fillColor,hi?HL:isC?CC:PREFS.byType?dText3:dBrd2,hi?3:isC?1.5:1)}${hatchOn()?hatchSides(kind,q.x,q.y,nameOf[n],own?(_lum(fillColor)>0.179?'d':'l'):transparent?'d':'v'):''}${nodeTextSVG(nameOf[n],q.cx,q.cy+(SHAPE_DY[kind]||0),ink,SHAPE_TEXT[kind],far)}</g>`);
+    p.push(`<g ${click}>${shapeSVG(kind,q.x,q.y,fillColor,hi?HL:isC?CC:PREFS.byType?dText3:dBrd2,hi?3:isC?1.5:1)}${hatchOn()?hatchSides(kind,q.x,q.y,boxName(n),own?(_lum(fillColor)>0.179?'d':'l'):transparent?'d':'v'):''}${nodeTextSVG(boxName(n),q.cx,q.cy+(SHAPE_DY[kind]||0),ink,SHAPE_TEXT[kind],far)}</g>`);
   });
   if(es&&!transparent)p.push('<g id="mat-ol"></g>');
   // Exports carry their own legend; on screen it sits above the drawing
@@ -292,7 +303,7 @@ function openUEPopup(id){
       </h2>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
         ${rows.map(([k,v])=>`<tr><td style="padding:5px 8px;color:var(--text2);white-space:nowrap;width:100px">${esc(k)}</td><td style="padding:5px 8px">${esc(v)}</td></tr>`).join('')}
-        ${rels.length?`<tr><td style="padding:5px 8px;color:var(--text2);vertical-align:top">${LANG==='es'?'Relaciones':'Relations'}</td><td style="padding:5px 8px">${rels.map(r=>{const other=r.ue1_id===id?ueName(r.ue2_id):ueName(r.ue1_id);const lbl=r.ue1_id===id?relLabel(r.tipo):(LANG==='es'?'bajo':'below');return `<span style="display:inline-block;margin:1px 3px 1px 0;background:var(--bg2);border-radius:4px;padding:1px 7px;font-size:11px">${esc(lbl)} ${esc(other)}</span>`;}).join('')}</td></tr>`:''}
+        ${rels.length?`<tr><td style="padding:5px 8px;color:var(--text2);vertical-align:top">${LANG==='es'?'Relaciones':'Relations'}</td><td style="padding:5px 8px">${rels.map(r=>{const other=r.ue1_id===id?ueName(r.ue2_id):ueName(r.ue1_id);const lbl=r.ue1_id===id||['contemp','equal','nocontact'].includes(REL_MAP[nrm(r.tipo)])?relLabel(r.tipo):REL_MAP[nrm(r.tipo)]==='sobre_inv'?relLabel('Sobre'):(LANG==='es'?'bajo':'below');return `<span style="display:inline-block;margin:1px 3px 1px 0;background:var(--bg2);border-radius:4px;padding:1px 7px;font-size:11px">${esc(lbl)} ${esc(other)}</span>`;}).join('')}</td></tr>`:''}
       </table>
       <div class="modal-actions"><button onclick="closeModal()">OK</button></div>
     </div></div>`;

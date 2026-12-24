@@ -1,11 +1,22 @@
 
 let currentTab='secciones',ueSearch='',splitView=window.innerWidth>1024;
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
 function noSecPane(pane){
   pane.innerHTML=`<div class="empty"><i class="ti ti-layers-subtract"></i><span>${t('need_sec')}</span><button class="primary" onclick="openSecForm()">${t('create_sec')}</button></div>`;
 }
 
+// Lists in long tables carry only their current option until they are used: 300
+// rows with a full list each are tens of thousands of hidden elements.
+function lazySelect(kind,val,label,change){
+  return `<select data-lazy="${kind}" onpointerdown="fillLazy(this)" onfocus="fillLazy(this)" onchange="${change}"><option value="${esc(val)}" selected>${esc(label)}</option></select>`;
+}
+function fillLazy(el){
+  const k=el.dataset.lazy;if(!k)return;
+  const v=el.value;delete el.dataset.lazy;
+  el.innerHTML=k==='rel'?RELACIONES.map(x=>`<option value="${x}">${relLabel(x)}</option>`).join(''):secUESelect(v);
+  el.value=v;
+}
 function secUESelect(selectedId){
   const opts=['<option value="">— UdE —</option>'];
   activeSecUEs().sort((a,b)=>a.nombre.localeCompare(b.nombre,undefined,{numeric:true})).forEach(u=>{
@@ -56,6 +67,10 @@ function renderSecciones(){
 }
 
 // ── Relaciones panel (used in split and single) ─────────────
+// The rows go in blocks of 40, each one a table with the same fixed columns: the
+// browser only lays out the blocks that are on screen.
+const REL_BLOCK=40;
+let relRowH=36; // real height of a row, to size the blocks not drawn yet
 function buildRelPanel(an){
   const errRel=new Set([...an.selfIds,...an.dupIds]);
   const secIds=activeSecUEIds();
@@ -75,28 +90,32 @@ function buildRelPanel(an){
     </div>`;
   if(!secRels.length){h+=`<div class="empty"><i class="ti ti-arrows-join"></i><span>${t('no_rels')}</span></div>`;}
   else{
-    h+=`<table class="rel-table" style="width:100%;border-collapse:collapse"><thead><tr style="font-size:11px;color:var(--text2)">
+    const open='<table class="rel-table" style="width:100%;border-collapse:collapse"><colgroup><col><col><col><col><col></colgroup>',rows=[];
+    h+=open+`<thead><tr style="font-size:11px;color:var(--text2)">
       <th style="padding:5px 8px;width:28px">#</th>
       <th style="padding:5px 8px">${t('ue_origin')}</th>
       <th style="padding:5px 8px;width:190px">${t('relation')}</th>
       <th style="padding:5px 8px">${t('ue_dest')}</th>
       <th style="padding:5px 8px;width:44px"></th>
-    </tr></thead><tbody>`;
+    </tr></thead></table>`;
     secRels.forEach((r,i)=>{
       const isErr=errRel.has(r.id),isRed=an.redundantIds.has(r.id);
       let marker='';
       if(an.selfIds.has(r.id))marker='<span title="auto-ref" style="margin-left:4px">‼️</span>';
       else if(an.dupIds.has(r.id))marker='<span title="duplicado" style="margin-left:4px">❗</span>';
       else if(isRed&&!filterRedundant)marker='<span title="redundante" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>';
-      h+=`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
+      rows.push(`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
         <td style="padding:4px 8px;color:var(--text3);font-size:11px">${i+1}${marker}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue1_id',r.ue1_id)}</td>
-        <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','tipo',this.value)">${RELACIONES.map(x=>`<option value="${x}"${x===r.tipo?' selected':''}>${relLabel(x)}</option>`).join('')}</select></td>
+        <td style="padding:4px 8px">${lazySelect('rel',r.tipo,relLabel(r.tipo),`updateRel('${r.id}','tipo',this.value)`)}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue2_id',r.ue2_id)}</td>
         <td style="padding:4px 8px"><button class="danger sm icon" onclick="deleteRel('${r.id}')"><i class="ti ti-trash"></i></button></td>
-      </tr>`;
+      </tr>`);
     });
-    h+=`</tbody></table>`;
+    for(let i=0;i<rows.length;i+=REL_BLOCK){
+      const part=rows.slice(i,i+REL_BLOCK);
+      h+=`<div class="rel-block" style="contain-intrinsic-size:auto ${Math.round(part.length*relRowH)}px">${open}<tbody>${part.join('')}</tbody></table></div>`;
+    }
   }
   h+=`</div>`;return h;
 }
@@ -153,6 +172,7 @@ function renderRelmat(an){
   const r=buildMatrixSVG(an);
   matRes=r;
   const oldLeft=document.getElementById('rm-left'),keep=oldLeft?oldLeft.scrollTop:0; // edits must not jump back to the top
+  const row=[...document.querySelectorAll('.rel-row')].find(e=>e.offsetHeight);if(row)relRowH=row.offsetHeight;
   const mobile=window.innerWidth<(isEstratos()?1100:1024);
   if(mobile){
     pane.classList.remove('rm-split');
@@ -222,9 +242,9 @@ function helpES(){return`
 <p>El principio es simple pero poderoso: si conocemos las relaciones entre todos los estratos, cortes y superficies de un sitio (cuál está encima de cuál, cuál corta a cuál, cuáles son contemporáneos), podemos ordenarlos cronológicamente de forma relativa. La matriz organiza esas relaciones en un diagrama vertical: <strong>arriba lo más reciente, abajo lo más antiguo</strong>.</p>
 <div class="callout">La Ley de Sucesión Estratigráfica de Harris establece que solo se registran las relaciones directas entre unidades estratigráficas. Las relaciones superfluas (derivables por transitividad) se eliminan para simplificar el diagrama.</div>
 
-<h2>La innovación: teoría de grafos dirigidos</h2>
-<p>La mayoría de los programas de matrices de Harris son herramientas de <strong>dibujo glorificadas</strong>: el usuario arrastra cajas y las conecta con líneas manualmente. El resultado es una imagen estática, no un modelo de datos.</p>
-<p>Este gestor hace algo fundamentalmente diferente: trata la secuencia estratigráfica como lo que matemáticamente es — un <strong>grafo acíclico dirigido (DAG)</strong>.</p>
+<h2>Cómo se calcula la matriz: grafos dirigidos</h2>
+<p>Una matriz se puede dibujar a mano, colocando cajas y líneas en un programa de dibujo, o calcular a partir de las relaciones registradas. Este programa hace lo segundo, igual que otros anteriores, como ArchEd, BASP Harris o Stratify: tú registras las relaciones y él ordena las unidades y dibuja el diagrama.</p>
+<p>Para calcularla, trata la secuencia estratigráfica como un <strong>grafo acíclico dirigido (DAG)</strong>. Así, además de dibujar, puede comprobar si las relaciones se contradicen, y la matriz se actualiza cada vez que cambias un dato.</p>
 
 <h3>Vértices y aristas</h3>
 <p>Cada Unidad de Estratificación (UdE) es un <strong>vértice</strong> (nodo) del grafo. Cada relación entre dos unidades es una <strong>arista dirigida</strong>: apunta de la unidad más reciente a la más antigua. La relación "A está sobre B" se representa como la arista <code>A → B</code>.</p>
@@ -257,6 +277,7 @@ function helpES(){return`
   <tr><td><code>Anterior a</code></td><td>A es más antiguo que B (alias inverso de Sobre)</td><td>Below / Earlier than</td></tr>
   <tr><td><code>Corta</code></td><td>A interrumpe físicamente a B</td><td>Cuts</td></tr>
   <tr><td><code>Contemporánea</code></td><td>A y B se formaron en el mismo momento</td><td>Contemporary with</td></tr>
+  <tr><td><code>Igual a</code></td><td>A y B son la misma unidad, registrada con dos nombres (por ejemplo, en dos cortes de la excavación). Se dibuja una sola caja: A=B</td><td>Equal to</td></tr>
   <tr><td><code>Sin contacto</code></td><td>No hay relación física directa</td><td>No physical relationship</td></tr>
 </table>
 
@@ -293,9 +314,9 @@ function helpEN(){return`
 <p>The principle is simple but powerful: if we know the relationships between all the deposits, cuts and surfaces at a site (which is above which, which cuts which, which are contemporary), we can order them chronologically in relative terms. The matrix arranges those relationships in a vertical diagram: <strong>most recent at the top, oldest at the bottom</strong>.</p>
 <div class="callout">Harris's Law of Stratigraphical Succession states that only direct relationships between stratigraphic units are recorded. Superfluous relationships (derivable by transitivity) are deleted to simplify the diagram.</div>
 
-<h2>The innovation: directed graph theory</h2>
-<p>Most Harris Matrix programs are <strong>glorified drawing tools</strong>: the user drags boxes and connects them with lines manually. The result is a static image, not a data model.</p>
-<p>This manager does something fundamentally different: it treats the stratigraphic sequence as what it mathematically is — a <strong>directed acyclic graph (DAG)</strong>.</p>
+<h2>How the matrix is calculated: directed graphs</h2>
+<p>A matrix can be drawn by hand, placing boxes and lines in a drawing program, or calculated from the recorded relationships. This program does the latter, like earlier ones such as ArchEd, BASP Harris or Stratify: you record the relationships, and it orders the units and draws the diagram.</p>
+<p>To calculate it, the stratigraphic sequence is treated as a <strong>directed acyclic graph (DAG)</strong>. This way, besides drawing, the program can check whether the relationships contradict each other, and the matrix is updated every time you change a record.</p>
 
 <h3>Vertices and edges</h3>
 <p>Each Unit of Stratification (UoS) is a <strong>vertex</strong> (node) of the graph. Each relationship between two units is a <strong>directed edge</strong>: it points from the more recent unit to the older one. The relationship "A is above B" is represented as the edge <code>A → B</code>.</p>
@@ -325,6 +346,7 @@ function helpEN(){return`
   <tr><td><code>Below/Earlier than</code></td><td>A is older than B (inverse alias of Above)</td><td>Anterior a</td></tr>
   <tr><td><code>Cuts</code></td><td>A physically interrupts B</td><td>Corta</td></tr>
   <tr><td><code>Contemporary with</code></td><td>A and B formed at the same time</td><td>Contemporánea</td></tr>
+  <tr><td><code>Equal to</code></td><td>A and B are the same unit, recorded under two names (for example, in two trenches). A single box is drawn: A=B</td><td>Igual a</td></tr>
   <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
 </table>
 <h3>Symbols by type and settings</h3>

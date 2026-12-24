@@ -6,10 +6,10 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| Terminada, sin publicar | 0.7.0, en `main` |
-| Siguiente | 0.8.0 |
+| Terminada, sin publicar | 0.8.0, en `main` (incluye la 0.7.0) |
+| Siguiente | 0.9.0 |
 | Sistemas | Windows y Mac |
-| Formato de archivo | `.harris.json`, esquema 6 |
+| Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
 ## Qué funciona
 
@@ -20,44 +20,46 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - Vista de UdE en tarjetas, lista o niveles, con columna esquemática de estratos.
 - Símbolos por tipo de unidad, con leyenda y achurado opcional.
 - Estilos "Estratos", "Corte" y "Clásico", en tema claro y oscuro; español e inglés.
+- Relaciones: sobre, corta, contemporánea, igual a, sin contacto y anterior a.
+- Importación desde ArchEd, BASP Harris y Stratify (`.lst`).
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Todo funciona sin internet, salvo el mapa de fondo.
 
-## Falta para publicar la 0.7.0
+## Falta para publicar la 0.8.0
 
-- [ ] Compilar desde `main` y probar el instalador en Windows. En Mac no hay
-      equipo para probarlo a mano: solo la prueba de arranque
-      (`test/arranque.mjs`), al marcar la casilla de "Run workflow".
-- [ ] Crear el tag `v0.7.0` y publicar.
+- [x] Registro de módulos (`js/modules.js`).
+- [x] Importar de ArchEd: `.hm`, `.lst` y `.txt`. Probado con cuatro matrices, de
+      dos versiones del programa.
+- [x] Relación "Igual a" y tipo "Superficie".
+- [x] Revisión del código, el rendimiento y la memoria.
+- [x] Documentos: ideas, arquitectura, estado, changelog y README.
+- [ ] Probar una matriz real de 300 unidades de un usuario.
+- [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
+      arranca con el aislamiento activado en Windows y Mac.
+- [ ] Probar el instalador en Windows, crear el tag `v0.8.0` y publicar.
 
-## Después
+## Plan
 
-- **0.8.0**, en este orden:
-  1. Estructura de módulos, solo la que necesite lo siguiente.
-  2. Ayuda por temas con buscador y ejemplos que se abren desde la propia ayuda.
-  3. Importar matrices de ArchEd: `.lst` (texto, también de BASP Harris y
-     Stratify) y `.hm` (formato propio, si se logra descifrar).
-  4. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
-     punto. Acepta latitud/longitud en grados decimales, o UTM con la zona
-     obligatoria. No acepta grados, minutos y segundos: esa conversión se hace
-     en QGIS. Después, capas propias, siempre locales, una por una: GeoJSON,
-     KML, GPKG, SHP y GeoTIFF.
-  5. GeoPackage con un proyecto de QGIS dentro: estilos, relaciones y
-     formularios listos, sin instalar nada.
-- **0.9.0**: plugin de QGIS que usa ese mismo GeoPackage, y lectura de GeoPackage
-  en la app, con revisión de conflictos.
-- **0.10.0**: captura en campo.
-- **0.11.0**: cronología: fechas calibradas, nimbleCarbon, OxCal y SPD.
-- **1.0**: nombre EchM, logo y artículo.
-- **Más adelante**: colores propios creados por el usuario; tipo de unidad
-  arqueológica (sondeo, trinchera, perfil, panel…); posición a la izquierda o
-  derecha de una UE; `no-sandbox` solo donde haga falta.
+Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está en
+[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y la lista completa, en
+[IDEAS.md](IDEAS.md).
+
+| Versión | Contenido |
+|---|---|
+| **0.9.0** | Actualizar Electron y meter las pruebas en el repositorio. Ayuda por temas, con buscador, "Abrir este ejemplo" y "?" en cada vista |
+| **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro |
+| **0.11.0** | Plugin de QGIS, y lectura del GeoPackage en la app |
+| **0.12.0** | Captura en campo |
+| **0.13.0** | Cronología: rcarbon, nimbleCarbon, OxCal, calibración y SPD |
+| **1.0** | Nombre EchM, logo, plugins de terceros y artículo |
 
 ## Problemas conocidos
 
-- Con cientos de UE, cada cambio tarda alrededor de un cuarto de segundo en
-  redibujarse.
+- Con miles de unidades en una sección, cada cambio tarda más de medio segundo.
+- Electron 36 ya no recibe correcciones de seguridad (se actualiza en la 0.9.0).
+- Si en ArchEd se movieron unidades a mano, ese acomodo no se conserva: el dibujo
+  se calcula a partir de las relaciones.
 - Los instaladores no están firmados; el sistema muestra una advertencia.
 
 ## Ejemplos incluidos

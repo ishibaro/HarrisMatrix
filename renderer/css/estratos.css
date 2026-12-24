@@ -183,3 +183,8 @@ label.field .lbl{font-size:13px}
 #he-foot button{min-width:36px;justify-content:center;font-size:16px}
 }
 @media(max-width:768px){:root[data-style="estratos"] #side{padding-right:10px}}
+.fi-eq{margin:6px 0 10px;font-size:13px;color:var(--text2)}
+.fi-eq button{height:auto;padding:2px 8px;margin-left:4px;font-size:13px;font-weight:600}
+:root[data-style="estratos"] .rel-table col:nth-child(1){width:30px}
+:root[data-style="estratos"] .rel-table col:nth-child(3){width:118px}
+:root[data-style="estratos"] .rel-table col:nth-child(5){width:34px}

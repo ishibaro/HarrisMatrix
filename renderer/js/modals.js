@@ -129,7 +129,11 @@ function saveUE(id){
   const mun=(document.getElementById('f-mun')?.value||'').trim();
   const useColor=showOptFields&&(mun||colorVal!=='#888880');
   const data={nombre,tipo:document.getElementById('f-tip').value,etiqueta:(document.getElementById('f-etq').value||'').trim(),...readPos(),descripcion:(document.getElementById('f-des')?.value||'').trim(),munsell:mun,munsell_nombre:(document.getElementById('f-mn')?.value||''),color:useColor?colorVal:(id?ueById(id)?.color||'':''),composicion:(document.getElementById('f-com')?.value||''),inclusiones:(document.getElementById('f-inc')?.value||'').trim()};
-  if(id)Object.assign(ueById(id),data);
+  if(id){
+    const p=_posRead(); // equal units share their place in the matrix
+    if(p)(analyze().groupOf.get(id)||[]).forEach(m=>{if(m!==id)Object.assign(ueById(m),{pos_modo:'',pos_a:'',pos_b:'',orden:''});});
+    Object.assign(ueById(id),data);
+  }
   else DB.unidades.push({id:uuid(),seccion_id:activeSecId,...data});
   saveSnapshot();formDirty=false;closeModal();render();
 }
@@ -184,9 +188,12 @@ async function doDelSec(id){
   const s=secById(id),ues=DB.unidades.filter(u=>u.seccion_id===id).length;
   const ok=await customConfirm(delSecQ(s.nombre||'—',ues));if(!ok)return;
   DB.secciones=DB.secciones.filter(x=>x.id!==id);
-  DB.unidades.forEach(u=>{if(u.seccion_id===id)u.seccion_id=null;});
+  const gone=new Set(DB.unidades.filter(u=>u.seccion_id===id).map(u=>u.id));
+  DB.unidades=DB.unidades.filter(u=>!gone.has(u.id));
+  DB.muestras=DB.muestras.filter(m=>!gone.has(m.ue_id));
+  DB.relaciones=DB.relaciones.filter(r=>!gone.has(r.ue1_id)&&!gone.has(r.ue2_id));
   if(activeSecId===id)activeSecId=DB.secciones[0]?.id||null;
-  formDirty=false;closeModal();render();
+  saveSnapshot();formDirty=false;closeModal();render();
 }
 
 function openProject(){

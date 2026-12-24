@@ -2,8 +2,9 @@ const { app, BrowserWindow, shell, Menu, ipcMain, dialog } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 
-// Required when running as root on Linux / Docker
-app.commandLine.appendSwitch('no-sandbox')
+// Chromium refuses to run as root on Linux / Docker with its sandbox on.
+// Everywhere else the sandbox stays on: it isolates the window from the computer.
+if (process.platform === 'linux' && process.getuid && process.getuid() === 0) app.commandLine.appendSwitch('no-sandbox')
 
 let mainWindow = null
 let currentLang = 'es'   // kept in sync with renderer via IPC
@@ -18,6 +19,7 @@ const L = {
     fullscreen:'Pantalla completa',
     edit:'Editar', undo:'Deshacer', redo:'Rehacer',
     cut:'Cortar', copy:'Copiar', paste:'Pegar', selectAll:'Seleccionar todo',
+    settings:'Configuración…', help:'Ayuda', helpOpen:'Ver la ayuda', examples:'Abrir ejemplos…',
   },
   en: {
     file:'File', new:'New project', save:'Save project',
@@ -27,6 +29,7 @@ const L = {
     fullscreen:'Toggle fullscreen',
     edit:'Edit', undo:'Undo', redo:'Redo',
     cut:'Cut', copy:'Copy', paste:'Paste', selectAll:'Select all',
+    settings:'Settings…', help:'Help', helpOpen:'View help', examples:'Open examples…',
   }
 }
 
@@ -82,6 +85,16 @@ function buildMenu() {
         { label: lbl.copy,      role: 'copy'      },
         { label: lbl.paste,     role: 'paste'     },
         { label: lbl.selectAll, role: 'selectAll' },
+        { type: 'separator' },
+        { label: lbl.settings,  accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
+      ]
+    },
+    {
+      label: lbl.help,
+      role: 'help',
+      submenu: [
+        { label: lbl.helpOpen,  accelerator: 'F1', click: () => send('help') },
+        { label: lbl.examples,  click: () => send('examples') },
       ]
     },
   ]
@@ -112,14 +125,14 @@ function createWindow() {
 ipcMain.handle('dialog:open', async () => {
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
-    properties: ['openFile'],
+    properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'Harris Matrix', extensions: ['harris', 'json'] },
+      { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })
   if (result.canceled || !result.filePaths.length) return null
-  return fs.readFileSync(result.filePaths[0], 'utf8')
+  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {

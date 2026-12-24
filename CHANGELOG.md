@@ -5,6 +5,52 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.8.0] — 2026-12-24
+
+### Nuevo
+- **Importar matrices de ArchEd**: "Abrir" acepta archivos `.hm` (el formato
+  propio de ArchEd) y `.lst` (texto, también de BASP Harris y Stratify). Se
+  pueden elegir varios a la vez; cada uno será una sección, en el proyecto
+  abierto o en uno nuevo. Se recuperan las unidades, sus notas (como etiquetas),
+  las relaciones, las contemporáneas, las unidades "iguales" y las superficies.
+  También lee el `.txt` con estadísticas que exporta ArchEd.
+- **Relación "Igual a"**: una misma unidad registrada con varios nombres. La
+  matriz la dibuja en una sola caja ("A=B=Q") y lo que se sabe de un nombre vale
+  para los demás. El Diagnóstico avisa si dos unidades iguales están también una
+  sobre la otra. Los proyectos que la usan se guardan en el esquema 7 y necesitan
+  esta versión o una posterior; los demás siguen en el esquema 6.
+- **Tipo "Superficie"**, con óvalo como los cortes: es como ArchEd distingue las
+  superficies de los estratos.
+- **Menú**: Editar > Configuración (Ctrl+,) y un menú Ayuda con la ayuda (F1) y
+  "Abrir ejemplos".
+- **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
+  resto del programa.
+
+### Mejorado
+- **Proyectos grandes, más ligeros**: con 300 unidades, la vista de Relaciones y
+  Matriz se redibuja en la mitad de tiempo, y la de Muestras, siete veces más
+  rápido.
+- La ventana de la app vuelve a estar aislada del resto de la computadora
+  (sandbox de Chromium), salvo en Linux como administrador.
+
+### Corregido
+- Eliminar una sección elimina también sus unidades, muestras y relaciones. Antes
+  quedaban escondidas en el archivo. Ahora se puede deshacer.
+- La app avisa si no pudo guardar un archivo, o si el proyecto ya no cabe en la
+  copia automática que se conserva al cerrar.
+- Ctrl+Z mientras se escribe deshace el texto, no el proyecto.
+- El menú aparece desde el inicio en el idioma elegido, no siempre en español.
+- Deshacer ya no cambia de sección: lleva a donde se hizo el cambio.
+- Los archivos de proyecto se limpian al abrirlos: uno manipulado ya no puede
+  ejecutar código, y uno escrito a mano con números donde va texto ya no falla.
+
+### Cambiado
+- La columna de estratos de cada sección pone en el mismo nivel las unidades
+  contemporáneas, como la matriz.
+- Ayuda: explicación neutral de cómo se calcula la matriz.
+
+---
+
 ## [0.7.0] — 2026-12-24
 
 ### Nuevo
