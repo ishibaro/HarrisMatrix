@@ -51,7 +51,6 @@ jobs:
         if: runner.os == 'Windows' || inputs.probar_mac
         shell: bash
         run: |
-          npm install --no-save playwright-core@1.66.1
           if [ "$RUNNER_OS" = "macOS" ]; then
             node test/arranque.mjs "dist/mac-arm64/Matriz de Harris.app/Contents/MacOS/Matriz de Harris"
           else

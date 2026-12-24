@@ -1,0 +1,203 @@
+// Pruebas con la app abierta en Electron: vistas, estilos, idiomas, deshacer,
+// archivos manipulados, guardar y abrir. Usa una carpeta de datos temporal: no
+// toca los proyectos de quien las ejecuta.
+import test, { before, after, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { _electron } from 'playwright-core'
+import { RAIZ, json, proyecto } from './util/cargar.mjs'
+import { escribirHM, INVENTADA } from './util/arched.mjs'
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'echm-')), datos = path.join(tmp, 'datos')
+const exe = createRequire(import.meta.url)('electron'), pkg = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'))
+let app, win, errores = [], red = []
+
+async function abrirApp() {
+  app = await _electron.launch({ executablePath: exe, args: [RAIZ, `--user-data-dir=${datos}`], timeout: 60000 })
+  win = await app.firstWindow()
+  win.on('pageerror', e => errores.push(e.message))
+  win.on('request', r => { if (/^https?:/.test(r.url())) red.push(r.url()) })
+  await win.waitForFunction(() => typeof LANG_DICT !== 'undefined' && LANG_DICT.strings && document.querySelector('#home-screen.active, .tab.active'))
+  await win.waitForTimeout(300)
+}
+// Respuesta a los diálogos del sistema, y lo que la app les pidió
+const responder = (abrir, guardar) => app.evaluate(({ dialog }, r) => {
+  globalThis.__dlg = []
+  dialog.showOpenDialog = async (_, o) => { globalThis.__dlg.push(o); return { canceled: !r.abrir, filePaths: r.abrir || [] } }
+  dialog.showSaveDialog = async (_, o) => { globalThis.__dlg.push(o); return { canceled: !r.guardar, filePath: r.guardar || '' } }
+}, { abrir, guardar })
+const pedido = () => app.evaluate(() => globalThis.__dlg.at(-1).defaultPath)
+const poner = d => win.evaluate(d => { closeModal(); document.getElementById('modal-root-2').innerHTML = ''; _undoHist = []; _undoIdx = -1; _loadProjectData(d); leaveHome(); switchTab('relmat') }, d)
+const cuenta = () => win.evaluate(() => [DB.secciones.length, DB.unidades.length, DB.relaciones.length])
+
+before(abrirApp)
+after(async () => { await app?.close().catch(() => {}); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }) })
+beforeEach(() => { errores = [] })
+
+test('arranca, con la versión y el Electron que dice package.json', async t => {
+  assert.equal(await win.evaluate(() => APP_VERSION), pkg.version)
+  const v = await app.evaluate(() => process.versions)
+  t.diagnostic(`Electron ${v.electron}, Chromium ${v.chrome}`)
+  assert.equal(v.electron.split('.')[0], pkg.devDependencies.electron.match(/\d+/)[0])
+})
+test('la ventana está aislada del sistema', async () => {
+  assert.deepEqual(await win.evaluate(() => [typeof require, typeof process, typeof window.electronAPI]), ['undefined', 'undefined', 'object'])
+})
+
+test('todas las vistas, en los tres estilos, dos temas y dos idiomas, sin errores ni textos sin traducir', { timeout: 180000 }, async () => {
+  await poner(json('data/ejemplo.harris.json'))
+  for (const lang of ['es', 'en']) {
+    await win.evaluate(l => setLang(l), lang)
+    for (const estilo of ['estratos', 'corte', 'clasico']) for (const tema of ['light', 'dark']) {
+      await win.evaluate(([e, t]) => { setPref('style', e); if (document.documentElement.getAttribute('data-theme') !== t) toggleTheme() }, [estilo, tema])
+      for (const tab of ['secciones', 'unidades', 'muestras', 'relmat', 'diagnostico', 'help']) {
+        const texto = await win.evaluate(v => { switchTab(v); return document.getElementById('work-area').innerText }, tab)
+        const donde = `${tab}, ${estilo}, ${tema}, ${lang}`
+        assert.ok(texto.length > 40, donde + ': vacía')
+        const claves = await win.evaluate(x => Object.keys(LANG_DICT.strings).filter(k => k.includes('_') && new RegExp('(^|\\s)' + k + '(\\s|$)').test(x)), texto)
+        assert.deepEqual(claves, [], donde + ': texto sin traducir')
+      }
+    }
+  }
+  await win.evaluate(async () => { setPref('style', 'estratos'); await setLang('es') })
+  assert.deepEqual(errores, [])
+})
+test('sin el mapa, la app no pide nada a internet', () => assert.deepEqual(red, []))
+
+test('deshacer y rehacer: añadir y borrar relaciones', async () => {
+  await poner(proyecto(['A sobre B', 'B sobre C']))
+  await win.evaluate(() => { deleteRel(DB.relaciones[0].id) })
+  assert.deepEqual(await cuenta(), [1, 3, 1])
+  await win.evaluate(() => undo()); assert.deepEqual(await cuenta(), [1, 3, 2])
+  await win.evaluate(() => redo()); assert.deepEqual(await cuenta(), [1, 3, 1])
+  await win.evaluate(() => { undo(); undo(); undo() }); assert.deepEqual(await cuenta(), [1, 3, 2]) // no pasa del principio
+})
+test('deshacer lleva a la sección del cambio, y no guarda más de 50 pasos', async () => {
+  const d = proyecto(['A sobre B'])
+  d.secciones.push({ id: 's2', nombre: 'S2', lat: '', lon: '' })
+  await poner(d)
+  assert.equal(await win.evaluate(() => { setActiveSec('s2'); ensureUE('Z'); saveSnapshot(); setActiveSec('s1'); undo(); return activeSecId }), 's2')
+  assert.equal(await win.evaluate(() => { for (let i = 0; i < 70; i++) { ensureUE('N' + i); saveSnapshot() } return _undoHist.length }), 50)
+})
+test('Ctrl+Z mientras se escribe deshace el texto, no el proyecto', async () => {
+  await poner(proyecto(['A sobre B']))
+  await win.evaluate(() => { ensureUE('C'); saveSnapshot(); render(); const i = document.createElement('input'); i.id = 'prueba'; document.body.appendChild(i); i.focus() })
+  await win.keyboard.type('hola')
+  await win.evaluate(() => undoAny('undo'))
+  assert.deepEqual(await cuenta(), [1, 3, 1])
+  assert.notEqual(await win.evaluate(() => { const i = document.getElementById('prueba'), v = i.value; i.remove(); return v }), 'hola')
+})
+
+test('un archivo manipulado no ejecuta código en ninguna vista', { timeout: 120000 }, async () => {
+  const malo = `x"'><img src=x onerror="window.__xss=1">`, js = `');window.__xss=1;('`
+  const ue = (id, n) => ({ id, seccion_id: malo, nombre: malo + n, tipo: malo, orden: malo, pos_modo: 'alinear', pos_a: js, pos_b: malo, etiqueta: malo, descripcion: malo, munsell: malo, munsell_nombre: malo, color: '#fff"' + malo, composicion: malo, inclusiones: malo })
+  const d = {
+    format: 'harris-matrix', version: 6, proyecto: { id: malo, nombre: malo, director: malo, temporada: malo, fecha: malo },
+    secciones: [{ id: malo, nombre: malo, lat: malo, lon: malo, notes: malo }],
+    unidades: [ue(js, 1), ue(malo, 2), { ...ue('ok', 3), nombre: 7, descripcion: { a: 1 } }],
+    muestras: [{ id: js, ue_id: js, codigo: malo, material: malo, bp: malo, error: malo, cal: malo, x: malo, y: malo, z: malo, notas: malo }],
+    relaciones: [{ id: js, ue1_id: js, tipo: 'Sobre', ue2_id: malo }, { id: malo, ue1_id: malo, tipo: malo, ue2_id: 'ok' }, { id: 'q', ue1_id: malo, tipo: 'Sobre', ue2_id: 'ok' }],
+  }
+  await poner(d)
+  for (const estilo of ['estratos', 'corte', 'clasico']) {
+    await win.evaluate(e => setPref('style', e), estilo)
+    for (const tab of ['secciones', 'unidades', 'muestras', 'relmat', 'diagnostico', 'mapa']) { await win.evaluate(v => switchTab(v), tab); await win.waitForTimeout(60) }
+    for (const f of ['openUEPopup', 'openUEForm']) await win.evaluate(f => { window[f](DB.unidades[0].id) }, f)
+    await win.waitForTimeout(100)
+    // todo lo que se puede pulsar con datos del proyecto dentro
+    await win.evaluate(() => { document.querySelectorAll('[onclick]').forEach(e => new Function(e.getAttribute('onclick'))); closeModal() })
+  }
+  assert.equal(await win.evaluate(() => window.__xss), undefined)
+  assert.equal(await win.evaluate(() => document.querySelectorAll('img[src="x"]').length), 0)
+  await win.evaluate(() => setPref('style', 'estratos'))
+})
+test('un archivo de una versión futura, o que no es un proyecto, no reemplaza el actual', async () => {
+  await poner(proyecto(['A sobre B']))
+  for (const x of ['{"version":99,"secciones":[],"unidades":[]}', '{"a":1}', 'nada']) {
+    win.evaluate(t => { openProjectText(t) }, x)
+    await win.locator('#ca-ok').click()
+  }
+  assert.deepEqual(await cuenta(), [1, 2, 1])
+})
+
+test('guardar y volver a abrir da el mismo proyecto; el esquema 7 solo si usa "Igual a"', async () => {
+  for (const [rels, version] of [[['A sobre B', 'B sobre C'], 6], [['A sobre B', 'B igual C'], 7]]) {
+    const f = path.join(tmp, `p${version}.harris.json`)
+    await poner(proyecto(rels))
+    await responder(null, f)
+    await win.evaluate(() => exportProject())
+    const d = JSON.parse(fs.readFileSync(f, 'utf8'))
+    assert.equal(d.version, version)
+    await poner(proyecto(['X sobre Y']))
+    await responder([f], null)
+    win.evaluate(() => { importProject() })
+    await win.locator('#cc-ok').click()
+    await win.waitForFunction(n => DB.unidades.length === n, 3)
+    assert.deepEqual(await win.evaluate(() => DB.relaciones), d.relaciones)
+  }
+})
+test('importar un .hm desde "Abrir" añade una sección al proyecto', async () => {
+  const f = path.join(tmp, 'inventada.hm')
+  fs.writeFileSync(f, escribirHM(INVENTADA))
+  await poner(proyecto(['A sobre B']))
+  await responder([f], null)
+  win.evaluate(() => { importProject() })
+  await win.locator('#imp-ok').click()
+  await win.waitForFunction(() => DB.secciones.length === 2)
+  assert.deepEqual(await win.evaluate(() => analyze().layout.named.map(analyze().boxName).filter(n => n.includes('='))), ['5=5A=5B'])
+})
+test('eliminar una sección elimina lo que contiene, y se puede deshacer', async () => {
+  await poner(json('data/ejemplo.harris.json'))
+  const antes = await cuenta()
+  win.evaluate(() => { doDelSec(DB.secciones[0].id) })
+  await win.locator('#cc-ok').click()
+  await win.waitForFunction(n => DB.secciones.length === n - 1, antes[0])
+  assert.equal(await win.evaluate(() => DB.unidades.filter(u => !secById(u.seccion_id)).length + DB.relaciones.filter(r => !ueById(r.ue1_id)).length), 0)
+  await win.evaluate(() => undo())
+  assert.deepEqual(await cuenta(), antes)
+})
+test('GeoPackage con el proyecto grande', async () => {
+  await poner(json('data/ejemplo-monte-tlaloc.harris.json'))
+  assert.equal(await win.evaluate(async () => { const b = await buildGPKG(DB); return b.length > 50000 && new TextDecoder().decode(b.slice(0, 15)) }), 'SQLite format 3')
+})
+test('redibujar 300 unidades: menos de 1,5 s', async t => {
+  const ms = await win.evaluate(() => { activeSecId = DB.secciones[2].id; switchTab('relmat'); const v = []; for (let i = 0; i < 7; i++) { const a = performance.now(); render(); document.body.offsetHeight; v.push(performance.now() - a) } return v.sort((a, b) => a - b)[3] })
+  t.diagnostic(`${ms.toFixed(0)} ms`)
+  assert.ok(ms < 1500, `${ms} ms`)
+})
+
+test('la app recuerda la última carpeta al abrir, guardar y exportar', async () => {
+  const [a, b, c] = ['a', 'b', 'c'].map(n => { const d = path.join(tmp, n); fs.mkdirSync(d); return d })
+  await poner(proyecto(['A sobre B']))
+  await responder(null, path.join(a, 'uno.harris.json'))
+  await win.evaluate(() => exportProject())
+  await responder(null, path.join(b, 'uno.gpkg'))
+  await win.evaluate(() => window.electronAPI.saveBinary(new Uint8Array(4), 'x.gpkg'))
+  assert.equal(await pedido(), path.join(a, 'x.gpkg'))
+  // El SVG se guarda como descarga. La respuesta al diálogo la pone la prueba
+  await app.evaluate(({ session }, f) => session.defaultSession.once('will-download', (_, item) => {
+    globalThis.__dlg.push(item.getSaveDialogOptions()); item.setSavePath(f)
+    item.once('done', () => { globalThis.__listo = true })
+  }), path.join(c, 'm.svg'))
+  await win.evaluate(() => exportSVG())
+  for (let i = 0; i < 50 && !await app.evaluate(() => globalThis.__listo); i++) await win.waitForTimeout(100)
+  assert.equal(await pedido(), path.join(b, 'matriz_harris.svg'))
+  assert.match(fs.readFileSync(path.join(c, 'm.svg'), 'utf8'), /^<svg /)
+  const abrir = async () => { await responder(null, null); await win.evaluate(() => importProject()); return pedido() }
+  assert.equal(await abrir(), c)
+  await app.close(); await abrirApp() // también después de cerrar
+  assert.equal(await abrir(), c)
+  fs.rmSync(c, { recursive: true }) // la carpeta ya no existe
+  assert.equal(await abrir(), await app.evaluate(({ app }) => app.getPath('documents')))
+})
+test('al volver a abrir la app, el proyecto sigue ahí', async () => {
+  await poner(proyecto(['A sobre B', 'A sobre C']))
+  await win.evaluate(() => { render() })
+  await win.waitForTimeout(500)
+  await app.close()
+  await abrirApp()
+  assert.deepEqual(await cuenta(), [1, 3, 2])
+})

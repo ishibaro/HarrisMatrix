@@ -5,6 +5,23 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.9.0] — en desarrollo
+
+### Cambiado
+- **Electron 43** (antes 36), con siete versiones de correcciones de seguridad.
+  **En Mac hace falta macOS 12 o posterior**; la 0.8.0 es la última que funciona en
+  macOS 11.
+- La app recuerda la última carpeta usada al abrir, guardar y exportar, también
+  después de cerrarla.
+
+### Por dentro
+- **Pruebas en el repositorio** (`npm test`): cálculo, líneas de la matriz,
+  importadores, "Igual a", deshacer, archivos manipulados, guardar y abrir, y
+  rendimiento. GitHub las ejecuta en Windows cada vez que se sube código.
+- electron-builder 26.
+
+---
+
 ## [0.8.0] — 2026-12-24
 
 ### Nuevo

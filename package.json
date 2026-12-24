@@ -1,6 +1,6 @@
 {
   "name": "harris-matrix",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Gestor de Matrices de Harris — editor estratigráfico",
   "author": "iRO",
   "license": "GPL-3.0",
@@ -8,11 +8,14 @@
   "scripts": {
     "start": "electron .",
     "dev": "NODE_ENV=development electron .",
+    "pretest": "install-electron",
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
     "build": "electron-builder"
   },
   "devDependencies": {
-    "electron": "^36.0.0",
-    "electron-builder": "^25.0.0"
+    "electron": "^43.10.1",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
   },
   "build": {
     "appId": "com.iro.harris-matrix",

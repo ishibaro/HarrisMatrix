@@ -47,12 +47,29 @@ principio y se estabiliza) y la app solo usa seis funciones de Electron.
 
 **Pendiente, por importancia:**
 
-1. **Electron 36 es antiguo** (va por la 45) y ya no recibe correcciones de
-   seguridad. Es lo primero de la 0.9.0.
-2. **Las pruebas no están en el repositorio**, salvo la de arranque. Las del cálculo,
-   las líneas y los importadores deben entrar.
+1. ~~Electron 36 es antiguo.~~ Hecho en la 0.9.0: Electron 43. El motivo de no pasar
+   a la 45 está en [ESTADO.md](../ESTADO.md).
+2. ~~Las pruebas no están en el repositorio.~~ Hecho en la 0.9.0; ver "Pruebas".
 3. `views.js` mezcla cuatro vistas y la ayuda; la ayuda saldrá en la 0.9.0.
 4. Todo se redibuja con cada cambio. Hoy basta; ver los límites.
+
+## Pruebas
+
+`npm test` las ejecuta todas en menos de un minuto. No tocan los proyectos del usuario:
+usan una carpeta temporal.
+
+| Archivo en `test/` | Comprueba |
+|---|---|
+| `calculo.test.mjs` | Niveles, redundancias, contradicciones, "Igual a", posición e idiomas |
+| `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
+| `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
+| `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
+| `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta |
+| `arranque.mjs` | La app ya compilada. La ejecuta GitHub al hacer los instaladores |
+
+Los cuatro primeros cargan `renderer/js` en Node, sin ventana. Las matrices de ArchEd
+son inventadas (`util/arched.mjs` escribe los archivos); las matrices reales no van al
+repositorio, que es público. Una función nueva entra con su prueba.
 
 ## Rendimiento y memoria
 

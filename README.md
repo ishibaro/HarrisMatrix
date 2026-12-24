@@ -62,6 +62,8 @@ npm run build
 
 The result is created in `dist/`.
 
+To run the tests: `npm test`.
+
 ## Project documents
 
 In Spanish: [current state and plan](ESTADO.md), [changelog](CHANGELOG.md), [ideas](IDEAS.md) and [architecture](docs/ARQUITECTURA.md).
@@ -136,6 +138,8 @@ npm run build
 ```
 
 El resultado se crea en `dist/`.
+
+Para ejecutar las pruebas: `npm test`.
 
 ### Documentos del proyecto
 

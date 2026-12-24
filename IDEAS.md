@@ -79,6 +79,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Configuración, Ayuda y "Abrir ejemplos" en el menú del programa~~ (0.8.0)
 - [ ] Ayuda por temas, con buscador, "Abrir este ejemplo" y "?" en cada vista (0.9.0)
 - [ ] Temas propios: importar un JSON de colores; después, un editor con vista previa
+- [x] ~~Recordar la última carpeta usada~~ (0.9.0)
 - [ ] Recordar los archivos recientes y guardar sin preguntar dónde
 - [ ] Más idiomas
 
@@ -100,12 +101,14 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Prueba de arranque automática al compilar~~ (0.7.0)
 - [x] ~~Aislamiento de la ventana (sandbox) activado~~ (0.8.0)
 - [x] ~~Listas y tablas largas más ligeras~~ (0.8.0)
-- [ ] Actualizar Electron: se usa la 36 y va por la 45
+- [x] ~~Actualizar Electron de la 36 a la 43, la última para macOS 12~~ (0.9.0)
+- [ ] Pasar a Electron 44 o posterior, cuando se pueda dejar macOS 12
+- [?] Corrector ortográfico: descarga su diccionario de Google. Quitarlo o dejarlo
 - [ ] Incluir solo los idiomas de Chromium que se usan (unos 40 MB menos instalada)
 - [ ] Guardar en un archivo temporal y renombrar, para no dañar el proyecto si se
   corta la luz al guardar
 - [ ] Política de seguridad de contenido (CSP)
-- [ ] Pruebas del cálculo y de los importadores dentro del repositorio
+- [x] ~~Pruebas dentro del repositorio, automáticas en GitHub~~ (0.9.0)
 - [ ] Firmar los instaladores
 - [?] Cambiar Electron por Tauri (Rust). Ver "Por qué JavaScript y Electron" en
   docs/ARQUITECTURA.md

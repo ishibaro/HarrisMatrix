@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, Menu, ipcMain, dialog } = require('electron')
+const { app, BrowserWindow, shell, Menu, ipcMain, dialog, session } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 
@@ -121,10 +121,30 @@ function createWindow() {
   if (process.env.NODE_ENV === 'development') mainWindow.webContents.openDevTools()
 }
 
+// ── Last folder used ──────────────────────────────────────
+// Since version 43, Electron opens every file dialog in Downloads instead of the
+// last folder used, so the app remembers it, also after closing.
+let lastDir
+const dirFile = () => path.join(app.getPath('userData'), 'last-folder.json')
+function startDir() {
+  if (lastDir === undefined) {
+    try { lastDir = JSON.parse(fs.readFileSync(dirFile(), 'utf8')).dir } catch { lastDir = null }
+  }
+  // a folder that was deleted, or on a drive that is not connected, does not count
+  return typeof lastDir === 'string' && fs.existsSync(lastDir) ? lastDir : app.getPath('documents')
+}
+function keepDir(file) {
+  const dir = path.dirname(file)
+  if (dir === lastDir) return
+  lastDir = dir
+  try { fs.writeFileSync(dirFile(), JSON.stringify({ dir })) } catch (e) { console.error('Last folder', e) }
+}
+
 // ── IPC handlers ──────────────────────────────────────────
 ipcMain.handle('dialog:open', async () => {
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
+    defaultPath: startDir(),
     properties: ['openFile', 'multiSelections'],
     filters: [
       { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
@@ -132,13 +152,14 @@ ipcMain.handle('dialog:open', async () => {
     ]
   })
   if (result.canceled || !result.filePaths.length) return null
+  keepDir(result.filePaths[0])
   return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {
   if (!mainWindow) return false
   const result = await dialog.showSaveDialog(mainWindow, {
-    defaultPath: defaultName,
+    defaultPath: path.join(startDir(), defaultName),
     filters: [
       { name: 'Harris Matrix', extensions: ['harris', 'json'] },
       { name: 'All Files',     extensions: ['*'] },
@@ -146,13 +167,14 @@ ipcMain.handle('dialog:save', async (_, data, defaultName) => {
   })
   if (result.canceled || !result.filePath) return false
   fs.writeFileSync(result.filePath, data, 'utf8')
+  keepDir(result.filePath)
   return true
 })
 
 ipcMain.handle('dialog:saveBinary', async (_, bytes, defaultName) => {
   if (!mainWindow) return false
   const result = await dialog.showSaveDialog(mainWindow, {
-    defaultPath: defaultName,
+    defaultPath: path.join(startDir(), defaultName),
     filters: [
       { name: 'GeoPackage', extensions: ['gpkg'] },
       { name: 'All Files',  extensions: ['*'] },
@@ -160,6 +182,7 @@ ipcMain.handle('dialog:saveBinary', async (_, bytes, defaultName) => {
   })
   if (result.canceled || !result.filePath) return false
   fs.writeFileSync(result.filePath, Buffer.from(bytes))
+  keepDir(result.filePath)
   return true
 })
 
@@ -181,6 +204,11 @@ ipcMain.on('win:refocus', () => {
 // ── Lifecycle ─────────────────────────────────────────────
 app.whenReady().then(() => {
   buildMenu()
+  // SVG, PNG and GeoJSON are saved as downloads: same folder as the rest
+  session.defaultSession.on('will-download', (_, item) => {
+    item.setSaveDialogOptions({ defaultPath: path.join(startDir(), item.getFilename()) })
+    item.once('done', (_, state) => { if (state === 'completed') keepDir(item.getSavePath()) })
+  })
   createWindow()
   app.on('activate', () => { if (!mainWindow) createWindow() })
 })
