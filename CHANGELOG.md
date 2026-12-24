@@ -5,7 +5,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.8.0] — en desarrollo
+## [0.8.0] — 2026-12-24
 
 ### Nuevo
 - **Importar matrices de ArchEd**: "Abrir" acepta archivos `.hm` (el formato

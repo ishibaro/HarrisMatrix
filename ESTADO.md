@@ -6,8 +6,8 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| Terminada | 0.7.0, en `main` |
-| En desarrollo | 0.8.0, rama `v0.8.0` |
+| Terminada, sin publicar | 0.8.0, en `main` (incluye la 0.7.0) |
+| Siguiente | 0.9.0 |
 | Sistemas | Windows y Mac |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -26,7 +26,7 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Todo funciona sin internet, salvo el mapa de fondo.
 
-## Falta para cerrar la 0.8.0
+## Falta para publicar la 0.8.0
 
 - [x] Registro de módulos (`js/modules.js`).
 - [x] Importar de ArchEd: `.hm`, `.lst` y `.txt`. Probado con cuatro matrices, de
@@ -35,9 +35,9 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Revisión del código, el rendimiento y la memoria.
 - [x] Documentos: ideas, arquitectura, estado, changelog y README.
 - [ ] Probar una matriz real de 300 unidades de un usuario.
-- [ ] Comprobar que arranca con el aislamiento activado en Windows y Mac: ejecutar
-      "Build installers" con la casilla de Mac marcada.
-- [ ] Poner la fecha en `CHANGELOG.md`, pasar la rama a `main` y publicar.
+- [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
+      arranca con el aislamiento activado en Windows y Mac.
+- [ ] Probar el instalador en Windows, crear el tag `v0.8.0` y publicar.
 
 ## Plan
 
