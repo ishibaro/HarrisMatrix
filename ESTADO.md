@@ -6,7 +6,8 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| En desarrollo | 0.7.0, rama `v0.7.0` |
+| Terminada, sin publicar | 0.7.0, en `main` |
+| Siguiente | 0.8.0 |
 | Sistemas | Windows y Mac |
 | Formato de archivo | `.harris.json`, esquema 6 |
 
@@ -23,37 +24,26 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Todo funciona sin internet, salvo el mapa de fondo.
 
-## Falta para cerrar la 0.7.0
+## Falta para publicar la 0.7.0
 
-- [x] Vista esquemática de estratos en grande.
-- [x] Vista de UdE: tarjetas (principal), lista y niveles; orden por nombre,
-      creación o estratigrafía.
-- [x] Avisar antes de que un ejemplo o "Abrir" reemplacen el proyecto.
-- [x] Corregir las etiquetas que se enciman.
-- [x] Subir el número de versión en `package.json`, `APP_VERSION` y README.
-- [x] Avisos dentro de la app en lugar de los del sistema.
-- [x] "Abrir ejemplos": elegir entre los dos ejemplos incluidos.
-- [x] Coordenadas invertidas en `ejemplo.harris.json`.
-- [x] GitHub borra los instaladores compilados después de 1 día.
-- [x] Trazar de nuevo las líneas de la matriz (`js/routing.js`).
-- [x] Prueba de arranque al compilar (`test/arranque.mjs`), con capturas: siempre
-      en Windows; en Mac, solo al marcar la casilla de "Run workflow".
-- [x] Aviso en Diagnóstico: una unidad sobre otra y a la vez contemporáneas.
-- [ ] Probar el instalador en Windows. En Mac no hay equipo para probarlo a mano:
-      solo esa prueba.
-- [ ] Poner la fecha en `CHANGELOG.md`, pasar la rama a `main` y crear el tag.
+- [ ] Compilar desde `main` y probar el instalador en Windows. En Mac no hay
+      equipo para probarlo a mano: solo la prueba de arranque
+      (`test/arranque.mjs`), al marcar la casilla de "Run workflow".
+- [ ] Crear el tag `v0.7.0` y publicar.
 
 ## Después
 
 - **0.8.0**, en este orden:
   1. Estructura de módulos, solo la que necesite lo siguiente.
   2. Ayuda por temas con buscador y ejemplos que se abren desde la propia ayuda.
-  3. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
+  3. Importar matrices de ArchEd: `.lst` (texto, también de BASP Harris y
+     Stratify) y `.hm` (formato propio, si se logra descifrar).
+  4. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
      punto. Acepta latitud/longitud en grados decimales, o UTM con la zona
      obligatoria. No acepta grados, minutos y segundos: esa conversión se hace
      en QGIS. Después, capas propias, siempre locales, una por una: GeoJSON,
      KML, GPKG, SHP y GeoTIFF.
-  4. GeoPackage con un proyecto de QGIS dentro: estilos, relaciones y
+  5. GeoPackage con un proyecto de QGIS dentro: estilos, relaciones y
      formularios listos, sin instalar nada.
 - **0.9.0**: plugin de QGIS que usa ese mismo GeoPackage, y lectura de GeoPackage
   en la app, con revisión de conflictos.

@@ -5,7 +5,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.7.0] — en desarrollo
+## [0.7.0] — 2026-12-24
 
 ### Nuevo
 - **Zoom y arrastre en la matriz**: rueda o pellizco para acercar hacia el
