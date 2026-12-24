@@ -114,7 +114,7 @@ ipcMain.handle('dialog:open', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst'] },
+      { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })

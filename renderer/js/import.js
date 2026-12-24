@@ -11,7 +11,7 @@ async function openFiles(files){
     const out={name:f.name.replace(/\.[^.]+$/,''),file:f.name,ext:ext(f)},m=importerFor(out.ext);
     if(!m){out.err=t('imp_alone');return out;}
     try{const d=m.read(f.data,out.ext);if(!d.units.length)throw new Error('empty');out.d=normalizeImport(d);}
-    catch(e){console.error('Import',f.name,e);out.err=t('imp_bad');}
+    catch(e){console.error('Import',f.name,e);out.err=`${t('imp_bad')} [${e.message}]`;}
     return out;
   });
   importDialog();
@@ -40,7 +40,7 @@ function normalizeImport(d){
 }
 function impTop(d){const low=new Set(d.above.map(r=>r[1]));return d.units.map((u,i)=>i).filter(i=>!low.has(i)&&d.above.some(r=>r[0]===i)).map(i=>(d.equal.find(g=>g[0]===i)||[i]).map(k=>d.units[k].name).join('='));}
 function importDialog(){
-  const ok=impFiles.filter(f=>f.d),into=hasProject(),lst=ok.some(f=>f.ext==='lst');
+  const ok=impFiles.filter(f=>f.d),into=hasProject(),lst=ok.some(f=>f.ext!=='hm');
   const row=f=>{
     if(!f.d)return `<li class="bad"><b>${esc(f.file)}</b><small>${esc(f.err)}</small></li>`;
     const top=impTop(f.d);
@@ -58,7 +58,7 @@ function importDialog(){
   setTimeout(()=>document.getElementById('imp-ok')?.focus(),30);
 }
 function impFlip(){
-  impFiles.forEach(f=>{if(f.d&&f.ext==='lst')f.d=normalizeImport({...f.d,above:f.d.above.map(([a,b])=>[b,a])});});
+  impFiles.forEach(f=>{if(f.d&&f.ext!=='hm')f.d=normalizeImport({...f.d,above:f.d.above.map(([a,b])=>[b,a])});});
   const on=document.getElementById('imp-flip').checked;importDialog();document.getElementById('imp-flip').checked=on;
 }
 async function doImport(fresh){
@@ -81,7 +81,7 @@ function addImported(name,d){
   const ids=d.units.map(u=>{
     let nm=u.name||'?',j=2;while(used.has(nm))nm=`${u.name||'?'} (${j++})`;used.add(nm);
     const id=uuid();
-    DB.unidades.push({id,seccion_id:sid,nombre:nm,tipo:'Estrato',orden:'',pos_modo:'',pos_a:'',pos_b:'',etiqueta:u.note||'',descripcion:'',munsell:'',munsell_nombre:'',color:'',composicion:'',inclusiones:''});
+    DB.unidades.push({id,seccion_id:sid,nombre:nm,tipo:u.surface?'Superficie':'Estrato',orden:'',pos_modo:'',pos_a:'',pos_b:'',etiqueta:u.note||'',descripcion:'',munsell:'',munsell_nombre:'',color:'',composicion:'',inclusiones:''});
     return id;
   });
   const rel=(a,tipo,b)=>DB.relaciones.push({id:uuid(),ue1_id:ids[a],tipo,ue2_id:ids[b]});

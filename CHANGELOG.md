@@ -12,12 +12,15 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   propio de ArchEd) y `.lst` (texto, también de BASP Harris y Stratify). Se
   pueden elegir varios a la vez; cada uno será una sección, en el proyecto
   abierto o en uno nuevo. Se recuperan las unidades, sus notas (como etiquetas),
-  las relaciones, las contemporáneas y las unidades "iguales".
+  las relaciones, las contemporáneas, las unidades "iguales" y las superficies.
+  También lee el `.txt` con estadísticas que exporta ArchEd.
 - **Relación "Igual a"**: una misma unidad registrada con varios nombres. La
   matriz la dibuja en una sola caja ("A=B=Q") y lo que se sabe de un nombre vale
   para los demás. El Diagnóstico avisa si dos unidades iguales están también una
   sobre la otra. Los proyectos que la usan se guardan en el esquema 7 y necesitan
   esta versión o una posterior; los demás siguen en el esquema 6.
+- **Tipo "Superficie"**, con óvalo como los cortes: es como ArchEd distingue las
+  superficies de los estratos.
 - **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
   resto del programa.
 

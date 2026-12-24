@@ -1,6 +1,6 @@
 // ── Importer: ArchEd (.hm) and Bonn / BASP Harris / Stratify (.lst) ──
 // Pure functions: bytes in, plain data out. Both return
-//   {units:[{name,note}], above:[[upper,lower]], equal:[[…]], contemp:[[…]]}
+//   {units:[{name,note,surface}], above:[[upper,lower]], equal:[[…]], contemp:[[…]]}
 // where the numbers are positions in `units`.
 //
 // .hm is a Windows document written by the MFC library ("CArchive"): a tree of
@@ -8,11 +8,14 @@
 // appears and is referred to by that number afterwards. There is no public
 // description of it; this was worked out from files made with ArchEd.
 //   HMCObject       level, column, width of the drawing
-//   HMCStratum      object + name, note, 3 numbers, contemporaries, relations above, relations below
+//   HMCStratum      object + name, note, width, roundness of the corners (across, down;
+//                   both at the maximum = an oval, a "surface"), contemporaries, relations above, relations below
 //   HMCComposite    stratum + the names it groups ("equal to") and the note of each one
 //   HMCRelation     upper stratum, lower stratum, bends of the line, stretches of the line
 //   HMCConRelation  list of contemporary strata
 //   HMCSubRelation, HMCDummy   stretches and bends of the lines (only for drawing)
+// Each class carries a version. Newer files have version 2 of HMCConRelation (adds its
+// label) and of HMCSubRelation (adds a number). An unknown version is an error, never a guess.
 class ArchEdError extends Error{}
 
 function readArchEdHM(bytes){
@@ -28,10 +31,14 @@ function readArchEdHM(bytes){
   // Reads the tag in front of an object: null, a known object, or the class of a new one
   function tag(){
     let w=u16();
-    if(w===0xFFFF){u16();const n=u16();need(n);p+=n;const c={cls:dec.decode(b.subarray(p-n,p))};map.push(c);return{cls:c.cls};}
+    if(w===0xFFFF){
+      const ver=u16(),n=u16();need(n);p+=n;const c={cls:dec.decode(b.subarray(p-n,p)),ver};
+      if(ver<1||ver>(['HMCConRelation','HMCSubRelation'].includes(c.cls)?2:1))throw new ArchEdError('version '+c.cls+' '+ver);
+      map.push(c);return c;
+    }
     let big=false,id=w;
     if(w===0x7FFF){id=u32();big=(id&0x80000000)!==0;id=id&0x7FFFFFFF;}else if(w&0x8000){big=true;id=w&0x7FFF;}
-    if(big){const c=map[id];if(!c||!c.cls)throw new ArchEdError('class');return{cls:c.cls};}
+    if(big){const c=map[id];if(!c||!c.cls)throw new ArchEdError('class');return c;}
     if(id===0)return{obj:null};
     const o=map[id];if(!o||o.cls)throw new ArchEdError('object');
     return{obj:o};
@@ -40,21 +47,21 @@ function readArchEdHM(bytes){
   // Generators instead of recursion: long lines nest thousands of objects deep
   const list=function*(){const n=count(),a=[];for(let i=0;i<n;i++)a.push(yield);return a;};
   const pos=o=>{base('HMCObject');o.y=i32();o.x=i32();o.w=i32();};
-  const stratum=function*(o){pos(o);o.name=str();o.note=str();i32();i32();i32();o.con=yield;o.up=yield* list();o.down=yield* list();};
+  const stratum=function*(o){pos(o);o.name=str();o.note=str();i32();const rx=i32(),ry=i32();o.surface=rx>=0x7FFF&&ry>=0x7FFF;o.con=yield;o.up=yield* list();o.down=yield* list();};
   const READ={
     HMCStratum:stratum,
     HMCComposite:function*(o){base('HMCStratum');yield* stratum(o);const texts=()=>{const n=count(),a=[];for(let i=0;i<n;i++)a.push(str());return a;};o.names=texts();o.notes=texts();},
     HMCRelation:function*(o){o.a=yield;o.b=yield;yield* list();yield* list();},
-    HMCSubRelation:function*(){yield;yield;yield* list();},
+    HMCSubRelation:function*(o,ver){yield;yield;yield* list();if(ver>1)i32();},
     HMCDummy:function*(o){yield* list();pos(o);},
-    HMCConRelation:function*(o){o.members=yield* list();},
+    HMCConRelation:function*(o,ver){o.members=yield* list();if(ver>1)str();},
   };
   function object(){
     const stack=[];let val;
     const open=()=>{ // returns true when a value is ready
       const t=tag();if('obj' in t){val=t.obj;return true;}
       const f=READ[t.cls];if(!f)throw new ArchEdError('class '+t.cls);
-      const o={type:t.cls};map.push(o);stack.push({o,g:f(o),new:true});return false;
+      const o={type:t.cls};map.push(o);stack.push({o,g:f(o,t.ver),new:true});return false;
     };
     let ready=open();
     while(stack.length){
@@ -76,7 +83,7 @@ function readArchEdHM(bytes){
   const strata=map.filter(o=>o&&(o.type==='HMCStratum'||o.type==='HMCComposite'));
   strata.forEach(o=>{
     const names=o.type==='HMCComposite'&&o.names.length?o.names:[o.name],ix=[];
-    names.forEach((name,k)=>{ix.push(units.length);units.push({name:name.trim(),note:((o.notes&&o.notes[k])||o.note).trim(),level:o.y});});
+    names.forEach((name,k)=>{ix.push(units.length);units.push({name:name.trim(),note:((o.notes&&o.notes[k])||o.note).trim(),surface:o.surface,level:o.y});});
     at.set(o,ix);if(ix.length>1)equal.push(ix);
   });
   map.forEach(o=>{
@@ -99,6 +106,7 @@ function readLST(bytes){
   const raw=[],KEY=/^\s+(above|below|contemporary with|contemporary|equal to|equal)\s*:\s*(.*)$/i,OTHER=/^\s+[^:,]+:(?!:)(\s|$)/;
   let u=null,key='';
   for(;k<lines.length;k++){
+    if(/^\*{5}/.test(lines[k]))break; // ArchEd's .txt ends with statistics
     const l=lines[k].replace(/[\u001a\s]+$/,'');if(!l)continue;
     if(!/^\s/.test(l)){const m=/^(.*?)(?:\s{2,}|\t+)(.*)$/.exec(l);u={name:(m?m[1]:l).trim(),note:m?m[2].trim():'',above:'',below:'',contemporary:'',equal:''};raw.push(u);key='';continue;}
     if(!u)continue;
@@ -125,4 +133,4 @@ function readLST(bytes){
   return{units,above,equal:groups(eq),contemp:groups(ct)};
 }
 
-registerModule('importer',{id:'arched',name:'ArchEd',exts:['hm','lst'],read:(bytes,ext)=>ext==='hm'?readArchEdHM(bytes):readLST(bytes)});
+registerModule('importer',{id:'arched',name:'ArchEd',exts:['hm','lst','txt'],read:(bytes,ext)=>ext==='hm'?readArchEdHM(bytes):readLST(bytes)});

@@ -10,8 +10,8 @@ let LANG_MANIFEST = [];  // [{code,name,flag}]
 // Canonical (always-Spanish) vocabulary — the data model's internal values.
 // Display labels for these are translated via LANG_DICT.rel_labels / comp_labels.
 const RELACIONES = ["Sobre", "Corta", "Contemporánea", "Igual a", "Sin contacto", "Anterior a"];
-const TIPOS_ES = ["Estrato", "Corte", "Relleno", "Derrumbe", "Muro", "Piso", "Columna", "Fosa", "Roca madre", "Otro"];
-const TIPOS_CORTE = new Set(["Corte", "Fosa"]);
+const TIPOS_ES = ["Estrato", "Corte", "Relleno", "Derrumbe", "Muro", "Piso", "Columna", "Fosa", "Superficie", "Roca madre", "Otro"];
+const TIPOS_CORTE = new Set(["Corte", "Fosa", "Superficie"]);
 const COMPOSICIONES = ["", "Arcillosa", "Arenosa", "Limosa", "Arcillo-limosa", "Areno-arcillosa", "Limo-arenosa", "Gravas", "Antrópica", "Otra"];
 
 async function loadLangManifest() {
@@ -68,7 +68,7 @@ function delSecQ(name, ueCount) { return ueCount ? tParam('del_sec_q', name, ueC
 
 function relLabel(r) { return (LANG_DICT.rel_labels && LANG_DICT.rel_labels[r]) || r; }
 function typeLabel(tp) {
-  const map = { Estrato: 'type_estrato', Corte: 'type_corte', Relleno: 'type_relleno', Derrumbe: 'type_derrumbe', Muro: 'type_muro', Piso: 'type_piso', Columna: 'type_columna', Fosa: 'type_fosa', "Roca madre": 'type_roca', Otro: 'type_otro' };
+  const map = { Estrato: 'type_estrato', Corte: 'type_corte', Relleno: 'type_relleno', Derrumbe: 'type_derrumbe', Muro: 'type_muro', Piso: 'type_piso', Columna: 'type_columna', Fosa: 'type_fosa', Superficie: 'type_superficie', "Roca madre": 'type_roca', Otro: 'type_otro' };
   return t(map[tp]) || tp;
 }
 function compLabel(c, i) {
