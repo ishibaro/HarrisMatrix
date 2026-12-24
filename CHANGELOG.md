@@ -47,6 +47,13 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Archivo de ejemplo grande** (`renderer/data/ejemplo-monte-tlaloc.harris.json`):
   5 secciones, 334 UE (300 en una sola) y 65 muestras. **Es ficticio**: solo
   sirve para mostrar y probar el programa.
+- **Líneas de la matriz, trazadas de nuevo** (en la app, SVG y PNG):
+  - Las relaciones que saltan niveles, y las contemporáneas con otras unidades en
+    medio, rodean las unidades en vez de pasar por detrás.
+  - Las líneas sin relación entre sí ya no se enciman: cada grupo tiene su propio
+    carril y el espacio entre niveles crece si hace falta. Donde se cruzan, la
+    horizontal se interrumpe.
+  - Las uniones en T quedan a la misma altura.
 - **"Abrir ejemplos"** sustituye a "Ver ejemplo" en Inicio: permite elegir entre
   la Figura 12 de Harris y Monte Tláloc.
 
@@ -69,6 +76,8 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - En el ejemplo de la Figura 12, las coordenadas x, y de las muestras estaban
   invertidas.
 - "Abrir" rechaza los archivos JSON que no son proyectos de la aplicación.
+- En SVG y PNG, las unidades sin color tienen relleno blanco: las líneas ya no se
+  ven a través de ellas. El fondo de la imagen sigue transparente.
 - La exportación a PNG reduce la resolución si la matriz es demasiado grande
   para el tamaño máximo de imagen.
 

@@ -170,13 +170,12 @@ function matrixLegend(an){
 function buildMatrixSVG(an,opts={}){
   const transparent=opts.transparent||false,colors=opts.colors!==undefined?opts.colors:useColors;
   const{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,redundantIds}=an;
-  const{CB,CG,CC,HL,CCink}=matPal(transparent),es=isEstratos(),routes=[];
+  const{CB,CG,CC,HL,CCink}=matPal(transparent),es=isEstratos();
   const L=an.layout||computeLayout(an);
   const{named,byLvl,colOf}=L;
   if(!named.length)return null;
   const maxLvl=Math.max(...named.map(n=>nodeLevel.get(n)));
-  let minC=Infinity,maxC=-Infinity;colOf.forEach(c=>{minC=Math.min(minC,c);maxC=Math.max(maxC,c);});
-  const numCols=maxC-minC+1;
+  let minC=Infinity;colOf.forEach(c=>{minC=Math.min(minC,c);});
   // Labels go to the right of the drawing. Several in one level are stacked, each
   // with the name of its unit; above LR rows they continue in another column.
   const LR=7,LH=14,labels=[];let LA=180;
@@ -190,15 +189,23 @@ function buildMatrixSVG(an,opts={}){
     }
     LA=Math.max(LA,dx+14);
   });
-  let W=Math.max(numCols*(NW+HGAP)-HGAP+MX*2,300)+LA,H=(maxLvl+1)*(NH+VGAP)-VGAP+MY*2+28;
-  function gcx(c){return MX+(c-minC)*(NW+HGAP)}
-  const pos=new Map();
-  byLvl.forEach((g,lvl)=>{const y=MY+lvl*(NH+VGAP);g.forEach(n=>{const x=gcx(colOf.get(n));pos.set(n,{x,y,cx:x+NW/2,cy:y+NH/2});});});
+  const rows=[];for(let l=0;l<=maxLvl;l++)rows.push(byLvl.get(l)||[]);
   const activeEdges=filterRedundant?edges.filter(e=>!redundantIds.has(e.relId)):edges;
-  const childrenOf=new Map();
-  activeEdges.forEach(e=>{if(e.type!=='sobre')return;const p1=pos.get(e.u1),p2=pos.get(e.u2);if(!p1||!p2||Math.abs(p1.cy-p2.cy)<5)return;if(!childrenOf.has(e.u1))childrenOf.set(e.u1,[]);childrenOf.get(e.u1).push(e.u2);});
-  const AR=PREFS.arrows?' marker-end="url(#ab)"':'',GP=PREFS.arrows?4:0;
-  const dFill=transparent?'transparent':'var(--node-fill)';
+  const GP=PREFS.arrows?4:0,cxs=new Map();
+  colOf.forEach((c,n)=>cxs.set(n,Math.round((MX+(c-minC)*(NW+HGAP)+NW/2)*10)/10));
+  const route=()=>routeMatrix({rows,cx:cxs,isCut:n=>isCorteType(typeOf[n]||''),
+    edges:activeEdges.filter(e=>e.type==='sobre'&&cxs.has(e.u1)&&cxs.has(e.u2)).map(e=>({a:e.u1,b:e.u2})),
+    contemp:activeEdges.filter(e=>e.type==='contemp'&&cxs.has(e.u1)&&cxs.has(e.u2)).map(e=>({a:e.u1,b:e.u2})),
+    size:{NH,VGAP,y0:MY,arrow:GP}});
+  let R=route();
+  if(R.left<MX+4){const sh=MX+4-R.left;cxs.forEach((x,n)=>cxs.set(n,x+sh));R=route();} // lines to the left of the first unit
+  const ys=R.ys,routes=R.routes;
+  const rxmx=Math.max(Math.max(...cxs.values())+NW/2,R.right+6);
+  let W=Math.max(rxmx+MX,300)+LA,H=R.bottom+MY+28;
+  const pos=new Map();
+  byLvl.forEach((g,lvl)=>g.forEach(n=>{const cx=cxs.get(n),y=ys[lvl];pos.set(n,{x:cx-NW/2,y,cx,cy:y+NH/2});}));
+  const AR=PREFS.arrows?' marker-end="url(#ab)"':'';
+  const dFill=transparent?'#ffffff':'var(--node-fill)';
   const dText=transparent?'#1f1f1d':'var(--text)';
   const dText2=transparent?'#6a6a64':'var(--text2)';
   const dText3=transparent?'#9a9a92':'var(--text3)';
@@ -208,59 +215,28 @@ function buildMatrixSVG(an,opts={}){
   if(!transparent&&!(es&&!opts.static))p.push(`<rect width="${W}" height="${H}" fill="var(--bg)"/>`);
   p.push(`<defs><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="${CB}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`);
   if(hatchOn())p.push(hatchDefs());
-  byLvl.forEach((_,lvl)=>{const y=MY+lvl*(NH+VGAP)+NH/2;p.push(`<text x="${MX-20}" y="${y}" text-anchor="end" dominant-baseline="central" font-size="11" fill="${dText3}" font-weight="500">F${lvl+1}</text><line x1="${MX-12}" y1="${y}" x2="${MX-4}" y2="${y}" stroke="${dBrd}" stroke-width="0.5"/>`);});
-  activeEdges.filter(e=>e.type==='contemp').forEach(e=>{const p1=pos.get(e.u1),p2=pos.get(e.u2);if(!p1||!p2)return;const lx=Math.min(p1.cx,p2.cx)+NW/2+2,rx=Math.max(p1.cx,p2.cx)-NW/2-2;p.push(`<line x1="${lx}" y1="${p1.cy}" x2="${rx}" y2="${p2.cy}" stroke="${CG}" stroke-width="1.5" stroke-dasharray="5 3"/>`);});
-  // Clean bus-bar routing: unified horizontal bar for all children
-  childrenOf.forEach((children,par)=>{
-    const pp=pos.get(par);if(!pp)return;
-    const isPC=isCorteType(typeOf[par]||'');
-    const yExit=pp.y+NH+(isPC?5:0);
-    // Collect all child positions
-    const cd=children.map(c=>{const cp=pos.get(c);if(!cp)return null;const tc=isCorteType(typeOf[c]||'');return{id:c,cp,tc,yTop:cp.y-(tc?5:0)};}).filter(Boolean);
-    if(!cd.length)return;
-    const bend=yExit+Math.round(VGAP*(cd.length===1?0.45:0.35));
-    cd.forEach(c=>routes.push({a:par,b:c.id,d:`M${pp.cx} ${yExit}V${bend}H${c.cp.cx}V${c.yTop}`}));
-    if(cd.length===1){
-      // Single child: straight line or L-jog
-      const{cp,tc}=cd[0];const yEnt=cp.y-(tc?5:0);
-      if(Math.abs(pp.cx-cp.cx)<3){
-        p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${yEnt-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
-      }else{
-        const mid=yExit+Math.round(VGAP*0.45);
-        p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${mid}" stroke="${CB}" stroke-width="1.5"/>`);
-        p.push(`<line x1="${pp.cx}" y1="${mid}" x2="${cp.cx}" y2="${mid}" stroke="${CB}" stroke-width="1.5"/>`);
-        p.push(`<line x1="${cp.cx}" y1="${mid}" x2="${cp.cx}" y2="${yEnt-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
-      }
-      return;
-    }
-    // Multiple children: single bus bar spanning all child columns
-    const jogY=yExit+Math.round(VGAP*0.35);
-    const allCxs=[pp.cx,...cd.map(c=>c.cp.cx)];
-    const busLeft=Math.min(...allCxs),busRight=Math.max(...allCxs);
-    // Stem from parent down to bus
-    p.push(`<line x1="${pp.cx}" y1="${yExit}" x2="${pp.cx}" y2="${jogY}" stroke="${CB}" stroke-width="1.5"/>`);
-    // Horizontal bus bar
-    if(busRight-busLeft>2)p.push(`<line x1="${busLeft}" y1="${jogY}" x2="${busRight}" y2="${jogY}" stroke="${CB}" stroke-width="1.5"/>`);
-    // Vertical drops from bus to each child
-    // Group children by cx to avoid duplicate drops on same column at different levels
-    const byCx={};
-    cd.forEach(c=>{const k=Math.round(c.cp.cx);if(!byCx[k])byCx[k]=[];byCx[k].push(c);});
-    Object.values(byCx).forEach(group=>{
-      // Sort by level (topmost first), draw only one drop per cx column
-      group.sort((a,b)=>a.yTop-b.yTop);
-      const{cp,yTop}=group[0];
-      if(yTop>jogY+4)p.push(`<line x1="${cp.cx}" y1="${jogY}" x2="${cp.cx}" y2="${yTop-GP}" stroke="${CB}" stroke-width="1.5"${AR}/>`);
-    });
+  byLvl.forEach((_,lvl)=>{const y=ys[lvl]+NH/2;p.push(`<text x="${MX-20}" y="${y}" text-anchor="end" dominant-baseline="central" font-size="11" fill="${dText3}" font-weight="500">F${lvl+1}</text><line x1="${MX-12}" y1="${y}" x2="${MX-4}" y2="${y}" stroke="${dBrd}" stroke-width="0.5"/>`);});
+  const LN=`fill="none" stroke="${CB}" stroke-width="1.5" stroke-linecap="square"`,DS=`fill="none" stroke="${CG}" stroke-width="1.5" stroke-dasharray="5 3"`;
+  // contemporary units side by side (those with others in between come from the routing)
+  activeEdges.filter(e=>e.type==='contemp').forEach(e=>{
+    const p1=pos.get(e.u1),p2=pos.get(e.u2);if(!p1||!p2)return;
+    const l=Math.min(p1.cx,p2.cx),r=Math.max(p1.cx,p2.cx);
+    if(p1.y===p2.y&&byLvl.get(nodeLevel.get(e.u1)).some(n=>cxs.get(n)>l+1&&cxs.get(n)<r-1))return;
+    const[a,b]=p1.cx<=p2.cx?[p1,p2]:[p2,p1];
+    p.push(`<path d="M${l+NW/2+2} ${a.cy}L${r-NW/2-2} ${b.cy}" ${DS}/>`);
   });
+  R.dashes.forEach(d=>p.push(`<path d="${d}" ${DS}/>`));
+  R.lines.forEach(d=>p.push(`<path d="${d}" ${LN}/>`));
+  R.arrows.forEach(d=>p.push(`<path d="${d}" ${LN}${AR}/>`));
   // Labels and their leader lines go under the nodes, so they never cross out a name
-  const rxmx=Math.max(...named.map(n=>(pos.get(n)||{x:0}).x+NW)),lx=rxmx+22;
+  const lx=rxmx+22;
   byLvl.forEach(g=>{
     // one leader line per level, from its last labelled unit
     const n=g.filter(m=>(ueById(m)||{}).etiqueta).sort((a,b)=>colOf.get(b)-colOf.get(a))[0];if(!n)return;
     const q=pos.get(n),nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;
     p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);
   });
-  labels.forEach(l=>p.push(`<text x="${lx+l.dx}" y="${MY+l.lvl*(NH+VGAP)+NH/2+l.dy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic" class="mv-lbl">${l.pre?`<tspan font-weight="600" font-style="normal">${esc(l.pre)}</tspan><tspan dx="6">${esc(l.e)}</tspan>`:esc(l.e)}</text>`));
+  labels.forEach(l=>p.push(`<text x="${lx+l.dx}" y="${ys[l.lvl]+NH/2+l.dy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic" class="mv-lbl">${l.pre?`<tspan font-weight="600" font-style="normal">${esc(l.pre)}</tspan><tspan dx="6">${esc(l.e)}</tspan>`:esc(l.e)}</text>`));
   if(es&&!transparent)p.push('<g id="mat-hl"></g>');
   // Nodes - clickable for popup
   const sorted=[...named].sort((a,b)=>(isCorteType(typeOf[a]||'')?1:0)-(isCorteType(typeOf[b]||'')?1:0));

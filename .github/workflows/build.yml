@@ -38,3 +38,24 @@ jobs:
             dist/*.dmg
           if-no-files-found: error
           retention-days: 1   # repositorio público: el instalador se borra de GitHub al día siguiente
+
+      # Abre la aplicación recién compilada, carga los ejemplos y guarda capturas.
+      # Si algo falla, la ejecución sale en rojo, pero los instaladores ya están guardados.
+      - name: Probar que la aplicación arranca
+        shell: bash
+        run: |
+          npm install --no-save playwright-core@1.66.1
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            node test/arranque.mjs "dist/mac-arm64/Matriz de Harris.app/Contents/MacOS/Matriz de Harris"
+          else
+            node test/arranque.mjs "dist/win-unpacked/Matriz de Harris.exe"
+          fi
+
+      - name: Guardar capturas de la prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.os }}
+          path: test/capturas/*.png
+          if-no-files-found: warn
+          retention-days: 7
