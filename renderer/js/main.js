@@ -187,7 +187,7 @@ function loadDB(){
   try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
 }
 async function exportProject(){
-  const out={format:'harris-matrix',version:SCHEMA_VERSION,exported:new Date().toISOString(),...DB};
+  const out={format:'harris-matrix',version:DB.relaciones.some(r=>r.tipo==='Igual a')?SCHEMA_VERSION:6,exported:new Date().toISOString(),...DB};
   const data=JSON.stringify(out,null,2);
   const name=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.harris.json';
   if(window.electronAPI){await window.electronAPI.saveFile(data,name);}

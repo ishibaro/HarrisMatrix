@@ -9,7 +9,7 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 | Terminada, sin publicar | 0.7.0, en `main` |
 | En desarrollo | 0.8.0, rama `v0.8.0` |
 | Sistemas | Windows y Mac |
-| Formato de archivo | `.harris.json`, esquema 6 |
+| Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
 ## Qué funciona
 
@@ -35,7 +35,8 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 
 - **0.8.0**, en este orden:
   1. Estructura de módulos (`js/modules.js`) e importación de ArchEd (`.hm`) y
-     de `.lst`. Programado; probado solo con un archivo real de cada formato.
+     de `.lst`, y relación "Igual a". Programado; probado con dos archivos reales
+     de cada formato.
   2. Ayuda por temas con buscador y ejemplos que se abren desde la propia ayuda.
   3. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
      punto. Acepta latitud/longitud en grados decimales, o UTM con la zona

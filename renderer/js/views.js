@@ -257,6 +257,7 @@ function helpES(){return`
   <tr><td><code>Anterior a</code></td><td>A es más antiguo que B (alias inverso de Sobre)</td><td>Below / Earlier than</td></tr>
   <tr><td><code>Corta</code></td><td>A interrumpe físicamente a B</td><td>Cuts</td></tr>
   <tr><td><code>Contemporánea</code></td><td>A y B se formaron en el mismo momento</td><td>Contemporary with</td></tr>
+  <tr><td><code>Igual a</code></td><td>A y B son la misma unidad, registrada con dos nombres (por ejemplo, en dos cortes de la excavación). Se dibuja una sola caja: A=B</td><td>Equal to</td></tr>
   <tr><td><code>Sin contacto</code></td><td>No hay relación física directa</td><td>No physical relationship</td></tr>
 </table>
 
@@ -325,6 +326,7 @@ function helpEN(){return`
   <tr><td><code>Below/Earlier than</code></td><td>A is older than B (inverse alias of Above)</td><td>Anterior a</td></tr>
   <tr><td><code>Cuts</code></td><td>A physically interrupts B</td><td>Corta</td></tr>
   <tr><td><code>Contemporary with</code></td><td>A and B formed at the same time</td><td>Contemporánea</td></tr>
+  <tr><td><code>Equal to</code></td><td>A and B are the same unit, recorded under two names (for example, in two trenches). A single box is drawn: A=B</td><td>Igual a</td></tr>
   <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
 </table>
 <h3>Symbols by type and settings</h3>

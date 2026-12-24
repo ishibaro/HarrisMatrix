@@ -56,21 +56,21 @@ function paintSel(){
   document.querySelectorAll('.rel-row').forEach(r=>r.classList.toggle('is-sel',!!selUE&&(r.dataset.a===selUE||r.dataset.b===selUE)));
   const hl=document.getElementById('mat-hl'),ol=document.getElementById('mat-ol');
   if(!hl||!ol||!matRes)return;
-  const q=selUE&&matRes.pos.get(selUE);
+  const q=selUE&&matRes.pos.get(selUE),box=selUE&&matRes.an.eq.get(selUE);
   if(!q){hl.innerHTML=ol.innerHTML='';return;}
-  hl.innerHTML=matRes.routes.filter(r=>r.a===selUE||r.b===selUE).map(r=>`<path d="${r.d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`).join('');
+  hl.innerHTML=matRes.routes.filter(r=>r.a===box||r.b===box).map(r=>`<path d="${r.d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`).join('');
   ol.innerHTML=`<rect x="${q.x-8}" y="${q.y-8}" width="${NW+16}" height="${NH+16}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
 }
 function renderFicha(){
   const box=document.getElementById('ue-ficha');if(!box)return;
   const u=selUE&&ueById(selUE);
   if(!u){box.innerHTML=`<p class="fi-none">${t('fi_none')}</p>`;return;}
-  const an=matRes&&matRes.an,above=[],below=[],same=[];
-  (an?an.edges:[]).forEach(e=>{
-    if(e.type==='contemp'){if(e.u1===u.id)same.push(e.u2);else if(e.u2===u.id)same.push(e.u1);}
-    else if(e.u1===u.id)below.push(e.u2);else if(e.u2===u.id)above.push(e.u1);
+  const an=matRes&&matRes.an,above=[],below=[],same=[],me=an?an.eq.get(u.id):u.id,equal=an?(an.groupOf.get(u.id)||[]).filter(n=>n!==u.id):[];
+  (an?an.drawEdges:[]).forEach(e=>{ // what is known of one name holds for its equals
+    if(e.type==='contemp'){if(e.u1===me)same.push(e.u2);else if(e.u2===me)same.push(e.u1);}
+    else if(e.u1===me)below.push(e.u2);else if(e.u2===me)above.push(e.u1);
   });
-  const names=l=>l.map(ueName).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(', ');
+  const names=l=>l.map(n=>an.boxName(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join(', ');
   let pos='';try{pos=posLabelFor(u.id,an||undefined);}catch(e){}
   const rows=[[t('munsell'),[u.munsell,u.munsell_nombre].filter(Boolean).join(', ')],[t('fi_under'),names(above)],[t('fi_over'),names(below)],[relLabel('Contemporánea'),names(same)],
     [t('composition'),u.composicion?compLabel(u.composicion,COMPOSICIONES.indexOf(u.composicion)):''],[t('inclusions'),u.inclusiones],[t('pos_h'),pos]].filter(r=>r[1]);
@@ -78,6 +78,7 @@ function renderFicha(){
   box.innerHTML=`${u.color?`<div class="fi-chip" style="background:${esc(u.color)}"></div>`:''}
     <h2>${esc(u.nombre)}</h2>
     <p class="fi-type">${[typeLabel(u.tipo),u.etiqueta].filter(Boolean).map(esc).join(', ')}</p>
+    ${equal.length?`<p class="fi-eq">${esc(relLabel('Igual a'))} ${equal.map(n=>`<button type="button" onclick="selectUE('${n}')">${esc(ueName(n))}</button>`).join(' ')}</p>`:''}
     <dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${u.descripcion?`<p class="fi-desc">${esc(u.descripcion)}</p>`:''}
     ${ms.length?`<h3>${t('samples')}</h3>${ms.map(m=>`<div class="fi-sam"><b>${esc([m.codigo,fmtBP(m)].filter(Boolean).join(', '))}</b><span>${esc([m.material,m.fecha_rel].filter(Boolean).join(', '))}</span></div>`).join('')}`:''}
@@ -87,16 +88,23 @@ function renderFicha(){
 // ── Sidebar: sections, each with its column of layers ──────
 let secFilter='';
 function sectionLevels(){ // {sectionId: [[unit,…] per level, top first]}
-  const sec=new Map(),out={},adj=new Map(),deg=new Map(),lvl=new Map();
-  DB.unidades.forEach(u=>{sec.set(u.id,u);adj.set(u.id,[]);deg.set(u.id,0);lvl.set(u.id,0);});
+  const sec=new Map(),out={},adj=new Map(),deg=new Map(),lvl=new Map(),par=new Map(),twin=new Set();
+  const find=i=>{while(par.get(i)!==i)i=par.get(i);return i;}; // equal or contemporary units share a level
+  DB.unidades.forEach(u=>{sec.set(u.id,u);adj.set(u.id,[]);deg.set(u.id,0);lvl.set(u.id,0);par.set(u.id,u.id);});
+  DB.relaciones.forEach(r=>{
+    const b=REL_MAP[nrm(r.tipo)],x=sec.get(r.ue1_id),y=sec.get(r.ue2_id);
+    if((b!=='contemp'&&b!=='equal')||!x||!y||x===y||x.seccion_id!==y.seccion_id)return;
+    if(b==='equal')twin.add(DB.unidades.indexOf(x)>DB.unidades.indexOf(y)?x:y); // drawn once
+    const p=find(x.id),q=find(y.id);if(p!==q)par.set(p,q);
+  });
   DB.relaciones.forEach(r=>{
     const k=nrm(r.tipo),b=REL_MAP[k],x=sec.get(r.ue1_id),y=sec.get(r.ue2_id);
     if(!x||!y||x===y||x.seccion_id!==y.seccion_id||(b!=='sobre'&&b!=='sobre_inv'))return;
-    const[a,c]=b==='sobre_inv'?[y,x]:[x,y];adj.get(a.id).push(c.id);deg.set(c.id,deg.get(c.id)+1);
+    const[a,c]=(b==='sobre_inv'?[y,x]:[x,y]).map(u=>find(u.id));if(a===c)return;adj.get(a).push(c);deg.set(c,deg.get(c)+1);
   });
   const q=[...deg.keys()].filter(i=>!deg.get(i));
   for(let i=0;i<q.length;i++)adj.get(q[i]).forEach(c=>{lvl.set(c,Math.max(lvl.get(c),lvl.get(q[i])+1));deg.set(c,deg.get(c)-1);if(!deg.get(c))q.push(c);});
-  DB.unidades.forEach(u=>{const l=out[u.seccion_id]||(out[u.seccion_id]=[]),n=lvl.get(u.id);(l[n]||(l[n]=[])).push(u);});
+  DB.unidades.forEach(u=>{if(twin.has(u))return;const l=out[u.seccion_id]||(out[u.seccion_id]=[]),n=lvl.get(find(u.id));(l[n]||(l[n]=[])).push(u);});
   Object.keys(out).forEach(k=>{out[k]=out[k].filter(Boolean);});
   return out;
 }

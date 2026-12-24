@@ -9,7 +9,7 @@ let LANG_MANIFEST = [];  // [{code,name,flag}]
 
 // Canonical (always-Spanish) vocabulary — the data model's internal values.
 // Display labels for these are translated via LANG_DICT.rel_labels / comp_labels.
-const RELACIONES = ["Sobre", "Corta", "Contemporánea", "Sin contacto", "Anterior a"];
+const RELACIONES = ["Sobre", "Corta", "Contemporánea", "Igual a", "Sin contacto", "Anterior a"];
 const TIPOS_ES = ["Estrato", "Corte", "Relleno", "Derrumbe", "Muro", "Piso", "Columna", "Fosa", "Roca madre", "Otro"];
 const TIPOS_CORTE = new Set(["Corte", "Fosa"]);
 const COMPOSICIONES = ["", "Arcillosa", "Arenosa", "Limosa", "Arcillo-limosa", "Areno-arcillosa", "Limo-arenosa", "Gravas", "Antrópica", "Otra"];

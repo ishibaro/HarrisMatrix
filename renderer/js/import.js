@@ -10,15 +10,37 @@ async function openFiles(files){
   impFiles=files.map(f=>{
     const out={name:f.name.replace(/\.[^.]+$/,''),file:f.name,ext:ext(f)},m=importerFor(out.ext);
     if(!m){out.err=t('imp_alone');return out;}
-    try{out.d=m.read(f.data,out.ext);if(!out.d.units.length)throw new Error('empty');}
+    try{const d=m.read(f.data,out.ext);if(!d.units.length)throw new Error('empty');out.d=normalizeImport(d);}
     catch(e){console.error('Import',f.name,e);out.err=t('imp_bad');}
     return out;
   });
   importDialog();
 }
-function impTop(d){const low=new Set(d.above.map(r=>r[1]));return d.units.filter((u,i)=>!low.has(i)&&d.above.some(r=>r[0]===i)).map(u=>u.name);}
+// The same matrix must look the same whatever file it comes from, and ArchEd's two
+// formats list the units in different order. So: relationships of equal units go to
+// the first of them, and everything is sorted by level, then by what lies below, then by name.
+function normalizeImport(d){
+  const n=d.units.length,cmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true})||(a<b?-1:a>b?1:0),nm=i=>d.units[i].name;
+  const first=d.units.map((_,i)=>i),equal=d.equal.map(g=>[...new Set(g)].sort((a,b)=>cmp(nm(a),nm(b)))).filter(g=>g.length>1);
+  equal.forEach(g=>g.forEach(i=>{first[i]=g[0];}));
+  const seen=new Set(),above=[];
+  d.above.forEach(([a,b])=>{const p=first[a],q=first[b],k=p+'>'+q;if(p!==q&&!seen.has(k)){seen.add(k);above.push([p,q]);}});
+  const contemp=d.contemp.map(g=>[...new Set(g.map(i=>first[i]))].sort((a,b)=>cmp(nm(a),nm(b)))).filter(g=>g.length>1);
+  // levels, contemporary units together
+  const at=first.slice();contemp.forEach(g=>{const ids=new Set(g.map(i=>at[i])),r=at[g[0]];at.forEach((v,i)=>{if(ids.has(v))at[i]=r;});});
+  const down=new Map(),deg=new Array(n).fill(0),lv=new Array(n).fill(0),kids=d.units.map(()=>[]);
+  above.forEach(([a,b])=>{kids[a].push(b);const p=at[a],q=at[b];if(p===q)return;if(!down.has(p))down.set(p,[]);down.get(p).push(q);deg[q]++;});
+  const todo=[];for(let i=0;i<n;i++)if(at[i]===i&&!deg[i])todo.push(i);
+  for(let k=0;k<todo.length;k++)(down.get(todo[k])||[]).forEach(q=>{lv[q]=Math.max(lv[q],lv[todo[k]]+1);if(!--deg[q])todo.push(q);});
+  const key=d.units.map((_,i)=>kids[first[i]].map(nm).sort(cmp).join('\u0001'));
+  const order=d.units.map((_,i)=>i).sort((a,b)=>lv[at[a]]-lv[at[b]]||cmp(key[a],key[b])||cmp(nm(first[a]),nm(first[b]))||cmp(nm(a),nm(b))||a-b);
+  const pos=[];order.forEach((i,k)=>{pos[i]=k;});
+  const pair=(a,b)=>a[0]-b[0]||a[1]-b[1],re=g=>g.map(i=>pos[i]);
+  return{units:order.map(i=>d.units[i]),above:above.map(re).sort(pair),equal:equal.map(re).sort(pair),contemp:contemp.map(re).sort(pair)};
+}
+function impTop(d){const low=new Set(d.above.map(r=>r[1]));return d.units.map((u,i)=>i).filter(i=>!low.has(i)&&d.above.some(r=>r[0]===i)).map(i=>(d.equal.find(g=>g[0]===i)||[i]).map(k=>d.units[k].name).join('='));}
 function importDialog(){
-  const ok=impFiles.filter(f=>f.d),into=hasProject(),lst=ok.some(f=>f.ext==='lst'),eq=ok.some(f=>f.d.equal.length);
+  const ok=impFiles.filter(f=>f.d),into=hasProject(),lst=ok.some(f=>f.ext==='lst');
   const row=f=>{
     if(!f.d)return `<li class="bad"><b>${esc(f.file)}</b><small>${esc(f.err)}</small></li>`;
     const top=impTop(f.d);
@@ -27,7 +49,7 @@ function importDialog(){
   document.getElementById('modal-root').innerHTML=`<div class="modal-bg"><div class="modal">
     <h2>${t('imp_title')}<button class="icon sm" onclick="closeModal()" aria-label="${t('cancel')}"><i class="ti ti-x"></i></button></h2>
     <ul class="imp-list">${impFiles.map(row).join('')}</ul>
-    ${ok.length?`<p class="imp-note">${t('imp_sec')}${eq?' '+t('imp_eq'):''}</p>
+    ${ok.length?`<p class="imp-note">${t('imp_sec')}</p>
     ${lst?`<label class="set-row"><input type="checkbox" id="imp-flip" onchange="impFlip()"><span>${t('imp_flip')}<small>${t('imp_flip_d')}</small></span></label>`:''}`:''}
     <div class="modal-actions"><button onclick="closeModal()">${t('cancel')}</button>
       ${ok.length&&into?`<button onclick="doImport(true)">${t('imp_new')}</button>`:''}
@@ -36,7 +58,7 @@ function importDialog(){
   setTimeout(()=>document.getElementById('imp-ok')?.focus(),30);
 }
 function impFlip(){
-  impFiles.forEach(f=>{if(f.d&&f.ext==='lst')f.d.above=f.d.above.map(([a,b])=>[b,a]);});
+  impFiles.forEach(f=>{if(f.d&&f.ext==='lst')f.d=normalizeImport({...f.d,above:f.d.above.map(([a,b])=>[b,a])});});
   const on=document.getElementById('imp-flip').checked;importDialog();document.getElementById('imp-flip').checked=on;
 }
 async function doImport(fresh){
@@ -64,11 +86,7 @@ function addImported(name,d){
   });
   const rel=(a,tipo,b)=>DB.relaciones.push({id:uuid(),ue1_id:ids[a],tipo,ue2_id:ids[b]});
   d.above.forEach(([a,b])=>rel(a,'Sobre',b));
-  // EchM has no "equal to" yet: contemporary, and the description keeps the original
-  d.equal.forEach(g=>{
-    g.forEach(i=>{ueById(ids[i]).descripcion=`${t('imp_equal')}: ${g.filter(q=>q!==i).map(q=>d.units[q].name).join(', ')}`;});
-    for(let i=1;i<g.length;i++)rel(g[i-1],'Contemporánea',g[i]);
-  });
+  d.equal.forEach(g=>{for(let i=1;i<g.length;i++)rel(g[0],'Igual a',g[i]);});
   d.contemp.forEach(g=>{for(let i=1;i<g.length;i++)rel(g[i-1],'Contemporánea',g[i]);});
   return sid;
 }

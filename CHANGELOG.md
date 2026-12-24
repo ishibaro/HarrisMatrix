@@ -13,10 +13,17 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   pueden elegir varios a la vez; cada uno será una sección, en el proyecto
   abierto o en uno nuevo. Se recuperan las unidades, sus notas (como etiquetas),
   las relaciones, las contemporáneas y las unidades "iguales".
+- **Relación "Igual a"**: una misma unidad registrada con varios nombres. La
+  matriz la dibuja en una sola caja ("A=B=Q") y lo que se sabe de un nombre vale
+  para los demás. El Diagnóstico avisa si dos unidades iguales están también una
+  sobre la otra. Los proyectos que la usan se guardan en el esquema 7 y necesitan
+  esta versión o una posterior; los demás siguen en el esquema 6.
 - **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
   resto del programa.
 
 ### Cambiado
+- La columna de estratos de cada sección pone en el mismo nivel las unidades
+  contemporáneas, como la matriz.
 - Ayuda: explicación neutral de cómo se calcula la matriz.
 
 ---

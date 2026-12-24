@@ -9,7 +9,7 @@
 // description of it; this was worked out from files made with ArchEd.
 //   HMCObject       level, column, width of the drawing
 //   HMCStratum      object + name, note, 3 numbers, contemporaries, relations above, relations below
-//   HMCComposite    stratum + the names it groups ("equal to")
+//   HMCComposite    stratum + the names it groups ("equal to") and the note of each one
 //   HMCRelation     upper stratum, lower stratum, bends of the line, stretches of the line
 //   HMCConRelation  list of contemporary strata
 //   HMCSubRelation, HMCDummy   stretches and bends of the lines (only for drawing)
@@ -43,7 +43,7 @@ function readArchEdHM(bytes){
   const stratum=function*(o){pos(o);o.name=str();o.note=str();i32();i32();i32();o.con=yield;o.up=yield* list();o.down=yield* list();};
   const READ={
     HMCStratum:stratum,
-    HMCComposite:function*(o){base('HMCStratum');yield* stratum(o);const n=count();o.names=[];for(let i=0;i<n;i++)o.names.push(str());i32();str();},
+    HMCComposite:function*(o){base('HMCStratum');yield* stratum(o);const texts=()=>{const n=count(),a=[];for(let i=0;i<n;i++)a.push(str());return a;};o.names=texts();o.notes=texts();},
     HMCRelation:function*(o){o.a=yield;o.b=yield;yield* list();yield* list();},
     HMCSubRelation:function*(){yield;yield;yield* list();},
     HMCDummy:function*(o){yield* list();pos(o);},
@@ -76,7 +76,7 @@ function readArchEdHM(bytes){
   const strata=map.filter(o=>o&&(o.type==='HMCStratum'||o.type==='HMCComposite'));
   strata.forEach(o=>{
     const names=o.type==='HMCComposite'&&o.names.length?o.names:[o.name],ix=[];
-    names.forEach(name=>{ix.push(units.length);units.push({name:name.trim(),note:o.note.trim(),level:o.y});});
+    names.forEach((name,k)=>{ix.push(units.length);units.push({name:name.trim(),note:((o.notes&&o.notes[k])||o.note).trim(),level:o.y});});
     at.set(o,ix);if(ix.length>1)equal.push(ix);
   });
   map.forEach(o=>{
