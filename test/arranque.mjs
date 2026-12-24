@@ -4,6 +4,7 @@
 import { _electron } from 'playwright-core'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 
 const [exe, ...args] = process.argv.slice(2)
 const dir = path.join('test', 'capturas')
@@ -12,7 +13,7 @@ const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version
 const errors = []
 const check = (ok, what) => { console.log((ok ? 'bien  ' : 'FALLA ') + what); if (!ok) errors.push(what) }
 
-const app = await _electron.launch({ executablePath: exe, args, timeout: 60000 })
+const app = await _electron.launch({ executablePath: exe, args: [...args, `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), 'echm-'))}`], timeout: 60000 }) // carpeta nueva: sin proyecto anterior
 try {
   const win = await app.firstWindow({ timeout: 60000 })
   win.on('pageerror', e => errors.push('error de JavaScript: ' + e.message))
