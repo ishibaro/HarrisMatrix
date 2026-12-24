@@ -222,9 +222,9 @@ function helpES(){return`
 <p>El principio es simple pero poderoso: si conocemos las relaciones entre todos los estratos, cortes y superficies de un sitio (cuál está encima de cuál, cuál corta a cuál, cuáles son contemporáneos), podemos ordenarlos cronológicamente de forma relativa. La matriz organiza esas relaciones en un diagrama vertical: <strong>arriba lo más reciente, abajo lo más antiguo</strong>.</p>
 <div class="callout">La Ley de Sucesión Estratigráfica de Harris establece que solo se registran las relaciones directas entre unidades estratigráficas. Las relaciones superfluas (derivables por transitividad) se eliminan para simplificar el diagrama.</div>
 
-<h2>La innovación: teoría de grafos dirigidos</h2>
-<p>La mayoría de los programas de matrices de Harris son herramientas de <strong>dibujo glorificadas</strong>: el usuario arrastra cajas y las conecta con líneas manualmente. El resultado es una imagen estática, no un modelo de datos.</p>
-<p>Este gestor hace algo fundamentalmente diferente: trata la secuencia estratigráfica como lo que matemáticamente es — un <strong>grafo acíclico dirigido (DAG)</strong>.</p>
+<h2>Cómo se calcula la matriz: grafos dirigidos</h2>
+<p>Una matriz se puede dibujar a mano, colocando cajas y líneas en un programa de dibujo, o calcular a partir de las relaciones registradas. Este programa hace lo segundo, igual que otros anteriores, como ArchEd, BASP Harris o Stratify: tú registras las relaciones y él ordena las unidades y dibuja el diagrama.</p>
+<p>Para calcularla, trata la secuencia estratigráfica como un <strong>grafo acíclico dirigido (DAG)</strong>. Así, además de dibujar, puede comprobar si las relaciones se contradicen, y la matriz se actualiza cada vez que cambias un dato.</p>
 
 <h3>Vértices y aristas</h3>
 <p>Cada Unidad de Estratificación (UdE) es un <strong>vértice</strong> (nodo) del grafo. Cada relación entre dos unidades es una <strong>arista dirigida</strong>: apunta de la unidad más reciente a la más antigua. La relación "A está sobre B" se representa como la arista <code>A → B</code>.</p>
@@ -293,9 +293,9 @@ function helpEN(){return`
 <p>The principle is simple but powerful: if we know the relationships between all the deposits, cuts and surfaces at a site (which is above which, which cuts which, which are contemporary), we can order them chronologically in relative terms. The matrix arranges those relationships in a vertical diagram: <strong>most recent at the top, oldest at the bottom</strong>.</p>
 <div class="callout">Harris's Law of Stratigraphical Succession states that only direct relationships between stratigraphic units are recorded. Superfluous relationships (derivable by transitivity) are deleted to simplify the diagram.</div>
 
-<h2>The innovation: directed graph theory</h2>
-<p>Most Harris Matrix programs are <strong>glorified drawing tools</strong>: the user drags boxes and connects them with lines manually. The result is a static image, not a data model.</p>
-<p>This manager does something fundamentally different: it treats the stratigraphic sequence as what it mathematically is — a <strong>directed acyclic graph (DAG)</strong>.</p>
+<h2>How the matrix is calculated: directed graphs</h2>
+<p>A matrix can be drawn by hand, placing boxes and lines in a drawing program, or calculated from the recorded relationships. This program does the latter, like earlier ones such as ArchEd, BASP Harris or Stratify: you record the relationships, and it orders the units and draws the diagram.</p>
+<p>To calculate it, the stratigraphic sequence is treated as a <strong>directed acyclic graph (DAG)</strong>. This way, besides drawing, the program can check whether the relationships contradict each other, and the matrix is updated every time you change a record.</p>
 
 <h3>Vertices and edges</h3>
 <p>Each Unit of Stratification (UoS) is a <strong>vertex</strong> (node) of the graph. Each relationship between two units is a <strong>directed edge</strong>: it points from the more recent unit to the older one. The relationship "A is above B" is represented as the edge <code>A → B</code>.</p>

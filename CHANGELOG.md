@@ -5,6 +5,22 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.8.0] — en desarrollo
+
+### Nuevo
+- **Importar matrices de ArchEd**: "Abrir" acepta archivos `.hm` (el formato
+  propio de ArchEd) y `.lst` (texto, también de BASP Harris y Stratify). Se
+  pueden elegir varios a la vez; cada uno será una sección, en el proyecto
+  abierto o en uno nuevo. Se recuperan las unidades, sus notas (como etiquetas),
+  las relaciones, las contemporáneas y las unidades "iguales".
+- **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
+  resto del programa.
+
+### Cambiado
+- Ayuda: explicación neutral de cómo se calcula la matriz.
+
+---
+
 ## [0.7.0] — 2026-12-24
 
 ### Nuevo

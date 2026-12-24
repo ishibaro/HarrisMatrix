@@ -28,7 +28,7 @@
     <div class="home-card" onclick="importProject()">
       <i class="ti ti-folder-open card-icon"></i>
       <div class="card-title" id="hc-open">Abrir proyecto</div>
-      <div class="card-desc" id="hc-open-d">Abre un archivo .harris.json guardado previamente.</div>
+      <div class="card-desc" id="hc-open-d">Abre un archivo .harris.json, o matrices de ArchEd (.hm, .lst).</div>
     </div>
     <div class="home-card" onclick="openExamples()">
       <i class="ti ti-eye card-icon"></i>
@@ -61,7 +61,7 @@
       <button onclick="exportGPKG()" id="btn-gpkg" class="sm"><i class="ti ti-database-export"></i> <span class="btn-lbl">GPKG</span></button>
       <button onclick="exportProject()" id="btn-save" class="sm"><i class="ti ti-download"></i> <span class="btn-lbl">Guardar</span></button>
       <button onclick="importProject()" id="btn-open" class="sm"><i class="ti ti-upload"></i> <span class="btn-lbl">Abrir</span></button>
-      <input type="file" id="file-input" accept=".json,.harris" style="display:none" onchange="onFileLoad(this)">
+      <input type="file" id="file-input" multiple accept=".json,.harris,.hm,.lst" style="display:none" onchange="onFileLoad(this)">
       <button onclick="goHome()" id="btn-home" class="icon sm" title="Home"><i class="ti ti-home"></i></button>
       <select class="lang-select" id="work-lang-select" onchange="setLang(this.value)"></select>
       <button onclick="toggleTheme()" id="btn-theme" class="icon sm"><i class="ti ti-moon" id="theme-icon"></i></button>
@@ -98,6 +98,9 @@
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/routing.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/importers/arched.js"></script>
+<script src="js/import.js"></script>
 <script src="js/matrix.js"></script>
 <script src="js/estratos.js"></script>
 <script src="js/corte.js"></script>

@@ -7,7 +7,7 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 |---|---|
 | Última versión publicada | 0.6.2 |
 | Terminada, sin publicar | 0.7.0, en `main` |
-| Siguiente | 0.8.0 |
+| En desarrollo | 0.8.0, rama `v0.8.0` |
 | Sistemas | Windows y Mac |
 | Formato de archivo | `.harris.json`, esquema 6 |
 
@@ -34,16 +34,15 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 ## Después
 
 - **0.8.0**, en este orden:
-  1. Estructura de módulos, solo la que necesite lo siguiente.
+  1. Estructura de módulos (`js/modules.js`) e importación de ArchEd (`.hm`) y
+     de `.lst`. Programado; probado solo con un archivo real de cada formato.
   2. Ayuda por temas con buscador y ejemplos que se abren desde la propia ayuda.
-  3. Importar matrices de ArchEd: `.lst` (texto, también de BASP Harris y
-     Stratify) y `.hm` (formato propio, si se logra descifrar).
-  4. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
+  3. Mapa: importar un CSV con coordenadas, como capa o creando una unidad por
      punto. Acepta latitud/longitud en grados decimales, o UTM con la zona
      obligatoria. No acepta grados, minutos y segundos: esa conversión se hace
      en QGIS. Después, capas propias, siempre locales, una por una: GeoJSON,
      KML, GPKG, SHP y GeoTIFF.
-  5. GeoPackage con un proyecto de QGIS dentro: estilos, relaciones y
+  4. GeoPackage con un proyecto de QGIS dentro: estilos, relaciones y
      formularios listos, sin instalar nada.
 - **0.9.0**: plugin de QGIS que usa ese mismo GeoPackage, y lectura de GeoPackage
   en la app, con revisión de conflictos.

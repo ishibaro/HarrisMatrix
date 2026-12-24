@@ -112,14 +112,14 @@ function createWindow() {
 ipcMain.handle('dialog:open', async () => {
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
-    properties: ['openFile'],
+    properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'Harris Matrix', extensions: ['harris', 'json'] },
+      { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })
   if (result.canceled || !result.filePaths.length) return null
-  return fs.readFileSync(result.filePaths[0], 'utf8')
+  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {

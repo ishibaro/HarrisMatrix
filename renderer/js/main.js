@@ -1,6 +1,6 @@
 
 // ── App state ──────────────────────────────────────────────
-const APP_VERSION='0.7.0';
+const APP_VERSION='0.8.0';
 let appState='home'; // 'home' | 'work'
 
 function goHome(){
@@ -195,9 +195,7 @@ async function exportProject(){
 }
 async function importProject(){
   if(window.electronAPI){
-    const content=await window.electronAPI.openFile();
-    if(!content)return;
-    await openProjectText(content);
+    await openFiles(await window.electronAPI.openFile());
   }else{document.getElementById('file-input').click();}
 }
 // Opening a file or an example replaces the current project: ask first.
@@ -231,10 +229,9 @@ function _loadProjectData(d){
   saveSnapshot();
 }
 function onFileLoad(el){
-  const f=el.files[0];if(!f)return;
-  const fr=new FileReader();
-  fr.onload=e=>openProjectText(e.target.result);
-  fr.readAsText(f);el.value='';
+  const fs=[...el.files];if(!fs.length)return;
+  Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.arrayBuffer())}))).then(openFiles);
+  el.value='';
 }
 async function newProject(){
   if(DB.unidades.length||DB.relaciones.length){
