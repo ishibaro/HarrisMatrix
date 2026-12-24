@@ -47,7 +47,7 @@ function renderMuestras(){
     list.forEach((m,i)=>{
       h+=`<tr style="border-bottom:0.5px solid var(--border)">
         <td style="padding:4px 6px;color:var(--text3);font-size:11px" title="${esc(muestraLabel(m))}">${i+1}</td>
-        <td style="padding:4px 6px"><select onchange="updateMuestra('${m.id}','ue_id',this.value,this)">${secUESelect(m.ue_id)}</select></td>
+        <td style="padding:4px 6px">${lazySelect('ue',m.ue_id,ueName(m.ue_id)+(isCorteType(ueById(m.ue_id)?.tipo)?' ⬭':''),`updateMuestra('${m.id}','ue_id',this.value,this)`)}</td>
         ${cell(m,'codigo',70)}${cell(m,'bp',70)}${cell(m,'error',50)}${cell(m,'cal',100)}
         <td style="padding:4px 6px"><input value="${esc(m.fecha_rel||'')}" maxlength="30" style="min-width:130px" onchange="updateMuestra('${m.id}','fecha_rel',this.value,this)"></td>
         ${cell(m,'material',90)}

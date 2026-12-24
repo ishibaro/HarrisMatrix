@@ -188,9 +188,12 @@ async function doDelSec(id){
   const s=secById(id),ues=DB.unidades.filter(u=>u.seccion_id===id).length;
   const ok=await customConfirm(delSecQ(s.nombre||'—',ues));if(!ok)return;
   DB.secciones=DB.secciones.filter(x=>x.id!==id);
-  DB.unidades.forEach(u=>{if(u.seccion_id===id)u.seccion_id=null;});
+  const gone=new Set(DB.unidades.filter(u=>u.seccion_id===id).map(u=>u.id));
+  DB.unidades=DB.unidades.filter(u=>!gone.has(u.id));
+  DB.muestras=DB.muestras.filter(m=>!gone.has(m.ue_id));
+  DB.relaciones=DB.relaciones.filter(r=>!gone.has(r.ue1_id)&&!gone.has(r.ue2_id));
   if(activeSecId===id)activeSecId=DB.secciones[0]?.id||null;
-  formDirty=false;closeModal();render();
+  saveSnapshot();formDirty=false;closeModal();render();
 }
 
 function openProject(){

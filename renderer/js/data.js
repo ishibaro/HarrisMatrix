@@ -208,16 +208,17 @@ function saveSnapshot(){
 
 function undo(){
   if(_undoIdx<1)return;
-  _undoIdx--;_applySnap();
+  const at=JSON.parse(_undoHist[_undoIdx])._sid;_undoIdx--;_applySnap(at);
 }
 function redo(){
   if(_undoIdx>=_undoHist.length-1)return;
   _undoIdx++;_applySnap();
 }
-function _applySnap(){
+// at: the section in which the change being undone was made
+function _applySnap(at){
   const s=JSON.parse(_undoHist[_undoIdx]);
   DB.proyecto=s.proyecto;DB.secciones=s.secciones;
   DB.unidades=s.unidades;DB.muestras=s.muestras||[];DB.relaciones=s.relaciones;
-  activeSecId=s._sid||DB.secciones[0]?.id||null;
+  activeSecId=[at,s._sid].find(i=>i&&secById(i))||DB.secciones[0]?.id||null;
   _undoing=true;render();_undoing=false;
 }

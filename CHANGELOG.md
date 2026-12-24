@@ -24,6 +24,23 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
   resto del programa.
 
+### Mejorado
+- **Proyectos grandes, más ligeros**: con 300 unidades, la vista de Relaciones y
+  Matriz se redibuja en la mitad de tiempo, y la de Muestras, siete veces más
+  rápido.
+- La ventana de la app vuelve a estar aislada del resto de la computadora
+  (sandbox de Chromium), salvo en Linux como administrador.
+
+### Corregido
+- Eliminar una sección elimina también sus unidades, muestras y relaciones. Antes
+  quedaban escondidas en el archivo. Ahora se puede deshacer.
+- La app avisa si no pudo guardar un archivo, o si el proyecto ya no cabe en la
+  copia automática que se conserva al cerrar.
+- Ctrl+Z mientras se escribe deshace el texto, no el proyecto.
+- Deshacer ya no cambia de sección: lleva a donde se hizo el cambio.
+- Los archivos de proyecto se limpian al abrirlos: uno manipulado ya no puede
+  ejecutar código, y uno escrito a mano con números donde va texto ya no falla.
+
 ### Cambiado
 - La columna de estratos de cada sección pone en el mismo nivel las unidades
   contemporáneas, como la matriz.

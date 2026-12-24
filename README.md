@@ -2,18 +2,19 @@
 
 **A desktop editor for stratigraphic recording. Describe the relationships between stratigraphic units and the Harris Matrix is computed for you.**
 
-*Version 0.7.0 · [Versión en español](#español)*
+*Version 0.8.0 · [Versión en español](#español)*
 
 ![Screenshot](docs/screenshot.png)
 
 ## What is it?
 
-HM is an stratigraphic units composer that helps you build Harris Matrix. Instead of drawing the diagram by hand, you record each stratigraphic unit (SU) and its relationships (above, below, cuts, contemporary with). The program treats the sequence as a directed acyclic graph and builds the matrix automatically:
+HM is an editor of stratigraphic units that builds Harris Matrices. Instead of drawing the diagram by hand, you record each stratigraphic unit (SU) and its relationships (above, below, cuts, contemporary with, equal to). The program treats the sequence as a directed acyclic graph and builds the matrix automatically:
 
-- **Phase assignment** by topological sort.
+- **Level assignment** by topological sort.
 - **Contradiction detection** (stratigraphic cycles).
-- **Redundant relationship detection** (Harris's Law of Superposition).
+- **Redundant relationship detection** (Harris's Law of Stratigraphical Succession).
 - Several excavation sections per project, each with its own matrix.
+- **Import from ArchEd** (`.hm`, `.lst`), several matrices at once. The `.lst` format is also used by BASP Harris and Stratify.
 - Munsell colour picker, unit descriptions, composition and inclusions.
 - Map of sections (Leaflet) and **GeoJSON export**, compatible with QGIS.
 - Interface in English and Spanish. More languages can be added with a single JSON file in `renderer/lang/`.
@@ -61,9 +62,13 @@ npm run build
 
 The result is created in `dist/`.
 
+## Project documents
+
+In Spanish: [current state and plan](ESTADO.md), [changelog](CHANGELOG.md), [ideas](IDEAS.md) and [architecture](docs/ARQUITECTURA.md).
+
 ## Feedback
 
-This is an early version (0.7.0). Bug reports and suggestions are very welcome.
+This is an early version (0.8.0). Bug reports and suggestions are very welcome.
 
 ## License
 
@@ -78,12 +83,13 @@ Copyright © 2026 iRO.
 
 ### ¿Qué es?
 
-HM es un gestor de unidades estratigráficas que puede producir matrices de Harris. En lugar de dibujar el diagrama a mano, registras cada unidad estratigráfica (UE) y sus relaciones (sobre, bajo, corta, contemporánea con). El programa trata la secuencia como un grafo dirigido acíclico y construye la matriz automáticamente:
+HM es un gestor de unidades estratigráficas que puede producir matrices de Harris. En lugar de dibujar el diagrama a mano, registras cada unidad estratigráfica (UE) y sus relaciones (sobre, bajo, corta, contemporánea con, igual a). El programa trata la secuencia como un grafo dirigido acíclico y construye la matriz automáticamente:
 
-- **Asignación de fases** mediante ordenamiento topológico.
+- **Asignación de niveles** mediante ordenamiento topológico.
 - **Detección de contradicciones** (ciclos estratigráficos).
-- **Detección de relaciones redundantes** (Ley de Superposición de Harris).
+- **Detección de relaciones redundantes** (Ley de Sucesión Estratigráfica de Harris).
 - Varias secciones de excavación por proyecto, cada una con su propia matriz.
+- **Importación desde ArchEd** (`.hm`, `.lst`), con varias matrices a la vez. El formato `.lst` también lo usan BASP Harris y Stratify.
 - Selector de color Munsell, descripción, composición e inclusiones de cada unidad.
 - Mapa de secciones (Leaflet) y **exportación a GeoJSON**, compatible con QGIS.
 - Interfaz en español e inglés. Se pueden añadir más idiomas con un solo archivo JSON en `renderer/lang/`.
@@ -131,9 +137,13 @@ npm run build
 
 El resultado se crea en `dist/`.
 
+### Documentos del proyecto
+
+[Estado y plan](ESTADO.md), [cambios](CHANGELOG.md), [ideas](IDEAS.md) y [arquitectura](docs/ARQUITECTURA.md).
+
 ### Comentarios
 
-Es una versión temprana (0.7.0). Los reportes de errores y sugerencias son muy bienvenidos.
+Es una versión temprana (0.8.0). Los reportes de errores y sugerencias son muy bienvenidos.
 
 ### Licencia
 

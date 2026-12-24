@@ -1,11 +1,22 @@
 
 let currentTab='secciones',ueSearch='',splitView=window.innerWidth>1024;
-function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
 function noSecPane(pane){
   pane.innerHTML=`<div class="empty"><i class="ti ti-layers-subtract"></i><span>${t('need_sec')}</span><button class="primary" onclick="openSecForm()">${t('create_sec')}</button></div>`;
 }
 
+// Lists in long tables carry only their current option until they are used: 300
+// rows with a full list each are tens of thousands of hidden elements.
+function lazySelect(kind,val,label,change){
+  return `<select data-lazy="${kind}" onpointerdown="fillLazy(this)" onfocus="fillLazy(this)" onchange="${change}"><option value="${esc(val)}" selected>${esc(label)}</option></select>`;
+}
+function fillLazy(el){
+  const k=el.dataset.lazy;if(!k)return;
+  const v=el.value;delete el.dataset.lazy;
+  el.innerHTML=k==='rel'?RELACIONES.map(x=>`<option value="${x}">${relLabel(x)}</option>`).join(''):secUESelect(v);
+  el.value=v;
+}
 function secUESelect(selectedId){
   const opts=['<option value="">— UdE —</option>'];
   activeSecUEs().sort((a,b)=>a.nombre.localeCompare(b.nombre,undefined,{numeric:true})).forEach(u=>{
@@ -56,6 +67,10 @@ function renderSecciones(){
 }
 
 // ── Relaciones panel (used in split and single) ─────────────
+// The rows go in blocks of 40, each one a table with the same fixed columns: the
+// browser only lays out the blocks that are on screen.
+const REL_BLOCK=40;
+let relRowH=36; // real height of a row, to size the blocks not drawn yet
 function buildRelPanel(an){
   const errRel=new Set([...an.selfIds,...an.dupIds]);
   const secIds=activeSecUEIds();
@@ -75,28 +90,32 @@ function buildRelPanel(an){
     </div>`;
   if(!secRels.length){h+=`<div class="empty"><i class="ti ti-arrows-join"></i><span>${t('no_rels')}</span></div>`;}
   else{
-    h+=`<table class="rel-table" style="width:100%;border-collapse:collapse"><thead><tr style="font-size:11px;color:var(--text2)">
+    const open='<table class="rel-table" style="width:100%;border-collapse:collapse"><colgroup><col><col><col><col><col></colgroup>',rows=[];
+    h+=open+`<thead><tr style="font-size:11px;color:var(--text2)">
       <th style="padding:5px 8px;width:28px">#</th>
       <th style="padding:5px 8px">${t('ue_origin')}</th>
       <th style="padding:5px 8px;width:190px">${t('relation')}</th>
       <th style="padding:5px 8px">${t('ue_dest')}</th>
       <th style="padding:5px 8px;width:44px"></th>
-    </tr></thead><tbody>`;
+    </tr></thead></table>`;
     secRels.forEach((r,i)=>{
       const isErr=errRel.has(r.id),isRed=an.redundantIds.has(r.id);
       let marker='';
       if(an.selfIds.has(r.id))marker='<span title="auto-ref" style="margin-left:4px">‼️</span>';
       else if(an.dupIds.has(r.id))marker='<span title="duplicado" style="margin-left:4px">❗</span>';
       else if(isRed&&!filterRedundant)marker='<span title="redundante" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>';
-      h+=`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
+      rows.push(`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
         <td style="padding:4px 8px;color:var(--text3);font-size:11px">${i+1}${marker}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue1_id',r.ue1_id)}</td>
-        <td style="padding:4px 8px"><select onchange="updateRel('${r.id}','tipo',this.value)">${RELACIONES.map(x=>`<option value="${x}"${x===r.tipo?' selected':''}>${relLabel(x)}</option>`).join('')}</select></td>
+        <td style="padding:4px 8px">${lazySelect('rel',r.tipo,relLabel(r.tipo),`updateRel('${r.id}','tipo',this.value)`)}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue2_id',r.ue2_id)}</td>
         <td style="padding:4px 8px"><button class="danger sm icon" onclick="deleteRel('${r.id}')"><i class="ti ti-trash"></i></button></td>
-      </tr>`;
+      </tr>`);
     });
-    h+=`</tbody></table>`;
+    for(let i=0;i<rows.length;i+=REL_BLOCK){
+      const part=rows.slice(i,i+REL_BLOCK);
+      h+=`<div class="rel-block" style="contain-intrinsic-size:auto ${Math.round(part.length*relRowH)}px">${open}<tbody>${part.join('')}</tbody></table></div>`;
+    }
   }
   h+=`</div>`;return h;
 }
@@ -153,6 +172,7 @@ function renderRelmat(an){
   const r=buildMatrixSVG(an);
   matRes=r;
   const oldLeft=document.getElementById('rm-left'),keep=oldLeft?oldLeft.scrollTop:0; // edits must not jump back to the top
+  const row=[...document.querySelectorAll('.rel-row')].find(e=>e.offsetHeight);if(row)relRowH=row.offsetHeight;
   const mobile=window.innerWidth<(isEstratos()?1100:1024);
   if(mobile){
     pane.classList.remove('rm-split');

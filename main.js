@@ -2,8 +2,9 @@ const { app, BrowserWindow, shell, Menu, ipcMain, dialog } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 
-// Required when running as root on Linux / Docker
-app.commandLine.appendSwitch('no-sandbox')
+// Chromium refuses to run as root on Linux / Docker with its sandbox on.
+// Everywhere else the sandbox stays on: it isolates the window from the computer.
+if (process.platform === 'linux' && process.getuid && process.getuid() === 0) app.commandLine.appendSwitch('no-sandbox')
 
 let mainWindow = null
 let currentLang = 'es'   // kept in sync with renderer via IPC

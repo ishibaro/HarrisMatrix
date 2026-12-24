@@ -281,3 +281,9 @@ button.uv-s:active{transform:none}
 .uv-s.cut{box-shadow:inset 0 -3px var(--coral)}
 .uv-s.off{opacity:.2}
 .uv-s.hit{outline:3px solid var(--accent,var(--blue));outline-offset:-3px}
+/* relations table: blocks of rows with the same columns */
+.rel-table{table-layout:fixed}
+.rel-table col:nth-child(1){width:44px}
+.rel-table col:nth-child(3){width:190px}
+.rel-table col:nth-child(5){width:52px}
+.rel-block{content-visibility:auto}

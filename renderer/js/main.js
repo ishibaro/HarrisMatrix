@@ -167,7 +167,7 @@ function initOrRefreshMap(){
   locs.forEach(s=>{
     const lat=parseFloat(s.lat),lon=parseFloat(s.lon),isActive=s.id===activeSecId;
     const icon=L.divIcon({className:'',html:`<div style="width:12px;height:12px;border-radius:50%;background:${isActive?'var(--coral)':'var(--blue)'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>`,iconSize:[12,12],iconAnchor:[6,6]});
-    const m=L.marker([lat,lon],{icon}).addTo(leafletMap).bindTooltip(`<strong>${s.nombre||'—'}</strong>`,{permanent:false,direction:'top',offset:[0,-8]});
+    const m=L.marker([lat,lon],{icon}).addTo(leafletMap).bindTooltip(`<strong>${esc(s.nombre||'—')}</strong>`,{permanent:false,direction:'top',offset:[0,-8]});
     leafletMarkers.push(m);bounds.push([lat,lon]);
   });
   if(bounds.length===1)leafletMap.setView(bounds[0],15);
@@ -182,7 +182,11 @@ function exportGeoJSON(){
 }
 
 // ── Project persistence ────────────────────────────────────
-function save(){try{localStorage.setItem('harris-db-v5',JSON.stringify({...DB,_activeSecId:activeSecId}))}catch(e){}}
+let saveWarned=false;
+function save(){
+  try{localStorage.setItem('harris-db-v5',JSON.stringify({...DB,_activeSecId:activeSecId}));saveWarned=false;}
+  catch(e){console.error('Autosave',e);if(!saveWarned){saveWarned=true;customAlert(t('autosave_err'));}} // the copy kept between sessions is full
+}
 function loadDB(){
   try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
 }
@@ -190,7 +194,10 @@ async function exportProject(){
   const out={format:'harris-matrix',version:DB.relaciones.some(r=>r.tipo==='Igual a')?SCHEMA_VERSION:6,exported:new Date().toISOString(),...DB};
   const data=JSON.stringify(out,null,2);
   const name=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.harris.json';
-  if(window.electronAPI){await window.electronAPI.saveFile(data,name);}
+  if(window.electronAPI){
+    try{await window.electronAPI.saveFile(data,name);}
+    catch(e){customAlert(t('save_err')+': '+e.message);}
+  }
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();}
 }
 async function importProject(){
@@ -218,8 +225,23 @@ function _checkProject(d){
   if(!d||![d.secciones,d.localizaciones,d.unidades].some(Array.isArray))throw new Error(LANG==='es'?'no es un proyecto de esta aplicación':'not a project of this app');
   if(d.version>SCHEMA_VERSION)throw new Error(LANG==='es'?`archivo de una versión más nueva (${d.version}); actualiza la aplicación`:`file from a newer version (${d.version}); please update the app`);
 }
+// A project file may come from anyone, and its ids and colours are written into the
+// page as they are: ids with other characters are replaced and odd colours dropped.
+function _cleanProject(d){
+  const ok=/^[\w-]{1,64}$/,ren=new Map(),fix=v=>{
+    if(v==null||v==='')return v;v=String(v);if(ok.test(v))return v;
+    if(!ren.has(v))ren.set(v,uuid());return ren.get(v);};
+  const KEYS=['id','proyecto_id','seccion_id','localizacion_id','ue_id','ue1_id','ue2_id','pos_a','pos_b'];
+  [[d.proyecto||{}],d.secciones,d.localizaciones,d.unidades,d.muestras,d.relaciones].forEach(l=>Array.isArray(l)&&l.forEach(o=>{
+    if(!o||typeof o!=='object')return;
+    KEYS.forEach(k=>{if(k in o)o[k]=fix(o[k]);});
+    if('color' in o&&!/^#[0-9a-f]{3,8}$/i.test(o.color))o.color='';
+    ['nombre','etiqueta','descripcion','munsell','munsell_nombre','composicion','inclusiones','notes','lat','lon'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='string')o[k]=String(o[k]);});
+    if('tipo' in o)o.tipo=String(o.tipo??'').replace(/[<>"'&`]/g,'');
+  }));
+}
 function _loadProjectData(d){
-  _checkProject(d);
+  _checkProject(d);_cleanProject(d);
   DB.proyecto=d.proyecto||DB.proyecto;
   DB.secciones=d.secciones||d.localizaciones||[];
   DB.unidades=d.unidades||[];DB.relaciones=d.relaciones||[];
@@ -289,12 +311,21 @@ function loadSampleFallback(){
   });
 }
 
+// Undo works on the text being typed; otherwise, on the project. Never on the
+// project behind an open form.
+function undoAny(what){
+  const el=document.activeElement,typing=el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!['checkbox','radio','color','file'].includes(el.type)));
+  const form=['modal-root','modal-root-2'].some(i=>document.getElementById(i).innerHTML);
+  if(form||(typing&&el.value!==el.defaultValue)){if(typing)document.execCommand(what);return;}
+  what==='undo'?undo():redo();
+}
+
 // ── Keyboard shortcuts ─────────────────────────────────────
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();addRelation();}
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(appState==='work')exportProject();}
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey){e.preventDefault();undo();}
-  if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.key==='z'&&e.shiftKey))){e.preventDefault();redo();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey){e.preventDefault();undoAny('undo');}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.key==='z'&&e.shiftKey))){e.preventDefault();undoAny('redo');}
   if(e.key==='Escape'){const m2=document.getElementById('modal-root-2');if(m2&&m2.innerHTML){tryCloseSample();return;}const m=document.getElementById('modal-root');if(m&&m.innerHTML)closeModal();}
 });
 // Electron menu actions
@@ -303,8 +334,7 @@ if(window.electronAPI){
     if(action==='new'){startNewProjectFlow();}
     else if(action==='open')importProject();
     else if(action==='save')exportProject();
-    else if(action==='undo')undo();
-    else if(action==='redo')redo();
+    else if(action==='undo'||action==='redo')undoAny(action);
   });
 }
 
