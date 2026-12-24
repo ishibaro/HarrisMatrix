@@ -25,7 +25,7 @@ HM is an stratigraphic units composer that helps you build Harris Matrix. Instea
 - Three styles (Strata, Cut and Classic), each with a light and a dark theme.
 - Works offline. Only the OpenStreetMap background of the map needs an internet connection.
 - **GeoPackage export (.gpkg)** for QGIS: project, excavation units, stratigraphic units, samples and relationships.
-- Includes Harris's Figure 12 and extra cases as a worked example.
+- Two examples to open: Harris's Figure 12 with extra cases, and a large fictional excavation (334 units).
 
 ## Get the app
 
@@ -95,7 +95,7 @@ HM es un gestor de unidades estratigráficas que puede producir matrices de Harr
 - Tres estilos (Estratos, Corte y Clásico), cada uno con tema claro y oscuro.
 - Funciona sin internet. Solo el fondo de OpenStreetMap del mapa necesita conexión.
 - **Exportación a GeoPackage (.gpkg)** para QGIS: proyecto, unidades de excavación, unidades estratigráficas, muestras y relaciones.
-- Incluye la Figura 12 de Harris y casos adicionales como ejemplo.
+- Dos ejemplos para abrir: la Figura 12 de Harris con casos adicionales, y una excavación grande y ficticia (334 unidades).
 
 ### Conseguir la aplicación
 

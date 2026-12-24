@@ -181,6 +181,6 @@ function renderHomeEstratos(){
   const b=(fn,k)=>`<button onclick="${fn}">${t(k)}</button>`;
   document.getElementById('he-top').innerHTML=`<div class="he-name"><h1>${esc(t('app_title')).replace(' ','<br>')}</h1><p>${t('he_desc')}</p></div>
     <div class="he-menu">${hasProject()?`<button class="he-go" onclick="leaveHome();render()"><b>${t('he_continue')}</b><span>${esc(DB.proyecto.nombre)}, ${n} ${t(n===1?'he_sec1':'he_secs')}</span></button>`:''}
-    ${b('startNewProjectFlow()','hc_new')}${b('importProject()','hc_open')}${b('openExample()','hc_ex')}${b("leaveHome();switchTab('help')",'hc_help')}</div>`;
+    ${b('startNewProjectFlow()','hc_new')}${b('importProject()','hc_open')}${b('openExamples()','hc_ex')}${b("leaveHome();switchTab('help')",'hc_help')}</div>`;
   document.getElementById('he-foot').innerHTML=homeFoot();
 }

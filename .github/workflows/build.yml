@@ -37,3 +37,4 @@ jobs:
             dist/*.exe
             dist/*.dmg
           if-no-files-found: error
+          retention-days: 1   # repositorio público: el instalador se borra de GitHub al día siguiente

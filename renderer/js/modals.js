@@ -3,7 +3,7 @@ let showOptFields=false,formDirty=false,projectFlow=false,secFlow=false;
 function markDirty(){formDirty=true;}
 
 // Forces OS-level keyboard focus back to the window — needed after native
-// confirm()/alert() dialogs, which can leave Chromium not routing keystrokes.
+// dialogs, which can leave Chromium not routing keystrokes.
 function refocusWin(){ if(window.electronAPI&&window.electronAPI.refocus) window.electronAPI.refocus(); }
 function focusField(id){ refocusWin(); setTimeout(()=>document.getElementById(id)?.focus(), 60); }
 
@@ -29,6 +29,31 @@ function customConfirm(message,okLabel){ // with okLabel (something is lost) the
     setTimeout(()=>host.querySelector(okLabel?'#cc-cancel':'#cc-ok')?.focus(),30);
   });
 }
+
+// In-app notice. Replaces window.alert() for the same reason. While it is open
+// no key reaches the form behind it, so Escape closes the notice, not the form.
+function customAlert(message){
+  return new Promise(resolve=>{
+    const host=document.createElement('div');
+    document.body.appendChild(host);
+    host.innerHTML=`<div class="modal-bg" style="z-index:310">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-describedby="ca-msg" style="max-width:400px">
+        <p id="ca-msg" style="font-size:13px;line-height:1.6;margin:4px 0 18px;overflow-wrap:anywhere">${esc(message)}</p>
+        <div class="modal-actions"><button class="primary" id="ca-ok">OK</button></div>
+      </div></div>`;
+    const ok=host.querySelector('#ca-ok');
+    const done=()=>{window.removeEventListener('keydown',onKey,true);host.remove();resolve();};
+    const onKey=e=>{
+      e.stopPropagation();
+      if(e.key==='Escape'){e.preventDefault();done();}
+      else if(e.key==='Tab'||e.repeat){e.preventDefault();ok.focus();}
+    };
+    window.addEventListener('keydown',onKey,true);
+    ok.onclick=done;
+    setTimeout(()=>ok.focus(),30);
+  });
+}
+function dupName(){customAlert(t('dup_name')).then(()=>focusField('f-nom'));}
 
 function openUEForm(id){
   if(!activeSecId)return;
@@ -98,8 +123,8 @@ function toggleOpt(){showOptFields=!showOptFields;document.getElementById('of').
 function saveUE(id){
   const nombre=(document.getElementById('f-nom').value||'').trim();
   if(!nombre){document.getElementById('f-nom').style.borderColor='var(--danger)';return;}
-  if(!id&&ueByNameInSec(nombre,activeSecId)){alert(t('dup_name'));return;}
-  if(id&&DB.unidades.find(x=>x.id!==id&&x.nombre===nombre&&x.seccion_id===activeSecId)){alert(t('dup_name'));return;}
+  if(!id&&ueByNameInSec(nombre,activeSecId)){dupName();return;}
+  if(id&&DB.unidades.find(x=>x.id!==id&&x.nombre===nombre&&x.seccion_id===activeSecId)){dupName();return;}
   const colorVal=document.getElementById('f-col')?.value||'#888880';
   const mun=(document.getElementById('f-mun')?.value||'').trim();
   const useColor=showOptFields&&(mun||colorVal!=='#888880');

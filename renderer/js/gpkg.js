@@ -116,5 +116,5 @@ async function exportGPKG(){
     const name=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.gpkg';
     if(window.electronAPI&&window.electronAPI.saveBinary){await window.electronAPI.saveBinary(bytes,name);}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/geopackage+sqlite3'}));a.download=name;a.click();}
-  }catch(e){alert(t('gpkg_err')+': '+e.message)}
+  }catch(e){customAlert(t('gpkg_err')+': '+e.message)}
 }

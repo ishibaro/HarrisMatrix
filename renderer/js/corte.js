@@ -34,7 +34,7 @@ document.addEventListener('keydown',e=>{if(secPop&&e.key==='Escape'){closeSecPop
 function renderHomeCorte(el){
   const n=DB.secciones.length,opts=[
     ['new','startNewProjectFlow()',t('hc_new'),t('hc_new_d')],['open','importProject()',t('hc_open'),t('hc_open_d')],
-    ['ex','openExample()',t('hc_ex'),t('hc_ex_d')],['help',"leaveHome();switchTab('help')",t('hc_help'),t('hc_help_d')]];
+    ['ex','openExamples()',t('hc_ex'),t('hc_ex_d')],['help',"leaveHome();switchTab('help')",t('hc_help'),t('hc_help_d')]];
   if(hasProject())opts.unshift(['go','leaveHome();render()',t('he_continue'),`${DB.proyecto.nombre}, ${n} ${t(n===1?'he_sec1':'he_secs')}`]);
   const top={go:'M0 26C200 4 330 46 560 24 800 0 940 50 1360 14',new:'M0 16C260 44 420 6 700 26 960 46 1130 8 1360 30',open:'M0 30C180 8 460 44 690 18 900 0 1160 42 1360 18',ex:'M0 14C240 40 520 8 760 30 1000 48 1200 10 1360 26',help:'M0 28C300 6 500 40 780 18 1040 2 1180 38 1360 16'};
   el.innerHTML=`<div class="hk-top"><h1>${esc(t('app_title')).replace(' ','<br>')}</h1><p>${t('he_desc')}</p></div>

@@ -39,7 +39,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Columna de estratos en grande**, junto a los niveles: nombre y color de cada
   unidad. Un clic lleva a su nivel y la resalta. Es esquemática: muestra el
   orden, no el grosor ni la profundidad.
-- **Aviso antes de reemplazar el proyecto** con "Ver ejemplo" o "Abrir".
+- **Aviso antes de reemplazar el proyecto** con un ejemplo o con "Abrir".
 - **Estilo "Corte"**: las vistas son estratos de color en el menú y la activa
   sobresale; en Inicio, cada opción es un estrato. La sección se elige en una
   lista vertical con buscador. Con tema claro y oscuro.
@@ -47,7 +47,9 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   distinta para cada símbolo, en todos los estilos y también en SVG y PNG.
 - **Archivo de ejemplo grande** (`renderer/data/ejemplo-monte-tlaloc.harris.json`):
   5 secciones, 334 UE (300 en una sola) y 65 muestras. **Es ficticio**: solo
-  sirve para mostrar y probar el programa. Por ahora se abre con "Abrir".
+  sirve para mostrar y probar el programa.
+- **"Abrir ejemplos"** sustituye a "Ver ejemplo" en Inicio: permite elegir entre
+  la Figura 12 de Harris y Monte Tláloc.
 
 ### Corregido
 - La app ya no necesita internet para mostrar los iconos ni para abrir el mapa
@@ -61,6 +63,12 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   matriz: van en renglones, cada una con el nombre de su unidad. También en SVG
   y PNG, donde las etiquetas largas ya no se cortan.
 - El buscador de UdE ya no pierde el cursor después de cada letra.
+- Los avisos ("ya existe una unidad con ese nombre", archivo no válido, error al
+  crear el GeoPackage) son ventanas de la app y no del sistema, que en Windows
+  podían dejar los campos sin teclado. Al cerrar el aviso de nombre repetido, el
+  formulario conserva lo escrito y el cursor vuelve al nombre.
+- En el ejemplo de la Figura 12, las coordenadas x, y de las muestras estaban
+  invertidas.
 - "Abrir" rechaza los archivos JSON que no son proyectos de la aplicación.
 - La exportación a PNG reduce la resolución si la matriz es demasiado grande
   para el tamaño máximo de imagen.

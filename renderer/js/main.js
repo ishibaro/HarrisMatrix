@@ -17,19 +17,26 @@ function leaveHome(){
   wa.style.display='flex';
   wa.style.flexDirection='column';
 }
-async function openExample(){
-  if(!await confirmReplace(t('hc_ex_name')))return;
-  const ok=await fetchExample();
-  if(!ok)loadSampleFallback();
-  leaveHome();switchTab('relmat');
+// Bundled examples: file name in data/ and icon. Texts: ex_<key> and ex_<key>_d.
+const EXAMPLES=[['harris','ejemplo','ti-book'],['tlaloc','ejemplo-monte-tlaloc','ti-mountain']];
+function openExamples(){
+  document.getElementById('modal-root').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2>${t('hc_ex')}<button class="icon sm" onclick="closeModal()" aria-label="${t('cancel')}"><i class="ti ti-x"></i></button></h2>
+    <div class="ex-list">${EXAMPLES.map(([k,,ic])=>`<button class="ex-item" onclick="openExample('${k}')"><i class="ti ${ic}" aria-hidden="true"></i><span><b>${t('ex_'+k)}</b><small>${t('ex_'+k+'_d')}</small></span></button>`).join('')}</div>
+  </div></div>`;
+  setTimeout(()=>document.querySelector('.ex-item')?.focus(),30);
 }
-async function fetchExample(){
-  try{
-    const res=await fetch('data/ejemplo.harris.json');
-    const d=await res.json();
-    _loadProjectData(d);
-    return true;
-  }catch(e){console.error('Could not load bundled example',e);return false;}
+async function openExample(key){
+  const ex=EXAMPLES.find(e=>e[0]===key);if(!ex)return;
+  let d=null;
+  try{d=await (await fetch(`data/${ex[1]}.harris.json`)).json();_checkProject(d);}
+  catch(e){
+    console.error('Could not load bundled example',e);d=null;
+    if(key!=='harris'){customAlert(t('ex_err')+': '+e.message);return;}
+  }
+  if(!await confirmReplace(d?d.proyecto&&d.proyecto.nombre:t('ex_'+key)))return;
+  if(d)_loadProjectData(d);else loadSampleFallback();
+  closeModal();leaveHome();switchTab('relmat');
 }
 async function startNewProjectFlow(){
   const created=await newProject();
@@ -193,7 +200,7 @@ async function importProject(){
     await openProjectText(content);
   }else{document.getElementById('file-input').click();}
 }
-// Opening a file or the example replaces the current project: ask first.
+// Opening a file or an example replaces the current project: ask first.
 let replacing=false;
 async function confirmReplace(name){
   if(!DB.secciones.length&&!DB.unidades.length)return true;
@@ -207,7 +214,7 @@ async function openProjectText(text){
     const d=JSON.parse(text);_checkProject(d);
     if(!await confirmReplace(d.proyecto&&d.proyecto.nombre))return;
     _loadProjectData(d);leaveHome();render();
-  }catch(e){alert(t('invalid_file')+': '+e.message);}
+  }catch(e){customAlert(t('invalid_file')+': '+e.message);}
 }
 function _checkProject(d){
   if(!d||![d.secciones,d.localizaciones,d.unidades].some(Array.isArray))throw new Error(LANG==='es'?'no es un proyecto de esta aplicación':'not a project of this app');

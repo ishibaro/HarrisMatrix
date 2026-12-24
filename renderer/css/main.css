@@ -97,6 +97,11 @@ label.field .lbl{display:block;font-size:11px;color:var(--text2);margin-bottom:3
 .modal h2{font-size:15px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
 .opt-section{margin-top:8px;border-top:0.5px solid var(--border);padding-top:12px}
 .opt-toggle{font-size:11px;color:var(--blue);cursor:pointer;margin-bottom:10px;display:inline-flex;align-items:center;gap:4px;user-select:none}
+.ex-list{display:grid;gap:10px}
+.ex-item{display:flex;align-items:flex-start;gap:14px;width:100%;height:auto;padding:14px 16px;text-align:left;white-space:normal}
+.ex-item .ti{font-size:24px;line-height:1.2;flex:none}
+.ex-item b{display:block;font-size:14px;font-weight:600;color:var(--text)}
+.ex-item small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:var(--text2)}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
 /* ── Munsell preview ── */
