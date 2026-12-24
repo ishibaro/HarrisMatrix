@@ -21,6 +21,8 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   esta versión o una posterior; los demás siguen en el esquema 6.
 - **Tipo "Superficie"**, con óvalo como los cortes: es como ArchEd distingue las
   superficies de los estratos.
+- **Menú**: Editar > Configuración (Ctrl+,) y un menú Ayuda con la ayuda (F1) y
+  "Abrir ejemplos".
 - **Módulos** (`js/modules.js`): cada importador se registra solo, sin cambiar el
   resto del programa.
 
@@ -37,6 +39,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - La app avisa si no pudo guardar un archivo, o si el proyecto ya no cabe en la
   copia automática que se conserva al cerrar.
 - Ctrl+Z mientras se escribe deshace el texto, no el proyecto.
+- El menú aparece desde el inicio en el idioma elegido, no siempre en español.
 - Deshacer ya no cambia de sección: lleva a donde se hizo el cambio.
 - Los archivos de proyecto se limpian al abrirlos: uno manipulado ya no puede
   ejecutar código, y uno escrito a mano con números donde va texto ya no falla.

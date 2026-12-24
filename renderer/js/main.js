@@ -328,6 +328,14 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&(e.key==='y'||(e.key==='z'&&e.shiftKey))){e.preventDefault();undoAny('redo');}
   if(e.key==='Escape'){const m2=document.getElementById('modal-root-2');if(m2&&m2.innerHTML){tryCloseSample();return;}const m=document.getElementById('modal-root');if(m&&m.innerHTML)closeModal();}
 });
+// The menu can be used with a form open: close it first, asking if it has changes.
+async function menuGo(go){
+  if(document.querySelector('#cc-ok,#ca-ok'))return; // a question is waiting for an answer
+  const open=i=>document.getElementById(i).innerHTML;
+  if(open('modal-root-2')){await tryCloseSample();if(open('modal-root-2'))return;}
+  if(open('modal-root')){await tryClose();if(open('modal-root'))return;}
+  go();
+}
 // Electron menu actions
 if(window.electronAPI){
   window.electronAPI.onMenuAction(action=>{
@@ -335,6 +343,9 @@ if(window.electronAPI){
     else if(action==='open')importProject();
     else if(action==='save')exportProject();
     else if(action==='undo'||action==='redo')undoAny(action);
+    else if(action==='settings')menuGo(openSettings);
+    else if(action==='examples')menuGo(openExamples);
+    else if(action==='help')menuGo(()=>{leaveHome();switchTab('help');});
   });
 }
 
@@ -351,6 +362,7 @@ if(window.electronAPI){
   await loadLangManifest();
   LANG_DICT=await loadLangDict(LANG);
   populateLangSelectors();
+  if(window.electronAPI)window.electronAPI.setLang(LANG); // the menu starts in Spanish
 
   const found=loadDB();
   if(found&&(DB.secciones.length||DB.unidades.length)){

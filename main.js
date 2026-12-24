@@ -19,6 +19,7 @@ const L = {
     fullscreen:'Pantalla completa',
     edit:'Editar', undo:'Deshacer', redo:'Rehacer',
     cut:'Cortar', copy:'Copiar', paste:'Pegar', selectAll:'Seleccionar todo',
+    settings:'Configuración…', help:'Ayuda', helpOpen:'Ver la ayuda', examples:'Abrir ejemplos…',
   },
   en: {
     file:'File', new:'New project', save:'Save project',
@@ -28,6 +29,7 @@ const L = {
     fullscreen:'Toggle fullscreen',
     edit:'Edit', undo:'Undo', redo:'Redo',
     cut:'Cut', copy:'Copy', paste:'Paste', selectAll:'Select all',
+    settings:'Settings…', help:'Help', helpOpen:'View help', examples:'Open examples…',
   }
 }
 
@@ -83,6 +85,16 @@ function buildMenu() {
         { label: lbl.copy,      role: 'copy'      },
         { label: lbl.paste,     role: 'paste'     },
         { label: lbl.selectAll, role: 'selectAll' },
+        { type: 'separator' },
+        { label: lbl.settings,  accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
+      ]
+    },
+    {
+      label: lbl.help,
+      role: 'help',
+      submenu: [
+        { label: lbl.helpOpen,  accelerator: 'F1', click: () => send('help') },
+        { label: lbl.examples,  click: () => send('examples') },
       ]
     },
   ]
