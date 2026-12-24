@@ -27,7 +27,7 @@ function renderMuestras(){
   const cell=(m,f,w)=>`<td style="padding:4px 6px"><input value="${esc(m[f]==null?'':String(m[f]))}" style="min-width:${w}px" onchange="updateMuestra('${m.id}','${f}',this.value,this)"></td>`;
   const enter='onkeydown="if(event.key===\'Enter\')addMuestraQuick()"';
   let h=`<div style="padding:14px 16px">
-    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">${t('samp_intro')}</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">${t('samp_intro')} ${helpBtn('muestras')}</div>
     <div style="background:var(--bg2);border-radius:var(--r-lg);padding:12px;margin-bottom:14px">
       <div style="display:grid;grid-template-columns:1fr 1fr 110px 110px auto;gap:8px;align-items:end">
         <div>${lbl(t('ue_col'))}<select id="ns-ue">${secUESelect(lastSampleUE)}</select></div>

@@ -46,9 +46,8 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Recordar la última carpeta.
 - [x] Mapa: columna de la sección en cada punto, que abre su matriz.
 - [x] Sin corrector ortográfico, y ninguna conexión salvo el fondo del mapa.
-- [x] Ayuda nueva: índice, buscador, "?" y primera página ("Relaciones"), por aprobar.
-- [ ] Ayuda nueva: las demás páginas, y quitar la ayuda anterior (`helpES` y `helpEN` en
-      `views.js`, y su entrada "Provisional" en `help.js`).
+- [x] Ayuda nueva: 19 páginas en dos idiomas, con buscador, dibujos, ejemplos y "?" en
+      cada vista. La anterior se quitó.
 - [ ] Revisión visual en los tres estilos, los dos temas y los dos idiomas.
 - [ ] Documentos y README.
 

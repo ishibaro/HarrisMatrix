@@ -1,0 +1,26 @@
+<p class="hp-lead">La matriz no se dibuja a mano: sale de las relaciones registradas. Esto es lo que hace el programa con ellas.</p>
+
+<h2>Los pasos</h2>
+<ol>
+  <li>Junta en una sola caja las unidades iguales y pone en el mismo nivel las contemporáneas.</li>
+  <li>Lee cada relación como una flecha, de la unidad más reciente a la más antigua. <b data-rel="Corta"></b> equivale a <b data-rel="Sobre"></b>, y <b data-rel="Anterior a"></b> se invierte.</li>
+  <li>Busca contradicciones. Si las flechas forman un círculo, se detiene y <b data-t="tl_diag"></b> lo avisa.</li>
+  <li>Asigna los niveles.</li>
+  <li>Marca las relaciones redundantes, que se deducen de otras.</li>
+  <li>Reparte las unidades a lo ancho y traza las líneas.</li>
+</ol>
+
+<h2>Cómo se asigna el nivel</h2>
+<p>El nivel de una unidad es el del camino más largo que llega a ella desde arriba. Una unidad que no tiene nada encima está en F1.</p>
+<div class="hp-pair">
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|D" data-levels></figure>
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|D;C|Contemporánea|D" data-levels></figure>
+</div>
+<p>A la izquierda, D está en F2 porque solo tiene encima a A. A la derecha, D es contemporánea de C, así que baja con ella a F3.</p>
+<p>Por eso, que dos unidades estén en el mismo nivel no significa que sean contemporáneas. Solo lo son si están unidas por una línea discontinua.</p>
+
+<h2>En términos técnicos</h2>
+<p>Las relaciones forman un grafo dirigido acíclico. Los niveles se calculan con una ordenación topológica por el camino más largo; los ciclos, con una búsqueda en profundidad, y las redundancias, con la reducción transitiva del grafo.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="relaciones"></a></li><li><a data-page="diagnostico"></a></li><li><a data-page="posicion"></a></li></ul>

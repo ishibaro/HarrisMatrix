@@ -1,0 +1,32 @@
+<p class="hp-lead">Two formats to take the data to QGIS or another geographic information system.</p>
+<table>
+  <thead><tr><th>Format</th><th>Contents</th><th>Where it is</th></tr></thead>
+  <tbody>
+    <tr><td>GeoPackage (.gpkg)</td><td>The whole project, in related tables.</td><td><b data-t="export_gpkg"></b>, in the top bar</td></tr>
+    <tr><td>GeoJSON</td><td>Only the points of the sections.</td><td><b data-t="export_geojson"></b>, in the <b data-t="tl_sec"></b> view</td></tr>
+  </tbody>
+</table>
+<p>Both use WGS 84 (EPSG:4326). Sections without coordinates have no point, but in the GeoPackage they are in their table.</p>
+
+<h2>Tables in the GeoPackage</h2>
+<table>
+  <thead><tr><th>Table</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td>proyecto</td><td>Name, director and season.</td></tr>
+    <tr><td>unidades_excavacion</td><td>The sections, with their coordinates and notes.</td></tr>
+    <tr><td>ue</td><td>The units: name, type, label and descriptive fields.</td></tr>
+    <tr><td>muestras</td><td>The samples and their dates.</td></tr>
+    <tr><td>relaciones</td><td>The relationships: ue1_id, tipo and ue2_id.</td></tr>
+    <tr><td>puntos</td><td>The location of the sections. It is the only one with geometry.</td></tr>
+  </tbody>
+</table>
+<p>The tables are joined by their identifiers. The names of tables and columns are always in Spanish.</p>
+
+<h2>Data in the GeoJSON</h2>
+<p>Each point has the name of the section, its notes, the number of units and the name, season and director of the project.</p>
+
+<h2>Good to know</h2>
+<p>These are copies for other programs, and this one cannot open them again. To go on working, also save the project with <b data-t="save"></b>. The x, y, z coordinates of the samples are included as numbers, without geometry.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="muestras"></a></li><li><a data-page="guardar"></a></li></ul>

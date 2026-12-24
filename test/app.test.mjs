@@ -174,7 +174,7 @@ test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su
 test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y los dibujos no tocan el proyecto', async () => {
   await poner(proyecto(['A sobre B', 'B sobre C', 'A sobre C']))
   const antes = await win.evaluate(() => JSON.stringify([DB, activeSecId, filterRedundant]))
-  await win.locator('.help-q').click()
+  await win.locator('#pane-relmat .help-q').click()
   await win.waitForFunction(() => currentTab === 'help' && document.querySelector('#hp-main h1'))
   assert.equal(await win.locator('#hp-main h1').innerText(), 'Relaciones')
   assert.equal(await win.locator('.hp-rels figure svg').count(), 6)
@@ -193,6 +193,24 @@ test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y lo
   await win.locator('[data-open]').click() // pregunta antes de reemplazar
   await win.locator('#cc-ok').click()
   await win.waitForFunction(() => currentTab === 'relmat' && DB.secciones.length === 3)
+  assert.deepEqual(errores, [])
+})
+test('ayuda: el "?" de cada vista abre su página, y cada página se dibuja en los dos idiomas', async () => {
+  await poner(json('data/ejemplo.harris.json'))
+  for (const v of ['secciones', 'unidades', 'muestras', 'relmat', 'mapa', 'diagnostico']) {
+    await win.evaluate(v => switchTab(v), v)
+    await win.locator(`#pane-${v} .help-q`).click()
+    await win.waitForFunction(v => currentTab === 'help' && HELP.pages.get(helpId).view === v, v)
+  }
+  for (const l of ['en', 'es']) {
+    await win.evaluate(async l => { await setLang(l); await openHelp('que-es') }, l)
+    const mal = await win.evaluate(() => [...HELP.pages.keys()].filter(id => {
+      helpGo(id)
+      const m = document.getElementById('hp-main')
+      return m.innerText.length < 300 || [...m.querySelectorAll('figure')].some(f => !f.querySelector('svg')) || [...m.querySelectorAll('[data-t],[data-rel],[data-page]')].some(e => !e.textContent)
+    }))
+    assert.deepEqual(mal, [], l)
+  }
   assert.deepEqual(errores, [])
 })
 test('los enlaces no sacan a la app de su página', async () => {

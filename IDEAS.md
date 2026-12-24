@@ -78,7 +78,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Avisos dentro de la app en vez de los del sistema~~ (0.7.0)
 - [x] ~~"Abrir ejemplos", con Monte Tláloc (ficticio)~~ (0.7.0)
 - [x] ~~Configuración, Ayuda y "Abrir ejemplos" en el menú del programa~~ (0.8.0)
-- [ ] Ayuda por temas, con buscador, "Abrir este ejemplo" y "?" en cada vista (0.9.0)
+- [x] ~~Ayuda por temas, con buscador, "Abrir este ejemplo" y "?" en cada vista~~ (0.9.0)
 - [ ] Temas propios: importar un JSON de colores; después, un editor con vista previa
 - [x] ~~Recordar la última carpeta usada~~ (0.9.0)
 - [ ] Recordar los archivos recientes y guardar sin preguntar dónde

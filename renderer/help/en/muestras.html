@@ -1,0 +1,29 @@
+<p class="hp-lead">Each sample belongs to a unit and can have a radiocarbon date, a relative date and its location.</p>
+
+<h2>Add a sample</h2>
+<p>There are two ways:</p>
+<ul>
+  <li>In the details of the unit, press <b data-t="add_sample"></b>. All the fields are here.</li>
+  <li>In the <b data-t="tl_samples"></b> view, choose the unit, type the data and press <b data-t="add"></b>. If you leave the ID empty, the program gives it a number.</li>
+</ul>
+<table>
+  <thead><tr><th>Field</th><th>What to type</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="sample_code"></b></td><td>Your own code. It cannot be repeated within the same unit.</td></tr>
+    <tr><td><b data-t="bp"></b></td><td>The uncalibrated age, in years BP.</td></tr>
+    <tr><td><b data-t="bp_err"></b></td><td>The error of that age.</td></tr>
+    <tr><td><b data-t="cal"></b></td><td>The calibrated date, if you have it. The program does not calibrate: it keeps what you type.</td></tr>
+    <tr><td><b data-t="rel_date"></b></td><td>A text of up to 30 characters; for example, a pottery type.</td></tr>
+    <tr><td><b data-t="material"></b></td><td>Charcoal, bone, wood…</td></tr>
+    <tr><td>x, y, z</td><td>The location, in the system you use. It is saved, but not shown on the map.</td></tr>
+  </tbody>
+</table>
+
+<h2>Nominal equivalent</h2>
+<p>Next to each BP age is its equivalent in CE or BCE years and in Hijri years (HE or BH). It is a subtraction from 1950, uncalibrated: it is a rough guide, not a calendar date.</p>
+
+<h2>Change or delete a sample</h2>
+<p>In the <b data-t="tl_samples"></b> view, type directly in the table. A field with a red border has not been saved, because the value is not valid or the ID is repeated. The <i class="ti ti-trash" aria-hidden="true"></i> button deletes without asking; <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings the sample back.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="unidades"></a></li><li><a data-page="sig"></a></li></ul>

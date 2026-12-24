@@ -1,0 +1,38 @@
+<p class="hp-lead">The program opens ArchEd matrices and turns them into sections, with their units and relationships.</p>
+
+<h2>Import</h2>
+<ol>
+  <li>Press <b data-t="open_file"></b> and choose the files. You can choose several at once.</li>
+  <li>Check the summary: units, relationships and which units are at the very top.</li>
+  <li>Choose <b data-t="imp_add"></b> or <b data-t="imp_new"></b>. If no project is open, press <b data-t="imp_open"></b>.</li>
+</ol>
+<p>Each file becomes a section with the name of the file.</p>
+<table>
+  <thead><tr><th>File</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>.hm</td><td>ArchEd</td></tr>
+    <tr><td>.lst</td><td>ArchEd, BASP Harris and Stratify</td></tr>
+    <tr><td>.txt</td><td>Text exported by ArchEd</td></tr>
+  </tbody>
+</table>
+
+<h2>If the matrix is upside down</h2>
+<p>In .lst and .txt files, check <b data-t="imp_top"></b>. If those units are really the oldest, tick <b data-t="imp_flip"></b>. If you also have the .hm file, use it: it does not raise this doubt.</p>
+
+<h2>What is kept</h2>
+<table>
+  <thead><tr><th>In ArchEd</th><th>Here</th></tr></thead>
+  <tbody>
+    <tr><td>Name of the unit</td><td><b data-t="name_num"></b></td></tr>
+    <tr><td>Note</td><td><b data-t="label"></b></td></tr>
+    <tr><td>Order relationships</td><td><b data-rel="Sobre"></b></td></tr>
+    <tr><td>Equal units</td><td><b data-rel="Igual a"></b></td></tr>
+    <tr><td>Contemporary units</td><td><b data-rel="Contemporánea"></b></td></tr>
+    <tr><td>Oval (.hm only)</td><td>Type <b data-t="type_superficie"></b></td></tr>
+    <tr><td>Position moved by hand</td><td>Not kept: the drawing is calculated again.</td></tr>
+  </tbody>
+</table>
+<p>Other units come in with the type <b data-t="type_estrato"></b>. The original file does not change.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="secciones"></a></li><li><a data-page="posicion"></a></li><li><a data-page="guardar"></a></li></ul>

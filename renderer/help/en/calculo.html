@@ -1,0 +1,26 @@
+<p class="hp-lead">The matrix is not drawn by hand: it comes from the recorded relationships. This is what the program does with them.</p>
+
+<h2>The steps</h2>
+<ol>
+  <li>It joins equal units in a single box and puts contemporary ones at the same level.</li>
+  <li>It reads each relationship as an arrow, from the most recent unit to the oldest. <b data-rel="Corta"></b> is equivalent to <b data-rel="Sobre"></b>, and <b data-rel="Anterior a"></b> is reversed.</li>
+  <li>It looks for contradictions. If the arrows form a circle, it stops and <b data-t="tl_diag"></b> warns you.</li>
+  <li>It assigns the levels.</li>
+  <li>It marks redundant relationships, which follow from others.</li>
+  <li>It spreads the units across the drawing and traces the lines.</li>
+</ol>
+
+<h2>How the level is assigned</h2>
+<p>The level of a unit is given by the longest path that reaches it from above. A unit with nothing above it is at F1.</p>
+<div class="hp-pair">
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|D" data-levels></figure>
+  <figure data-rels="A|Sobre|B;B|Sobre|C;A|Sobre|D;C|Contemporánea|D" data-levels></figure>
+</div>
+<p>On the left, D is at F2 because only A is above it. On the right, D is contemporary with C, so it moves down with it to F3.</p>
+<p>So two units at the same level are not necessarily contemporary. They are only if a dashed line joins them.</p>
+
+<h2>In technical terms</h2>
+<p>The relationships form a directed acyclic graph. Levels are calculated with a longest-path topological sort; cycles, with a depth-first search, and redundancies, with the transitive reduction of the graph.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="relaciones"></a></li><li><a data-page="diagnostico"></a></li><li><a data-page="posicion"></a></li></ul>

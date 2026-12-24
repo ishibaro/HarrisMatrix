@@ -6,10 +6,9 @@
 #hp-list{flex:1;overflow:auto;min-height:0;padding:4px 8px 24px}
 #hp-list h3{font-size:13px;font-weight:600;color:var(--text2);margin:16px 8px 4px}
 #hp-list ul{list-style:none}
-#hp-list button,#hp-list .hp-off{display:block;width:100%;padding:6px 8px;border:0;border-radius:var(--r);font-size:14px;line-height:1.35;text-align:left;white-space:normal;min-height:0}
+#hp-list button{display:block;width:100%;padding:6px 8px;border:0;border-radius:var(--r);font-size:14px;line-height:1.35;text-align:left;white-space:normal;min-height:0}
 #hp-list button:active{transform:none}
 #hp-list button.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
-.hp-off{color:var(--text3)}
 #hp-list .hp-res button{padding:9px 8px;margin-top:4px}
 .hp-res b{display:block;font-weight:600}
 .hp-res small{display:block;font-size:12px;color:var(--text2);font-weight:400}
@@ -24,6 +23,8 @@
 .hp-head h1{font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.015em}
 .hp-lead{font-size:17px;line-height:1.5;color:var(--text2)}
 .hp-main h2{font-size:20px;font-weight:700;line-height:1.25;margin:36px 0 10px}
+.hp-main h3{font-size:16px;font-weight:600;margin:20px 0 4px}
+.hp-main ul:not(.hp-see){padding-left:22px;margin-bottom:12px}
 .hp-main p{margin-bottom:10px}
 .hp-main b{font-weight:600}
 .hp-main ol{padding-left:22px;margin-bottom:12px}
@@ -39,6 +40,7 @@
 .hp-rels tbody th{width:128px;font-weight:600}
 .hp-rels td:nth-child(2){width:206px}
 .hp-rels svg{zoom:.9}
+.hp-main tr:has([data-shape]) td{vertical-align:middle}
 .hp-ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:start}
 .hp-ex svg{max-height:540px;width:auto}
 .hp-pair{display:flex;flex-wrap:wrap;gap:20px 64px;margin:16px 0}
@@ -57,6 +59,10 @@
   .hp-rels tbody th{width:110px}
   .hp-rels td:nth-child(2){width:170px}
   .hp-rels svg{zoom:.75}
-  .hp-ex{grid-template-columns:1fr}
+  .hp-main tr:has([data-shape]) td{vertical-align:middle}
+.hp-ex{grid-template-columns:1fr}
 }
+.hp-main p+figure,.hp-main h2+figure{margin:12px 0 18px}
 .help-q{flex:none;color:var(--text2)}
+#pane-mapa{position:relative}
+#map-help{position:absolute;right:12px;top:12px;background:var(--surface);border-radius:var(--r)}

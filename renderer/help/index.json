@@ -1,27 +1,27 @@
 [
-  {"id":"empezar","title":{"es":"Empezar","en":"Getting started"},"pages":[
-    {"id":"que-es","title":{"es":"Qué es la matriz de Harris","en":"What the Harris Matrix is"},"pending":true},
-    {"id":"primeros-pasos","title":{"es":"Primeros pasos","en":"First steps"},"pending":true},
-    {"id":"guardar","title":{"es":"Guardar y abrir proyectos","en":"Saving and opening projects"},"pending":true}]},
-  {"id":"registrar","title":{"es":"Registrar","en":"Recording"},"pages":[
-    {"id":"secciones","view":"secciones","title":{"es":"Secciones","en":"Sections"},"pending":true},
-    {"id":"unidades","view":"unidades","title":{"es":"Unidades (UdE)","en":"Units (UoS)"},"pending":true},
-    {"id":"relaciones","view":"relmat","title":{"es":"Relaciones","en":"Relationships"},"words":{"es":"encima debajo arriba abajo antes después interfaz vínculo borrar","en":"over under below before after interface link remove"}},
-    {"id":"muestras","view":"muestras","title":{"es":"Muestras y fechas","en":"Samples and dates"},"pending":true},
-    {"id":"arched","title":{"es":"Traer matrices de ArchEd","en":"Importing from ArchEd"},"pending":true}]},
-  {"id":"matriz","title":{"es":"Matriz","en":"Matrix"},"pages":[
-    {"id":"leer","title":{"es":"Leer y recorrer la matriz","en":"Reading and moving around"},"pending":true},
-    {"id":"posicion","title":{"es":"Posición horizontal","en":"Horizontal position"},"pending":true},
-    {"id":"simbolos","title":{"es":"Símbolos y colores","en":"Symbols and colours"},"pending":true}]},
-  {"id":"revisar","title":{"es":"Revisar","en":"Checking"},"pages":[
-    {"id":"diagnostico","view":"diagnostico","title":{"es":"Diagnóstico","en":"Diagnostics"},"pending":true}]},
-  {"id":"salida","title":{"es":"Mapa y exportar","en":"Map and export"},"pages":[
-    {"id":"mapa","view":"mapa","title":{"es":"Mapa","en":"Map"},"pending":true},
-    {"id":"imagen","title":{"es":"Exportar la matriz (SVG y PNG)","en":"Exporting the matrix (SVG, PNG)"},"pending":true},
-    {"id":"sig","title":{"es":"GeoPackage y GeoJSON","en":"GeoPackage and GeoJSON"},"pending":true}]},
-  {"id":"referencia","title":{"es":"Referencia","en":"Reference"},"pages":[
-    {"id":"calculo","title":{"es":"Cómo se calcula la matriz","en":"How the matrix is calculated"},"pending":true},
-    {"id":"estilos","title":{"es":"Configuración y estilos","en":"Settings and styles"},"pending":true},
-    {"id":"atajos","title":{"es":"Atajos de teclado","en":"Keyboard shortcuts"},"pending":true},
-    {"id":"preguntas","title":{"es":"Preguntas frecuentes","en":"Frequent questions"},"pending":true}]}
+  {"id": "empezar", "title": {"es": "Empezar", "en": "Getting started"}, "pages":[
+    {"id": "que-es", "title": {"es": "Qué es la matriz de Harris", "en": "What the Harris Matrix is"}, "words": {"es": "método harris estratigrafía", "en": "method stratigraphy"}},
+    {"id": "primeros-pasos", "title": {"es": "Primeros pasos", "en": "First steps"}, "words": {"es": "empezar comenzar tutorial nuevo ejemplo", "en": "begin tutorial new example"}},
+    {"id": "guardar", "title": {"es": "Guardar y abrir proyectos", "en": "Saving and opening projects"}, "words": {"es": "archivo copia respaldo recuperar deshacer", "en": "file backup recover undo"}}]},
+  {"id": "registrar", "title": {"es": "Registrar", "en": "Recording"}, "pages":[
+    {"id": "secciones", "view": "secciones", "title": {"es": "Secciones", "en": "Sections"}, "words": {"es": "perfil sondeo corte coordenadas", "en": "profile trench coordinates"}},
+    {"id": "unidades", "view": "unidades", "title": {"es": "Unidades (UdE)", "en": "Units (UoS)"}, "words": {"es": "estrato contexto ue munsell color tarjetas", "en": "context su munsell cards"}},
+    {"id": "relaciones", "view": "relmat", "title": {"es": "Relaciones", "en": "Relationships"}, "words": {"es": "encima debajo arriba abajo antes después interfaz vínculo borrar", "en": "over under below before after interface link remove"}},
+    {"id": "muestras", "view": "muestras", "title": {"es": "Muestras y fechas", "en": "Samples and dates"}, "words": {"es": "c14 radiocarbono fechas bp calibrar", "en": "c14 radiocarbon dates bp calibrate"}},
+    {"id": "arched", "title": {"es": "Traer matrices de ArchEd", "en": "Importing from ArchEd"}, "words": {"es": "importar basp stratify lst hm", "en": "import basp stratify lst hm"}}]},
+  {"id": "matriz", "title": {"es": "Matriz", "en": "Matrix"}, "pages":[
+    {"id": "leer", "title": {"es": "Leer y recorrer la matriz", "en": "Reading and moving around"}, "words": {"es": "zoom mover niveles ficha", "en": "zoom pan levels record"}},
+    {"id": "posicion", "title": {"es": "Posición horizontal", "en": "Horizontal position"}, "words": {"es": "mover alinear columna", "en": "move align column"}},
+    {"id": "simbolos", "title": {"es": "Símbolos y colores", "en": "Symbols and colours"}, "words": {"es": "achurado leyenda flechas trama", "en": "hatching legend arrows pattern color"}}]},
+  {"id": "revisar", "title": {"es": "Revisar", "en": "Checking"}, "pages":[
+    {"id": "diagnostico", "view": "diagnostico", "title": {"es": "Diagnóstico", "en": "Diagnostics"}, "words": {"es": "error ciclo contradicción advertencia", "en": "error cycle contradiction warning"}}]},
+  {"id": "salida", "title": {"es": "Mapa y exportar", "en": "Map and export"}, "pages":[
+    {"id": "mapa", "view": "mapa", "title": {"es": "Mapa", "en": "Map"}, "words": {"es": "coordenadas openstreetmap", "en": "coordinates openstreetmap"}},
+    {"id": "imagen", "title": {"es": "Exportar la matriz (SVG y PNG)", "en": "Exporting the matrix (SVG, PNG)"}, "words": {"es": "imprimir publicar figura", "en": "print publish figure"}},
+    {"id": "sig", "title": {"es": "GeoPackage y GeoJSON", "en": "GeoPackage and GeoJSON"}, "words": {"es": "qgis gis gpkg exportar tablas", "en": "qgis gis gpkg export tables"}}]},
+  {"id": "referencia", "title": {"es": "Referencia", "en": "Reference"}, "pages":[
+    {"id": "calculo", "title": {"es": "Cómo se calcula la matriz", "en": "How the matrix is calculated"}, "words": {"es": "grafo algoritmo nivel redundante transitiva", "en": "graph algorithm level redundant transitive"}},
+    {"id": "estilos", "title": {"es": "Configuración y estilos", "en": "Settings and styles"}, "words": {"es": "tema oscuro claro idioma aspecto preferencias", "en": "dark light theme language look preferences"}},
+    {"id": "atajos", "title": {"es": "Atajos de teclado", "en": "Keyboard shortcuts"}, "words": {"es": "teclas ctrl", "en": "keys ctrl"}},
+    {"id": "preguntas", "title": {"es": "Preguntas frecuentes", "en": "Frequent questions"}, "words": {"es": "faq dudas problema citar licencia", "en": "faq problem cite licence"}}]}
 ]

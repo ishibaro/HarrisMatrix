@@ -118,20 +118,6 @@ label.field .lbl{display:block;font-size:11px;color:var(--text2);margin-bottom:3
 .munsell-preview{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:var(--text2)}
 .munsell-chip{width:32px;height:22px;border-radius:4px;border:0.5px solid var(--border2)}
 
-/* ── Help ── */
-.help-body{max-width:720px;padding:24px;line-height:1.75;color:var(--text2)}
-.help-body h2{font-size:18px;font-weight:500;color:var(--text);margin:28px 0 10px;padding-bottom:6px;border-bottom:0.5px solid var(--border)}
-.help-body h2:first-child{margin-top:0}
-.help-body h3{font-size:14px;font-weight:500;color:var(--text);margin:18px 0 6px}
-.help-body p{margin-bottom:10px;font-size:13px}
-.help-body ul{padding-left:20px;margin-bottom:10px}
-.help-body ul li{margin-bottom:5px;font-size:13px}
-.help-body code{background:var(--bg2);border:0.5px solid var(--border);border-radius:4px;padding:1px 6px;font-family:monospace;font-size:11px;color:var(--text)}
-.help-body .callout{background:var(--bg2);border-left:3px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:12px 0;font-size:12px}
-.help-body table{width:100%;border-collapse:collapse;margin:10px 0}
-.help-body th{font-size:11px;font-weight:500;color:var(--text2);padding:6px 10px;text-align:left;border-bottom:0.5px solid var(--border);background:var(--bg2)}
-.help-body td{font-size:12px;padding:7px 10px;border-bottom:0.5px solid var(--border)}
-.help-body kbd{display:inline-block;background:var(--bg3);border:0.5px solid var(--border2);border-radius:4px;padding:1px 6px;font-size:11px;font-family:monospace;color:var(--text)}
 
 /* ── Refs ── */
 .refs-body{font-size:12px;line-height:1.7;color:var(--text2)}
@@ -168,7 +154,6 @@ label.field .lbl{display:block;font-size:11px;color:var(--text2);margin-bottom:3
 select.lang-select{background:var(--bg2);border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none}
 select.lang-select:focus{border-color:var(--blue)}
 .home-logo-img{height:56px;margin-bottom:14px;object-fit:contain}
-.help-logo-img{height:28px;vertical-align:middle;margin-right:8px}
 .about-logo-img{height:40px;margin-bottom:8px}
 
 /* ── v0.7: matrix viewport ── */

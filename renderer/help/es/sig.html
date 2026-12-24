@@ -1,0 +1,32 @@
+<p class="hp-lead">Dos formatos para llevar los datos a QGIS u otro sistema de información geográfica.</p>
+<table>
+  <thead><tr><th>Formato</th><th>Contenido</th><th>Dónde está</th></tr></thead>
+  <tbody>
+    <tr><td>GeoPackage (.gpkg)</td><td>El proyecto completo, en tablas relacionadas.</td><td><b data-t="export_gpkg"></b>, en la barra de arriba</td></tr>
+    <tr><td>GeoJSON</td><td>Solo los puntos de las secciones.</td><td><b data-t="export_geojson"></b>, en la vista <b data-t="tl_sec"></b></td></tr>
+  </tbody>
+</table>
+<p>Los dos usan WGS 84 (EPSG:4326). Las secciones sin coordenadas no tienen punto, pero en el GeoPackage sí están en su tabla.</p>
+
+<h2>Tablas del GeoPackage</h2>
+<table>
+  <thead><tr><th>Tabla</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td>proyecto</td><td>Nombre, director y temporada.</td></tr>
+    <tr><td>unidades_excavacion</td><td>Las secciones, con sus coordenadas y notas.</td></tr>
+    <tr><td>ue</td><td>Las unidades: nombre, tipo, etiqueta y campos descriptivos.</td></tr>
+    <tr><td>muestras</td><td>Las muestras y sus fechas.</td></tr>
+    <tr><td>relaciones</td><td>Las relaciones: ue1_id, tipo y ue2_id.</td></tr>
+    <tr><td>puntos</td><td>La ubicación de las secciones. Es la única con geometría.</td></tr>
+  </tbody>
+</table>
+<p>Las tablas se unen por sus identificadores. Los nombres de tablas y columnas están siempre en español.</p>
+
+<h2>Datos del GeoJSON</h2>
+<p>Cada punto lleva el nombre de la sección, sus notas, el número de unidades y el nombre, la temporada y el director del proyecto.</p>
+
+<h2>Qué debes saber</h2>
+<p>Son copias para otros programas, y este no puede volver a abrirlas. Para seguir trabajando, guarda también el proyecto con <b data-t="save"></b>. Las coordenadas x, y, z de las muestras se incluyen como números, sin geometría.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="muestras"></a></li><li><a data-page="guardar"></a></li></ul>

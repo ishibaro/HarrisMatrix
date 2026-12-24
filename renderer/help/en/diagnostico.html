@@ -1,0 +1,35 @@
+<p class="hp-lead">It checks the relationships of the active section and warns you about contradictions and things worth a look. It is updated with every change.</p>
+<p>The number next to <b data-t="tl_diag"></b> counts the errors. If there are none, it counts the warnings.</p>
+
+<h2>Errors</h2>
+<p>They must be corrected for the matrix to be right.</p>
+<table>
+  <thead><tr><th>Message</th><th>What happens</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Cycle</td><td>Some units are above others in a circle: A above B, B above C and C above A. Levels cannot be calculated.</td><td>Correct or delete one of those relationships.</td></tr>
+    <tr><td>Contradiction</td><td>A unit is above another, but they are also contemporary or equal.</td><td>Keep only the correct relationship.</td></tr>
+    <tr><td>Self-reference</td><td>A unit is related to itself.</td><td>Change one of the two units.</td></tr>
+    <tr><td>Duplicate name</td><td>Two units of the section have the same name.</td><td>Rename one of them.</td></tr>
+  </tbody>
+</table>
+
+<h2>Warnings</h2>
+<p>The matrix is drawn, but they are worth checking.</p>
+<table>
+  <thead><tr><th>Message</th><th>What happens</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Duplicate</td><td>The same relationship is recorded twice.</td><td>Delete one.</td></tr>
+    <tr><td>Overlapping</td><td>Two units of the same level ask for the same place.</td><td>Change the horizontal position of one.</td></tr>
+    <tr><td>Its position…</td><td>The unit used as a reference is no longer valid. The automatic position is used.</td><td>Choose another reference.</td></tr>
+    <tr><td>Bedrock</td><td>It is not at the lowest level.</td><td>Check whether a relationship is missing.</td></tr>
+  </tbody>
+</table>
+
+<h2>Redundancies</h2>
+<p>These are relationships that already follow from others. They are not errors. You can hide them with <b data-t="hide_red"></b>, above the matrix.</p>
+
+<h2>Section summary</h2>
+<p>The totals are at the end. <b data-t="stat_phases"></b> is the number of levels of the matrix, and <b data-t="stat_orphan"></b>, the units that have no relationships yet.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="relaciones"></a></li><li><a data-page="posicion"></a></li><li><a data-page="calculo"></a></li></ul>

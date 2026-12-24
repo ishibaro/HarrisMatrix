@@ -36,7 +36,7 @@ function renderUnidades(an){
     pane.innerHTML=`<div class="uv"><div class="uv-bar">
       <div class="uv-find"><i class="ti ti-search"></i><input id="uv-q" type="search" placeholder="${t('search_ue')}" aria-label="${t('search_ue')}" oninput="ueSearch=this.value;uvBody(true)"></div>
       <div id="uv-tools"></div>
-      <button class="primary" onclick="openUEForm()"><i class="ti ti-plus"></i> ${t('new_ue')}</button></div>
+      <button class="primary" onclick="openUEForm()"><i class="ti ti-plus"></i> ${t('new_ue')}</button>${helpBtn('unidades')}</div>
       <div id="uv-main"><aside id="uv-col"></aside><div id="uv-body"></div></div></div>`;
     const body=document.getElementById('uv-body');let tick=false;
     body.addEventListener('click',e=>{

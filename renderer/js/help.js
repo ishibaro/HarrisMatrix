@@ -4,13 +4,14 @@
 //   data-t="key", data-rel="Sobre"   text taken from the interface, so both always match
 //   <figure data-rels="A:Corte|Corta|B;…" [data-hide]>   matrix drawn by the program
 //   <figure data-example="harris" data-sec="0">          a section of a bundled example
+//     data-levels keeps F1, F2…; data-pos="D|entre|B|C" (or "D|alinear|A") places a unit
+//   <figure data-shape="muro">                           the symbol of a type of unit
 //   <button data-open="harris">, <a data-page="id">      open an example, or a page
 let HELP=null,helpId=null,helpQ='',helpFig=0; // HELP: {lang, topics, pages:Map(id → page), examples}
 async function loadHelp(){
   const lang=LANG,topics=await (await fetch('help/index.json')).json(),pages=new Map(),examples={};
   await Promise.all(topics.flatMap(tp=>tp.pages.map(async p=>{
     const pg={...p,topic:tp,name:p.title[lang]||p.title.es};pages.set(p.id,pg);
-    if(p.pending)return;
     const get=async l=>{try{const r=await fetch(`help/${l}/${p.id}.html`);return r.ok?r.text():'';}catch(e){return '';}};
     const box=document.createElement('div');box.innerHTML=await get(lang)||await get('es');
     box.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t);});
@@ -40,31 +41,32 @@ function helpText(e){
 
 // ── Drawings: the same calculation and drawing as the matrix ──
 // The project is swapped only while the drawing is calculated.
-function helpMatrix(d,secId,hide){
+function helpMatrix(d,secId,hide,levels){
   const keep=[DB.secciones,DB.unidades,DB.relaciones,activeSecId,filterRedundant];
   try{
     [DB.secciones,DB.unidades,DB.relaciones,activeSecId,filterRedundant]=[d.secciones,d.unidades,d.relaciones,secId,!!hide];
     const r=buildMatrixSVG(analyze(),{static:true});if(!r)return '';
     // without the margins, levels and labels of the full drawing; ids of its own,
     // because a marker defined in a hidden view is not drawn
-    const n=++helpFig,x=MX-10,y=MY-10,w=r.W-r.LA-MX-x+10,h=r.H-2*MY-28+20;
-    const c=r.content.replace(/<rect [^>]*fill="var\(--bg\)"\/>/,'').replace(/<text [^>]*>F\d+<\/text><line [^>]*\/>/g,'').replace(/<line [^>]*stroke-dasharray="3 2"\/>/g,'').replace(/(id="|url\(#)([\w-]+)/g,`$1h${n}-$2`);
+    const n=++helpFig,x=MX-(levels?42:10),y=MY-10,w=r.W-r.LA-MX-x+10,h=r.H-2*MY-28+20;
+    const c=r.content.replace(/<rect [^>]*fill="var\(--bg\)"\/>/,'').replace(/<text [^>]*>F\d+<\/text><line [^>]*\/>/g,levels?'$&':'').replace(/<line [^>]*stroke-dasharray="3 2"\/>/g,'').replace(/(id="|url\(#)([\w-]+)/g,`$1h${n}-$2`);
     return `<svg viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w)}" height="${Math.round(h)}" aria-hidden="true">${c}</svg>`;
   }finally{[DB.secciones,DB.unidades,DB.relaciones,activeSecId,filterRedundant]=keep;}
 }
-function helpRels(text){
+function helpRels(text,pos){
   const us=new Map(),ue=s=>{const[n,tipo='Estrato']=s.split(':');if(!us.has(n))us.set(n,{id:'h-'+n,seccion_id:'h',nombre:n,tipo});return 'h-'+n;};
   const relaciones=text.split(';').map((r,i)=>{const[a,tipo,b]=r.split('|');return{id:'h'+i,ue1_id:ue(a),tipo,ue2_id:ue(b)};});
+  if(pos){const[n,modo,a,b='']=pos.split('|');Object.assign(us.get(n),{pos_modo:modo,pos_a:'h-'+a,pos_b:b&&'h-'+b});}
   return{secciones:[{id:'h',nombre:''}],unidades:[...us.values()],relaciones};
 }
 
 // ── View ───────────────────────────────────────────────────
-const helpFirst=()=>[...HELP.pages.values()].find(p=>!p.pending)?.id;
-function helpForView(v){return HELP&&[...HELP.pages.values()].find(p=>p.view===v&&!p.pending)?.id;}
+const helpFirst=()=>HELP.pages.keys().next().value;
+function helpForView(v){return HELP&&[...HELP.pages.values()].find(p=>p.view===v)?.id;}
 async function openHelp(id){
   if(!HELP||HELP.lang!==LANG)await loadHelp();
   const p=HELP.pages.get(id);
-  if(p&&!p.pending){helpId=id;helpQ='';}
+  if(p){helpId=id;helpQ='';}
   leaveHome();switchTab('help');
 }
 // F1 and the menu: the page of the view on screen, if it has one
@@ -79,44 +81,46 @@ function renderHelp(){
   if(!HELP||HELP.lang!==LANG){
     const lang=LANG;loadHelp().then(()=>{if(currentTab==='help'&&LANG===lang)renderHelp();}).catch(e=>console.error('Help',e));return;
   }
-  if(helpId!=='anterior'&&!HELP.pages.has(helpId))helpId=helpFirst();
+  if(!HELP.pages.has(helpId))helpId=helpFirst();
   const main=document.getElementById('hp-main'),keep=main&&main.dataset.id===helpId?main.scrollTop:0;
   pane.innerHTML=`<div class="hp"><nav class="hp-nav" aria-label="${t('tl_help')}">
       <input id="hp-q" type="search" value="${esc(helpQ)}" placeholder="${t('hp_find')}" aria-label="${t('hp_find')}" oninput="helpFind(this.value)" onkeydown="helpKey(event)">
       <div id="hp-list"></div></nav>
     <article id="hp-main" class="hp-main" tabindex="-1"></article></div>`;
-  helpList();helpPage();
+  helpList();helpPage();document.querySelector('#hp-list .on')?.scrollIntoView({block:'nearest'});
   document.getElementById('hp-main').scrollTop=keep;
 }
 function helpList(){
   const el=document.getElementById('hp-list');
   el.innerHTML=helpQ.trim()?helpResults():HELP.topics.map(tp=>`<h3>${esc(tp.title[LANG]||tp.title.es)}</h3><ul>${tp.pages.map(p=>{
     const pg=HELP.pages.get(p.id);
-    return `<li>${p.pending?`<span class="hp-off">${esc(pg.name)}</span>`:`<button onclick="helpGo('${p.id}')"${p.id===helpId?' class="on" aria-current="page"':''}>${esc(pg.name)}</button>`}</li>`;}).join('')}</ul>`).join('')
-    // until every page is written
-    +`<h3>${LANG==='es'?'Provisional':'Temporary'}</h3><ul><li><button onclick="helpGo('anterior')"${helpId==='anterior'?' class="on" aria-current="page"':''}>${LANG==='es'?'Ayuda anterior':'Previous help'}</button></li></ul>`;
+    return `<li><button onclick="helpGo('${p.id}')"${p.id===helpId?' class="on" aria-current="page"':''}>${esc(pg.name)}</button></li>`;}).join('')}</ul>`).join('');
 }
 function helpPage(){
   const main=document.getElementById('hp-main'),p=HELP.pages.get(helpId);main.dataset.id=helpId;
-  if(!p){main.innerHTML=`<div class="help-body">${LANG==='es'?helpES():helpEN()}</div>`;return;}
   const box=p.box.cloneNode(true);
   box.querySelectorAll('[data-rels],[data-example]').forEach(f=>{
-    const ex=f.dataset.example&&HELP.examples[f.dataset.example],d=ex||(f.dataset.rels&&helpRels(f.dataset.rels));
+    const ex=f.dataset.example&&HELP.examples[f.dataset.example],d=ex||(f.dataset.rels&&helpRels(f.dataset.rels,f.dataset.pos));
     if(!d)return;
     f.setAttribute('role','img');
     f.setAttribute('aria-label',ex?t('ex_'+f.dataset.example):d.relaciones.map(r=>`${r.ue1_id.slice(2)} ${relLabel(r.tipo)} ${r.ue2_id.slice(2)}`).join(', '));
-    f.insertAdjacentHTML('afterbegin',helpMatrix(d,d.secciones[+f.dataset.sec||0].id,'hide' in f.dataset));
+    f.insertAdjacentHTML('afterbegin',helpMatrix(d,d.secciones[+f.dataset.sec||0].id,'hide' in f.dataset,'levels' in f.dataset));
+  });
+  box.querySelectorAll('[data-shape]').forEach(f=>{
+    const hatch=PREFS.hatch;PREFS.hatch=false; // the patterns are defined in the matrix
+    try{f.innerHTML=`<svg width="59" height="32" viewBox="-7 -6 80 44" aria-hidden="true">${legendIcon(f.dataset.shape)}</svg>`;}finally{PREFS.hatch=hatch;}
   });
   box.querySelectorAll('[data-open]').forEach(b=>{b.className='primary';b.innerHTML=`<i class="ti ti-external-link" aria-hidden="true"></i> ${t('hp_open')}`;b.onclick=()=>openExample(b.dataset.open);});
   box.querySelectorAll('[data-page]').forEach(a=>{
     const q=HELP.pages.get(a.dataset.page);if(!a.textContent)a.textContent=q.name;
-    if(q.pending)a.className='hp-off';else{a.href='#';a.onclick=e=>{e.preventDefault();helpGo(q.id);};}
+    a.href='#';a.onclick=e=>{e.preventDefault();helpQ='';document.getElementById('hp-q').value='';helpGo(q.id);};
   });
   main.innerHTML=`<div class="hp-head"><p>${esc(p.topic.title[LANG]||p.topic.title.es)}</p><h1>${esc(p.name)}</h1></div>`;
   main.append(...box.childNodes);
 }
 function helpGo(id,part){
   helpId=id;if(!helpQ.trim())helpList();else document.querySelectorAll('#hp-list button').forEach(b=>b.classList.toggle('on',b.dataset.k===id+part));
+  document.querySelector('#hp-list .on')?.scrollIntoView({block:'nearest'});
   helpPage();
   const main=document.getElementById('hp-main'),h=part&&document.getElementById(part);
   main.scrollTop=h?h.offsetTop-main.offsetTop-16:0;
@@ -128,7 +132,6 @@ function helpSearch(q){
   const ws=helpNorm(q).split(/\s+/).filter(Boolean),out=[];
   if(!ws.length)return out;
   HELP.pages.forEach(p=>{
-    if(p.pending)return;
     const name=helpNorm(p.name),extra=helpNorm(p.words?.[LANG]||'');
     p.parts.forEach((s,i)=>{
       const h=helpNorm(s.h),tx=helpNorm(s.text),own=i?'':name+' '+extra;

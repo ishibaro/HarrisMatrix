@@ -94,7 +94,7 @@ function analyze(){
     const u1=isInverse?r.ue2_id:r.ue1_id;
     const u2=isInverse?r.ue1_id:r.ue2_id;
     const type=isInverse?'sobre':baseType;
-    if(u1===u2){errors.push({msg:`${ueName(u1)}: auto-referencia`,relId:r.id});selfIds.add(r.id);return;}
+    if(u1===u2){errors.push({msg:`${ueName(u1)}: ${LANG==='es'?'auto-referencia':'self-reference'}`,relId:r.id});selfIds.add(r.id);return;}
     const k=`${u1}:${u2}:${type}`;
     if(seen.has(k)){warnings.push({msg:`${LANG==='es'?'Duplicada':'Duplicate'}: ${ueName(u1)} → ${ueName(u2)}`,relId:r.id});dupIds.add(r.id);}
     else{seen.set(k,r.id);edges.push({u1,u2,type,relId:r.id});}

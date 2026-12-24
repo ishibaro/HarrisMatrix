@@ -1,0 +1,35 @@
+<p class="hp-lead">Revisa las relaciones de la sección activa y avisa de lo que se contradice o conviene mirar. Se actualiza con cada cambio.</p>
+<p>El número junto a <b data-t="tl_diag"></b> cuenta los errores. Si no hay ninguno, cuenta las advertencias.</p>
+
+<h2>Errores</h2>
+<p>Hay que corregirlos para que la matriz sea correcta.</p>
+<table>
+  <thead><tr><th>Aviso</th><th>Qué ocurre</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>Ciclo</td><td>Unas unidades están sobre otras en círculo: A sobre B, B sobre C y C sobre A. No se pueden calcular los niveles.</td><td>Corrige o elimina una de esas relaciones.</td></tr>
+    <tr><td>Contradicción</td><td>Una unidad está sobre otra, pero también son contemporáneas o iguales.</td><td>Deja solo la relación correcta.</td></tr>
+    <tr><td>Auto-referencia</td><td>Una unidad está relacionada consigo misma.</td><td>Cambia una de las dos unidades.</td></tr>
+    <tr><td>Nombre duplicado</td><td>Dos unidades de la sección se llaman igual.</td><td>Cambia el nombre de una.</td></tr>
+  </tbody>
+</table>
+
+<h2>Advertencias</h2>
+<p>La matriz se dibuja, pero conviene revisarlas.</p>
+<table>
+  <thead><tr><th>Aviso</th><th>Qué ocurre</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+    <tr><td>Duplicada</td><td>La misma relación está registrada dos veces.</td><td>Elimina una.</td></tr>
+    <tr><td>Se empalman</td><td>Dos unidades del mismo nivel piden el mismo lugar.</td><td>Cambia la posición horizontal de una.</td></tr>
+    <tr><td>Su posición…</td><td>La unidad que sirve de referencia ya no es válida. Se usa la posición automática.</td><td>Elige otra referencia.</td></tr>
+    <tr><td>Roca madre</td><td>No está en el nivel más bajo.</td><td>Revisa si falta alguna relación.</td></tr>
+  </tbody>
+</table>
+
+<h2>Redundancias</h2>
+<p>Son relaciones que ya se deducen de otras. No son errores. Puedes ocultarlas con <b data-t="hide_red"></b>, sobre la matriz.</p>
+
+<h2>Resumen de la sección</h2>
+<p>Al final aparecen los totales. <b data-t="stat_phases"></b> es el número de niveles de la matriz, y <b data-t="stat_orphan"></b>, las unidades que aún no tienen relaciones.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="relaciones"></a></li><li><a data-page="posicion"></a></li><li><a data-page="calculo"></a></li></ul>

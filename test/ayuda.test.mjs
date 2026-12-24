@@ -16,7 +16,7 @@ test('el índice de la ayuda: sin páginas repetidas y con título en cada idiom
   assert.equal(ids.size, paginas.length)
   for (const p of paginas) for (const l of IDIOMAS) assert.ok(p.title[l], `${p.id}: sin título en ${l}`)
 })
-for (const p of paginas.filter(p => !p.pending)) test(`ayuda, "${p.title.es}"`, () => {
+for (const p of paginas) test(`ayuda, "${p.title.es}"`, () => {
   const forma = {}
   for (const l of IDIOMAS) {
     const h = fs.readFileSync(path.join(R, 'help', l, p.id + '.html'), 'utf8'), textos = json(`lang/${l}.json`).strings
@@ -25,8 +25,9 @@ for (const p of paginas.filter(p => !p.pending)) test(`ayuda, "${p.title.es}"`, 
     for (const d of todos(h, /data-rels="([^"]*)"/g)) for (const r of d.split(';')) assert.ok(relaciones.has(r.split('|')[1]), `${l}: ${r}`)
     for (const k of todos(h, /data-(?:open|example)="([^"]*)"/g)) assert.ok(ejemplos.has(k), `${l}: no existe el ejemplo ${k}`)
     for (const k of todos(h, /data-page="([^"]*)"/g)) assert.ok(ids.has(k), `${l}: no existe la página ${k}`)
+    for (const k of todos(h, /data-shape="([^"]*)"/g)) assert.ok(textos['shape_' + k], `${l}: no existe el símbolo ${k}`)
     assert.doesNotMatch(h, /<script|https?:|\son\w+=/i)
-    forma[l] = todos(h, /<(h2|figure|table|tr|li|p|button|[^>]*data-(?:t|rel|rels|page|open|example)="[^"]*")/g)
+    forma[l] = todos(h, /<(h2|figure|table|tr|li|p|button|[^>]*data-(?:t|rel|rels|page|open|example|shape|pos)="[^"]*")/g)
   }
   for (const l of IDIOMAS) assert.deepEqual(forma[l], forma.es, `${l} no tiene la misma estructura que es`)
 })

@@ -1,0 +1,29 @@
+<p class="hp-lead">Cada muestra pertenece a una unidad y puede llevar una fecha de carbono 14, una fecha relativa y su ubicación.</p>
+
+<h2>Añadir una muestra</h2>
+<p>Hay dos formas:</p>
+<ul>
+  <li>En los datos de la unidad, pulsa <b data-t="add_sample"></b>. Aquí están todos los campos.</li>
+  <li>En la vista <b data-t="tl_samples"></b>, elige la unidad, escribe los datos y pulsa <b data-t="add"></b>. Si dejas vacío el ID, el programa pone un número.</li>
+</ul>
+<table>
+  <thead><tr><th>Campo</th><th>Qué se escribe</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="sample_code"></b></td><td>Tu propio código. No puede repetirse dentro de la misma unidad.</td></tr>
+    <tr><td><b data-t="bp"></b></td><td>La edad sin calibrar, en años BP.</td></tr>
+    <tr><td><b data-t="bp_err"></b></td><td>El error de esa edad.</td></tr>
+    <tr><td><b data-t="cal"></b></td><td>La fecha calibrada, si la tienes. El programa no calibra: guarda lo que escribas.</td></tr>
+    <tr><td><b data-t="rel_date"></b></td><td>Un texto de hasta 30 caracteres; por ejemplo, un tipo cerámico.</td></tr>
+    <tr><td><b data-t="material"></b></td><td>Carbón, hueso, madera…</td></tr>
+    <tr><td>x, y, z</td><td>La ubicación, en el sistema que uses. Se guarda, pero no aparece en el mapa.</td></tr>
+  </tbody>
+</table>
+
+<h2>Equivalente nominal</h2>
+<p>Junto a cada edad BP aparece su equivalente en años CE o BCE y en años de la Hégira (HE o BH). Es una resta desde 1950, sin calibrar: sirve de orientación y no es una fecha calendárica.</p>
+
+<h2>Cambiar o eliminar una muestra</h2>
+<p>En la vista <b data-t="tl_samples"></b>, escribe directamente en la tabla. Un campo con borde rojo no se ha guardado, porque el valor no es válido o el ID está repetido. El botón <i class="ti ti-trash" aria-hidden="true"></i> elimina sin preguntar; <kbd>Ctrl</kbd>+<kbd>Z</kbd> recupera la muestra.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="unidades"></a></li><li><a data-page="sig"></a></li></ul>

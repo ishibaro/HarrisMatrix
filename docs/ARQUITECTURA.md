@@ -51,7 +51,7 @@ principio y se estabiliza) y la app solo usa seis funciones de Electron.
 1. ~~Electron 36 es antiguo.~~ Hecho en la 0.9.0: Electron 43. El motivo de no pasar
    a la 45 está en [ESTADO.md](../ESTADO.md).
 2. ~~Las pruebas no están en el repositorio.~~ Hecho en la 0.9.0; ver "Pruebas".
-3. `views.js` mezcla cuatro vistas y la ayuda; la ayuda saldrá en la 0.9.0.
+3. ~~`views.js` mezcla las vistas y la ayuda.~~ Hecho en la 0.9.0: `js/help.js`.
 4. Todo se redibuja con cada cambio. Hoy basta; ver los límites.
 
 ## Pruebas
@@ -77,12 +77,13 @@ repositorio, que es público. Una función nueva entra con su prueba.
 
 Los temas y títulos están en `help/index.json`; cada página es un HTML en `help/es/` y
 `help/en/`. Una página nueva no necesita cambios en el código: se escribe en los dos
-idiomas y se quita `"pending"` del índice. `"view"` la une a una vista (F1) y `"words"`
+idiomas y se añade al índice. `"view"` la une a una vista (F1) y `"words"`
 añade palabras al buscador. El "?" se pone en la vista con `helpBtn('id')`.
 
 Lo que puede cambiar no se copia, se toma del programa: los nombres de botones
 (`data-t`), las relaciones (`data-rel`) y los dibujos, que hace el mismo código que la
-matriz (`data-rels`, o `data-example` para un ejemplo incluido). Siguen el estilo y el
+matriz (`data-rels`, o `data-example` para un ejemplo incluido). La lista completa está al
+principio de `help.js`. Siguen el estilo y el
 tema elegidos.
 
 ## Rendimiento y memoria

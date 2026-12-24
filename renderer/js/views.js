@@ -30,7 +30,7 @@ function renderSecciones(){
   const pane=document.getElementById('pane-secciones');
   let h=`<div style="padding:14px 16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
-      <div style="font-size:12px;color:var(--text2)">${LANG==='es'?'Perfiles o sondeos del proyecto. Cada sección tiene su propia matriz independiente.':'Profiles or trenches of the project. Each section has its own independent matrix.'}</div>
+      <div style="font-size:12px;color:var(--text2)">${LANG==='es'?'Perfiles o sondeos del proyecto. Cada sección tiene su propia matriz independiente.':'Profiles or trenches of the project. Each section has its own independent matrix.'} ${helpBtn('secciones')}</div>
       <div style="display:flex;gap:8px">
         <button class="sm" onclick="exportGeoJSON()"><i class="ti ti-world"></i> ${t('export_geojson')}</button>
         <button class="primary" onclick="openSecForm()"><i class="ti ti-plus"></i> ${t('new_sec')}</button>
@@ -205,7 +205,11 @@ function renderRelmat(an){
 }
 
 // ── Mapa ────────────────────────────────────────────────────
-function renderMapa(){setTimeout(initOrRefreshMap,100);}
+function renderMapa(){
+  let b=document.getElementById('map-help');
+  if(!b){b=document.createElement('div');b.id='map-help';document.getElementById('pane-mapa').appendChild(b);}
+  b.innerHTML=helpBtn('mapa');
+  setTimeout(initOrRefreshMap,100);}
 
 // ── Diagnóstico ──────────────────────────────────────────────
 function renderDiagnostico(an){
@@ -215,7 +219,7 @@ function renderDiagnostico(an){
   const bw=warnings.filter(w=>w.kind==='bedrock');
   const orphW=warnings.filter(w=>w.kind==='orphan');
   const sec=secById(activeSecId);
-  let h=`<div style="padding:16px;max-width:640px">`;
+  let h=`<div style="padding:16px;max-width:640px;position:relative"><div style="position:absolute;right:16px;top:8px">${helpBtn('diagnostico')}</div>`;
   if(sec)h+=`<div style="font-size:12px;color:var(--text2);margin-bottom:12px"><i class="ti ti-layers-subtract" style="color:var(--coral)"></i> ${esc(sec.nombre)}</div>`;
   if(!activeSecId){h+=`<div class="empty"><i class="ti ti-layers-subtract"></i><span>${t('need_sec')}</span></div></div>`;pane.innerHTML=h;return;}
   if(!errors.length&&!warnings.length)h+=`<div style="padding:12px;background:var(--ok-bg);border-radius:var(--r);color:var(--ok);font-size:13px;margin-bottom:14px"><i class="ti ti-circle-check"></i> ${t('diag_clean')}</div>`;
@@ -228,140 +232,6 @@ function renderDiagnostico(an){
   [[t('stat_ues'),nodes.length],[t('stat_rels'),edges.length],[t('stat_red'),redundantIds.size],[t('stat_phases'),numPhases],[t('stat_orphan'),orphanCount]].forEach(([k,v])=>h+=`<div style="background:var(--bg2);border-radius:var(--r);padding:11px"><div style="font-size:11px;color:var(--text2)">${k}</div><div style="font-size:20px;font-weight:500">${v}</div></div>`);
   h+=`</div></div>`;pane.innerHTML=h;
 }
-
-// ── Previous help: until every page of js/help.js is written ──
-function helpES(){return`
-<h2>¿Qué es la Matriz de Harris?</h2>
-<p>La Matriz de Harris es el método estándar para registrar y analizar la secuencia estratigráfica de un yacimiento arqueológico. Fue desarrollada por <strong>Edward C. Harris</strong> en 1973 y publicada en <em>Principles of Archaeological Stratigraphy</em> (1979, Academic Press).</p>
-<p>El principio es simple pero poderoso: si conocemos las relaciones entre todos los estratos, cortes y superficies de un sitio (cuál está encima de cuál, cuál corta a cuál, cuáles son contemporáneos), podemos ordenarlos cronológicamente de forma relativa. La matriz organiza esas relaciones en un diagrama vertical: <strong>arriba lo más reciente, abajo lo más antiguo</strong>.</p>
-<div class="callout">La Ley de Sucesión Estratigráfica de Harris establece que solo se registran las relaciones directas entre unidades estratigráficas. Las relaciones superfluas (derivables por transitividad) se eliminan para simplificar el diagrama.</div>
-
-<h2>Cómo se calcula la matriz: grafos dirigidos</h2>
-<p>Una matriz se puede dibujar a mano, colocando cajas y líneas en un programa de dibujo, o calcular a partir de las relaciones registradas. Este programa hace lo segundo, igual que otros anteriores, como ArchEd, BASP Harris o Stratify: tú registras las relaciones y él ordena las unidades y dibuja el diagrama.</p>
-<p>Para calcularla, trata la secuencia estratigráfica como un <strong>grafo acíclico dirigido (DAG)</strong>. Así, además de dibujar, puede comprobar si las relaciones se contradicen, y la matriz se actualiza cada vez que cambias un dato.</p>
-
-<h3>Vértices y aristas</h3>
-<p>Cada Unidad de Estratificación (UdE) es un <strong>vértice</strong> (nodo) del grafo. Cada relación entre dos unidades es una <strong>arista dirigida</strong>: apunta de la unidad más reciente a la más antigua. La relación "A está sobre B" se representa como la arista <code>A → B</code>.</p>
-
-<h3>Ordenación automática: sort topológico</h3>
-<p>El nivel vertical de cada unidad en la matriz no se asigna manualmente — se calcula con el <strong>algoritmo de camino más largo</strong> (longest-path topological sort). El programa recorre el grafo y asigna a cada nodo el nivel máximo que puede ocupar dado el conjunto de relaciones. La secuencia cronológica emerge directamente de los datos, sin intervención manual.</p>
-
-<h3>Detección de ciclos</h3>
-<p>Si el grafo contiene un ciclo — por ejemplo <code>A → B → C → A</code> — hay una <strong>contradicción estratigráfica</strong>: una unidad no puede ser simultáneamente anterior y posterior a sí misma. El algoritmo detecta estos ciclos mediante búsqueda en profundidad (DFS) y los señala como errores críticos en el tab Diagnóstico.</p>
-
-<h3>Reducción transitiva</h3>
-<p>Si existen <code>A → B → C</code> y también <code>A → C</code> directamente, la relación <code>A → C</code> es <strong>redundante</strong>: ya está implícita por transitividad. El toggle "Ocultar redundantes" aplica la reducción transitiva del grafo, eliminando las aristas superfluas. Esto implementa directamente la Ley de Sucesión Estratigráfica de Harris.</p>
-
-<div class="callout">Esta aproximación garantiza que la matriz sea siempre <strong>matemáticamente consistente</strong>, que el diagrama se construya <strong>automáticamente</strong> a partir de los datos (no al revés), y que sea posible detectar <strong>errores formales</strong> que de otro modo pasarían inadvertidos.</div>
-
-<h2>Guía de uso</h2>
-<h3>Secciones</h3>
-<p>Una sección representa un perfil o sondeo de excavación. Cada sección tiene su propia matriz independiente. Puedes añadir coordenadas (lat/lon) para visualizar la distribución espacial en el Mapa y exportar a GeoJSON para SIG.</p>
-<p>La <strong>sección activa</strong> se muestra en el header. Todo lo que hagas (añadir UdE, definir relaciones) se aplica a la sección activa.</p>
-
-<h3>Unidades de Estratificación (UdE)</h3>
-<p>Cada UdE tiene un nombre/número, un tipo, y campos opcionales: etiqueta corta, descripción, color Munsell, composición e inclusiones. Al escribir un código Munsell (ej. <code>10YR 5/3</code>), el sistema autocompleta el nombre perceptual y el color.</p>
-<p>La pestaña UdE muestra las unidades como <strong>Tarjetas</strong> o <strong>Lista</strong>, ordenadas por nombre, creación o estratigrafía. Vuelve a elegir un orden para invertirlo. En orden <strong>Estratigráfico</strong> se agrupan por nivel (F1 es el más reciente), junto a una columna de estratos: haz clic en un estrato para ir a su nivel. La columna es esquemática: muestra el orden, no el grosor ni la profundidad.</p>
-
-<h3>Relaciones / Matriz</h3>
-<p>Define las relaciones entre UdE. En pantallas anchas, la vista se divide automáticamente: relaciones a la izquierda, matriz a la derecha (actualización en tiempo real). Usa el botón ⊞ del header para activar/desactivar esta vista dividida.</p>
-<table>
-  <tr><th>Relación</th><th>Significado</th><th>En inglés</th></tr>
-  <tr><td><code>Sobre</code></td><td>A está encima de B (A es más reciente)</td><td>Above / Later than</td></tr>
-  <tr><td><code>Anterior a</code></td><td>A es más antiguo que B (alias inverso de Sobre)</td><td>Below / Earlier than</td></tr>
-  <tr><td><code>Corta</code></td><td>A interrumpe físicamente a B</td><td>Cuts</td></tr>
-  <tr><td><code>Contemporánea</code></td><td>A y B se formaron en el mismo momento</td><td>Contemporary with</td></tr>
-  <tr><td><code>Igual a</code></td><td>A y B son la misma unidad, registrada con dos nombres (por ejemplo, en dos cortes de la excavación). Se dibuja una sola caja: A=B</td><td>Equal to</td></tr>
-  <tr><td><code>Sin contacto</code></td><td>No hay relación física directa</td><td>No physical relationship</td></tr>
-</table>
-
-<h3>Símbolos por tipo y configuración</h3>
-<p>En <strong>Configuración</strong>, el <strong>Estilo</strong> cambia el aspecto de toda la aplicación: «Estratos», «Corte» o «Clásico». Todos tienen tema claro y oscuro, y el proyecto no cambia. En «Estratos» y «Corte», al hacer clic en una unidad de la matriz su ficha aparece a la derecha. En «Corte», cada vista es un estrato del menú, y la sección se elige en la lista de arriba. <strong>Achurado</strong> añade una trama a cada símbolo de «Ver por tipo».</p>
-<p>Con <strong>Ver por tipo</strong>, cada unidad usa un símbolo de diagrama de flujo según su tipo: depósito, rectángulo; relleno, documento; piso, romboide; muro, rectángulo con doble borde lateral; columna, cilindro; derrumbe, rectángulo con la parte superior inclinada; corte y fosa, elipse. Los demás tipos se dibujan como depósito. En <strong>Configuración</strong> (engrane) decides si las líneas llevan flecha.</p>
-<h3>Diagnóstico</h3>
-<p>Analiza la consistencia del grafo en tiempo real: errores (ciclos, duplicados), advertencias (redundancias, unidades sin relaciones, roca madre fuera de posición) y estadísticas de la sección.</p>
-
-<h2>Atajos de teclado</h2>
-<table>
-  <tr><th>Atajo</th><th>Acción</th></tr>
-  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Añadir relación (en vista Relaciones)</td></tr>
-  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar proyecto</td></tr>
-  <tr><td><kbd>Escape</kbd></td><td>Cerrar modal</td></tr>
-</table>
-
-<h2>Preguntas frecuentes</h2>
-<h3>¿Por qué mis datos no se pierden al recargar la página?</h3>
-<p>La app guarda automáticamente en <code>localStorage</code> del navegador. Para transferir proyectos entre ordenadores, usa <strong>Guardar</strong> (exporta un <code>.harris.json</code>) y <strong>Abrir</strong>.</p>
-<h3>¿Qué es el archivo .harris.json?</h3>
-<p>Es el formato de proyecto nativo. Contiene todas las secciones, UdE, relaciones y metadatos en un solo archivo JSON. Está diseñado para ser convertible a GeoPackage (SQLite) en versiones futuras.</p>
-<h3>¿Por qué "Anterior a" es un alias?</h3>
-<p>Internamente, "A anterior a B" se almacena como "B sobre A". Son la misma relación expresada en dirección contraria. El alias existe para facilitar la captura cuando se trabaja de abajo hacia arriba en la sección.</p>
-<h3>¿Puedo combinar matrices de varias secciones?</h3>
-<p>Aún no — está previsto en la hoja de ruta (suma de perfiles, periodización). Por ahora cada sección tiene su matriz independiente.</p>
-<h3>¿El fondo de los exports SVG/PNG es transparente?</h3>
-<p>Sí. Los archivos exportados tienen fondo transparente, listos para publicaciones e informes. Para impresión en blanco, desactiva "Usar colores" antes de exportar.</p>
-`;}
-
-function helpEN(){return`
-<h2>What is the Harris Matrix?</h2>
-<p>The Harris Matrix is the standard method for recording and analyzing the stratigraphic sequence of an archaeological site. It was developed by <strong>Edward C. Harris</strong> in 1973 and published in <em>Principles of Archaeological Stratigraphy</em> (1979, Academic Press).</p>
-<p>The principle is simple but powerful: if we know the relationships between all the deposits, cuts and surfaces at a site (which is above which, which cuts which, which are contemporary), we can order them chronologically in relative terms. The matrix arranges those relationships in a vertical diagram: <strong>most recent at the top, oldest at the bottom</strong>.</p>
-<div class="callout">Harris's Law of Stratigraphical Succession states that only direct relationships between stratigraphic units are recorded. Superfluous relationships (derivable by transitivity) are deleted to simplify the diagram.</div>
-
-<h2>How the matrix is calculated: directed graphs</h2>
-<p>A matrix can be drawn by hand, placing boxes and lines in a drawing program, or calculated from the recorded relationships. This program does the latter, like earlier ones such as ArchEd, BASP Harris or Stratify: you record the relationships, and it orders the units and draws the diagram.</p>
-<p>To calculate it, the stratigraphic sequence is treated as a <strong>directed acyclic graph (DAG)</strong>. This way, besides drawing, the program can check whether the relationships contradict each other, and the matrix is updated every time you change a record.</p>
-
-<h3>Vertices and edges</h3>
-<p>Each Unit of Stratification (UoS) is a <strong>vertex</strong> (node) of the graph. Each relationship between two units is a <strong>directed edge</strong>: it points from the more recent unit to the older one. The relationship "A is above B" is represented as the edge <code>A → B</code>.</p>
-
-<h3>Automatic ordering: topological sort</h3>
-<p>The vertical level of each unit in the matrix is not assigned manually — it is computed by the <strong>longest-path topological sort algorithm</strong>. The program traverses the graph and assigns each node the maximum level it can occupy given the set of relationships. The chronological sequence emerges directly from the data, without manual intervention.</p>
-
-<h3>Cycle detection</h3>
-<p>If the graph contains a cycle — for example <code>A → B → C → A</code> — there is a <strong>stratigraphic contradiction</strong>: a unit cannot be simultaneously earlier and later than itself. The algorithm detects these cycles via depth-first search (DFS) and flags them as critical errors in the Diagnostics tab.</p>
-
-<h3>Transitive reduction</h3>
-<p>If both <code>A → B → C</code> and <code>A → C</code> exist, the relationship <code>A → C</code> is <strong>redundant</strong>: it is already implied by transitivity. The "Hide redundant" toggle applies the transitive reduction of the graph, eliminating superfluous edges. This directly implements Harris's Law of Stratigraphical Succession.</p>
-
-<div class="callout">This approach guarantees that the matrix is always <strong>mathematically consistent</strong>, that the diagram is built <strong>automatically</strong> from the data (not the other way around), and that <strong>formal errors</strong> that would otherwise go unnoticed can be detected.</div>
-
-<h2>User guide</h2>
-<h3>Sections</h3>
-<p>A section represents an excavation profile or trench. Each section has its own independent matrix. You can add coordinates (lat/lon) to visualize spatial distribution on the Map and export to GeoJSON for GIS.</p>
-<h3>Units of Stratification (UoS)</h3>
-<p>Each UoS has a name/number, a type, and optional fields: short label, description, Munsell color, composition and inclusions. When entering a Munsell code (e.g. <code>10YR 5/3</code>), the system autocompletes the perceptual name and color.</p>
-<p>The UoS tab shows the units as <strong>Cards</strong> or a <strong>List</strong>, sorted by name, creation or stratigraphy. Choose an order again to reverse it. In <strong>Stratigraphic</strong> order they are grouped by level (F1 is the most recent) next to a column of layers: click a layer to go to its level. The column is schematic: it shows the order, not thickness or depth.</p>
-<h3>Relationships / Matrix</h3>
-<p>Define relationships between UoS. On wide screens, the view splits automatically: relationships on the left, matrix on the right (real-time update). Use the ⊞ button in the header to toggle this split view.</p>
-<table>
-  <tr><th>Relationship</th><th>Meaning</th><th>Spanish</th></tr>
-  <tr><td><code>Above</code></td><td>A is above B (A is more recent)</td><td>Sobre</td></tr>
-  <tr><td><code>Below/Earlier than</code></td><td>A is older than B (inverse alias of Above)</td><td>Anterior a</td></tr>
-  <tr><td><code>Cuts</code></td><td>A physically interrupts B</td><td>Corta</td></tr>
-  <tr><td><code>Contemporary with</code></td><td>A and B formed at the same time</td><td>Contemporánea</td></tr>
-  <tr><td><code>Equal to</code></td><td>A and B are the same unit, recorded under two names (for example, in two trenches). A single box is drawn: A=B</td><td>Igual a</td></tr>
-  <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
-</table>
-<h3>Symbols by type and settings</h3>
-<p>In <strong>Settings</strong>, <strong>Style</strong> changes the look of the whole app: "Strata", "Cut" or "Classic". All have a light and a dark theme, and the project does not change. In "Strata" and "Cut", clicking a unit in the matrix shows its record on the right. In "Cut", each view is a layer of the menu, and the section is chosen in the list at the top. <strong>Hatching</strong> adds a pattern to each symbol of "View by type".</p>
-<p>With <strong>View by type</strong>, each unit uses a flowchart symbol for its type: deposit, rectangle; fill, document; floor, parallelogram; wall, rectangle with double side borders; column, cylinder; tumble, rectangle with a slanted top; cut and pit, ellipse. Other types are drawn as deposits. In <strong>Settings</strong> (gear) you choose whether lines have arrows.</p>
-
-<h2>Keyboard shortcuts</h2>
-<table>
-  <tr><th>Shortcut</th><th>Action</th></tr>
-  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Add relationship (in Relationships view)</td></tr>
-  <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save project</td></tr>
-  <tr><td><kbd>Escape</kbd></td><td>Close modal</td></tr>
-</table>
-<h2>FAQ</h2>
-<h3>Why don't my data disappear when I reload the page?</h3>
-<p>The app auto-saves to the browser's <code>localStorage</code>. To transfer projects between computers, use <strong>Save</strong> (exports a <code>.harris.json</code>) and <strong>Open</strong>.</p>
-<h3>Why is "Earlier than" an alias?</h3>
-<p>Internally, "A earlier than B" is stored as "B above A". They are the same relationship expressed in opposite directions. The alias exists to facilitate data entry when working bottom-up through the section.</p>
-<h3>Is the SVG/PNG export background transparent?</h3>
-<p>Yes. Exported files have a transparent background, ready for publications and reports. For print on white, deactivate "Use colors" before exporting.</p>
-`;}
 
 // ── Sec selector ─────────────────────────────────────────────
 function renderSecSelector(){

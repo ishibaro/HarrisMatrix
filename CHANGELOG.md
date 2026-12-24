@@ -11,9 +11,9 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Mapa**: al hacer clic en un punto se ve la columna de estratos de su sección, y
   al pulsarla se abre su matriz. Si varias secciones comparten coordenadas, el punto
   las muestra todas.
-- **Ayuda nueva** (en curso): temas, buscador, dibujos hechos por el propio programa y
-  "Abrir este ejemplo". El botón "?" y F1 abren la página de la vista. Primera página:
-  "Relaciones".
+- **Ayuda nueva**: 19 páginas por temas, en español e inglés, con buscador, dibujos
+  hechos por el propio programa y "Abrir este ejemplo". El botón "?" de cada vista, o
+  F1, abre su página. Funciona sin internet.
 
 ### Privacidad
 - **La app solo se conecta a internet para el fondo del mapa** (OpenStreetMap), al
@@ -22,6 +22,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   Google en cada arranque.
 
 ### Corregido
+- El aviso de una unidad relacionada consigo misma salía en español en la app en inglés.
 - Los enlaces del mapa ("OpenStreetMap", "Leaflet") se abren en el navegador. Antes
   la web ocupaba la ventana de la app.
 - En el tema oscuro, las barras de desplazamiento ya no son blancas.

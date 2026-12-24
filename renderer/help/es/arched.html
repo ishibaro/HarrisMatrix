@@ -1,0 +1,38 @@
+<p class="hp-lead">El programa abre matrices de ArchEd y las convierte en secciones, con sus unidades y relaciones.</p>
+
+<h2>Importar</h2>
+<ol>
+  <li>Pulsa <b data-t="open_file"></b> y elige los archivos. Puedes elegir varios a la vez.</li>
+  <li>Revisa el resumen: unidades, relaciones y qué unidades quedan arriba del todo.</li>
+  <li>Elige <b data-t="imp_add"></b> o <b data-t="imp_new"></b>. Si no hay ningún proyecto abierto, pulsa <b data-t="imp_open"></b>.</li>
+</ol>
+<p>Cada archivo será una sección con el nombre del archivo.</p>
+<table>
+  <thead><tr><th>Archivo</th><th>Origen</th></tr></thead>
+  <tbody>
+    <tr><td>.hm</td><td>ArchEd</td></tr>
+    <tr><td>.lst</td><td>ArchEd, BASP Harris y Stratify</td></tr>
+    <tr><td>.txt</td><td>Texto exportado por ArchEd</td></tr>
+  </tbody>
+</table>
+
+<h2>Si la matriz sale al revés</h2>
+<p>En los archivos .lst y .txt, comprueba <b data-t="imp_top"></b>. Si esas unidades son en realidad las más antiguas, marca <b data-t="imp_flip"></b>. Si tienes también el .hm, úsalo: no presenta esta duda.</p>
+
+<h2>Qué se conserva</h2>
+<table>
+  <thead><tr><th>En ArchEd</th><th>Aquí</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre de la unidad</td><td><b data-t="name_num"></b></td></tr>
+    <tr><td>Nota</td><td><b data-t="label"></b></td></tr>
+    <tr><td>Relaciones de orden</td><td><b data-rel="Sobre"></b></td></tr>
+    <tr><td>Unidades iguales</td><td><b data-rel="Igual a"></b></td></tr>
+    <tr><td>Unidades contemporáneas</td><td><b data-rel="Contemporánea"></b></td></tr>
+    <tr><td>Óvalo (solo .hm)</td><td>Tipo <b data-t="type_superficie"></b></td></tr>
+    <tr><td>Posición movida a mano</td><td>No se conserva: el dibujo se calcula de nuevo.</td></tr>
+  </tbody>
+</table>
+<p>Las demás unidades entran con el tipo <b data-t="type_estrato"></b>. El archivo original no cambia.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="secciones"></a></li><li><a data-page="posicion"></a></li><li><a data-page="guardar"></a></li></ul>
