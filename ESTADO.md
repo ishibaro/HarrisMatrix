@@ -17,9 +17,10 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - Posición horizontal automática o elegida por el usuario.
 - Zoom, arrastre y mapa pequeño de la matriz; buscador de UE.
 - Vista de UdE en tarjetas, lista o niveles, con columna esquemática de estratos.
-- Símbolos por tipo de unidad, con leyenda.
+- Símbolos por tipo de unidad, con leyenda y achurado opcional.
 - Estilos "Estratos", "Corte" y "Clásico", en tema claro y oscuro; español e inglés.
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
+- Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Todo funciona sin internet, salvo el mapa de fondo.
 
 ## Falta para cerrar la 0.7.0
@@ -35,6 +36,7 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Coordenadas invertidas en `ejemplo.harris.json`.
 - [x] GitHub borra los instaladores compilados después de 1 día.
 - [ ] Probar los instaladores en Windows y Mac.
+- [ ] Poner la fecha en `CHANGELOG.md`, pasar la rama a `main` y crear el tag.
 
 ## Después
 

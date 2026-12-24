@@ -16,7 +16,6 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Buscador de UE con lista** en origen y destino: barra de desplazamiento,
   búsqueda por nombre o etiqueta, y orden por nombre, creación o posición
   estratigráfica, en ambos sentidos. Sustituye también las listas de la tabla.
-
 - **Ver por tipo**: símbolos de diagrama de flujo en la matriz. Depósito,
   rectángulo; relleno, documento; piso, romboide; muro, proceso predefinido;
   columna, cilindro; derrumbe, entrada manual; corte y fosa, elipse. Incluye leyenda, también en SVG y PNG.
