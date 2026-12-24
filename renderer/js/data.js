@@ -162,7 +162,7 @@ function analyze(){
     if(uLevel<maxLvl)warnings.push({msg:`${LANG==='es'?'Roca madre':'Bedrock'} "${u.nombre}" ${LANG==='es'?'no está en el nivel más bajo':'is not at the lowest level'}`,kind:'bedrock'});
   });
 
-  return{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,errors,warnings,redundantIds,dupIds,selfIds,layout,numPhases:new Set([...nodeLevel.values()]).size,orphanCount:orphans.length};
+  return{nodes,edges,typeOf,orderOf,nameOf,nodeLevel,errors,warnings,redundantIds,dupIds,selfIds,layout,cycle:cycleFound,numPhases:new Set([...nodeLevel.values()]).size,orphanCount:orphans.length};
 }
 
 // ── Undo / Redo ───────────────────────────────────────────

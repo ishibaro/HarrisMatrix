@@ -16,18 +16,19 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - Cálculo de la matriz, con aviso de ciclos, duplicados y redundancias.
 - Posición horizontal automática o elegida por el usuario.
 - Zoom, arrastre y mapa pequeño de la matriz; buscador de UE.
+- Vista de UdE en tarjetas, lista o niveles, con columna esquemática de estratos.
 - Símbolos por tipo de unidad, con leyenda.
-- Estilos "Estratos" y "Clásico", en tema claro y oscuro; español e inglés.
+- Estilos "Estratos", "Corte" y "Clásico", en tema claro y oscuro; español e inglés.
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
 - Todo funciona sin internet, salvo el mapa de fondo.
 
 ## Falta para cerrar la 0.7.0
 
-- [ ] Vista esquemática de estratos en grande.
-- [ ] Vista de UdE: tarjetas (principal), lista y niveles; orden por nombre,
+- [x] Vista esquemática de estratos en grande.
+- [x] Vista de UdE: tarjetas (principal), lista y niveles; orden por nombre,
       creación o estratigrafía.
-- [ ] Avisar antes de que "Ver ejemplo" o "Abrir" reemplacen el proyecto.
-- [ ] Corregir las etiquetas que se enciman (ver problemas conocidos).
+- [x] Avisar antes de que "Ver ejemplo" o "Abrir" reemplacen el proyecto.
+- [x] Corregir las etiquetas que se enciman.
 - [ ] Subir el número de versión en `package.json`, `APP_VERSION` y README.
 - [ ] Probar los instaladores en Windows y Mac.
 
@@ -42,10 +43,6 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 
 ## Problemas conocidos
 
-- "Ver ejemplo" y "Abrir" reemplazan el proyecto actual sin preguntar. Guarda
-  antes tu proyecto.
-- Si dos UE del mismo nivel tienen etiqueta, los textos se enciman a la
-  derecha de la matriz.
 - Con cientos de UE, cada cambio tarda alrededor de un cuarto de segundo en
   redibujarse.
 - En `ejemplo.harris.json`, las coordenadas x, y de las muestras están

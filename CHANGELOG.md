@@ -32,6 +32,19 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
     resaltan sus líneas y relaciones. En ventanas angostas sigue la ventana
     emergente.
   - La matriz se dibuja sobre papel milimétrico.
+- **Vista de UdE**: tarjetas (la vista principal, como antes) o lista, con orden
+  por nombre, creación o estratigrafía, en ambos sentidos. Se recuerda en cada
+  computadora. En orden estratigráfico, las unidades se agrupan por nivel (F1,
+  F2…) en tarjetas compactas; cada nivel se puede plegar.
+- **Columna de estratos en grande**, junto a los niveles: nombre y color de cada
+  unidad. Un clic lleva a su nivel y la resalta. Es esquemática: muestra el
+  orden, no el grosor ni la profundidad.
+- **Aviso antes de reemplazar el proyecto** con "Ver ejemplo" o "Abrir".
+- **Estilo "Corte"**: las vistas son estratos de color en el menú y la activa
+  sobresale; en Inicio, cada opción es un estrato. La sección se elige en una
+  lista vertical con buscador. Con tema claro y oscuro.
+- **Achurado** (opcional, desactivado al inicio): con "Ver por tipo", una trama
+  distinta para cada símbolo, en todos los estilos y también en SVG y PNG.
 - **Archivo de ejemplo grande** (`renderer/data/ejemplo-monte-tlaloc.harris.json`):
   5 secciones, 334 UE (300 en una sola) y 65 muestras. **Es ficticio**: solo
   sirve para mostrar y probar el programa. Por ahora se abre con "Abrir".
@@ -44,6 +57,11 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - Las líneas de las etiquetas ya no cruzan los nombres de otras UE en pantalla.
 - Al editar una relación, la lista ya no salta al inicio ni se pierde el ancho
   de los paneles.
+- Las etiquetas de varias UE del mismo nivel ya no se enciman a la derecha de la
+  matriz: van en renglones, cada una con el nombre de su unidad. También en SVG
+  y PNG, donde las etiquetas largas ya no se cortan.
+- El buscador de UdE ya no pierde el cursor después de cada letra.
+- "Abrir" rechaza los archivos JSON que no son proyectos de la aplicación.
 - La exportación a PNG reduce la resolución si la matriz es demasiado grande
   para el tamaño máximo de imagen.
 

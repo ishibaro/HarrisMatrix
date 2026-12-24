@@ -177,7 +177,20 @@ function buildMatrixSVG(an,opts={}){
   const maxLvl=Math.max(...named.map(n=>nodeLevel.get(n)));
   let minC=Infinity,maxC=-Infinity;colOf.forEach(c=>{minC=Math.min(minC,c);maxC=Math.max(maxC,c);});
   const numCols=maxC-minC+1;
-  const LA=180;let W=Math.max(numCols*(NW+HGAP)-HGAP+MX*2,300)+LA,H=(maxLvl+1)*(NH+VGAP)-VGAP+MY*2+28;
+  // Labels go to the right of the drawing. Several in one level are stacked, each
+  // with the name of its unit; above LR rows they continue in another column.
+  const LR=7,LH=14,labels=[];let LA=180;
+  byLvl.forEach((g,lvl)=>{
+    const us=g.filter(n=>(ueById(n)||{}).etiqueta).sort((a,b)=>colOf.get(a)-colOf.get(b));if(!us.length)return;
+    let dx=0;
+    for(let i=0;i<us.length;i+=LR){
+      const col=us.slice(i,i+LR),rows=Math.min(us.length,LR);let wide=0;
+      col.forEach((n,k)=>{const e=ueById(n).etiqueta,pre=us.length>1?String(nameOf[n]):'';wide=Math.max(wide,_tw(pre?pre+'  '+e:e,11));labels.push({lvl,dx,dy:(k-(rows-1)/2)*LH,pre,e});});
+      dx+=wide+18;
+    }
+    LA=Math.max(LA,dx+14);
+  });
+  let W=Math.max(numCols*(NW+HGAP)-HGAP+MX*2,300)+LA,H=(maxLvl+1)*(NH+VGAP)-VGAP+MY*2+28;
   function gcx(c){return MX+(c-minC)*(NW+HGAP)}
   const pos=new Map();
   byLvl.forEach((g,lvl)=>{const y=MY+lvl*(NH+VGAP);g.forEach(n=>{const x=gcx(colOf.get(n));pos.set(n,{x,y,cx:x+NW/2,cy:y+NH/2});});});
@@ -194,6 +207,7 @@ function buildMatrixSVG(an,opts={}){
   const p=[];
   if(!transparent&&!(es&&!opts.static))p.push(`<rect width="${W}" height="${H}" fill="var(--bg)"/>`);
   p.push(`<defs><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="${CB}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`);
+  if(hatchOn())p.push(hatchDefs());
   byLvl.forEach((_,lvl)=>{const y=MY+lvl*(NH+VGAP)+NH/2;p.push(`<text x="${MX-20}" y="${y}" text-anchor="end" dominant-baseline="central" font-size="11" fill="${dText3}" font-weight="500">F${lvl+1}</text><line x1="${MX-12}" y1="${y}" x2="${MX-4}" y2="${y}" stroke="${dBrd}" stroke-width="0.5"/>`);});
   activeEdges.filter(e=>e.type==='contemp').forEach(e=>{const p1=pos.get(e.u1),p2=pos.get(e.u2);if(!p1||!p2)return;const lx=Math.min(p1.cx,p2.cx)+NW/2+2,rx=Math.max(p1.cx,p2.cx)-NW/2-2;p.push(`<line x1="${lx}" y1="${p1.cy}" x2="${rx}" y2="${p2.cy}" stroke="${CG}" stroke-width="1.5" stroke-dasharray="5 3"/>`);});
   // Clean bus-bar routing: unified horizontal bar for all children
@@ -240,7 +254,13 @@ function buildMatrixSVG(an,opts={}){
   });
   // Labels and their leader lines go under the nodes, so they never cross out a name
   const rxmx=Math.max(...named.map(n=>(pos.get(n)||{x:0}).x+NW)),lx=rxmx+22;
-  named.forEach(n=>{const u=ueById(n);if(!u||!u.etiqueta)return;const q=pos.get(n);if(!q)return;const nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);p.push(`<text x="${lx}" y="${q.cy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic" class="mv-lbl">${esc(u.etiqueta)}</text>`);});
+  byLvl.forEach(g=>{
+    // one leader line per level, from its last labelled unit
+    const n=g.filter(m=>(ueById(m)||{}).etiqueta).sort((a,b)=>colOf.get(b)-colOf.get(a))[0];if(!n)return;
+    const q=pos.get(n),nrx=isCorteType(typeOf[n]||'')?q.cx+(NW/2+5):q.x+NW;
+    p.push(`<line x1="${nrx+2}" y1="${q.cy}" x2="${lx-4}" y2="${q.cy}" stroke="${dBrd}" stroke-width="0.5" stroke-dasharray="3 2"/>`);
+  });
+  labels.forEach(l=>p.push(`<text x="${lx+l.dx}" y="${MY+l.lvl*(NH+VGAP)+NH/2+l.dy}" dominant-baseline="central" font-size="11" fill="${dText2}" font-style="italic" class="mv-lbl">${l.pre?`<tspan font-weight="600" font-style="normal">${esc(l.pre)}</tspan><tspan dx="6">${esc(l.e)}</tspan>`:esc(l.e)}</text>`));
   if(es&&!transparent)p.push('<g id="mat-hl"></g>');
   // Nodes - clickable for popup
   const sorted=[...named].sort((a,b)=>(isCorteType(typeOf[a]||'')?1:0)-(isCorteType(typeOf[b]||'')?1:0));
@@ -252,16 +272,16 @@ function buildMatrixSVG(an,opts={}){
     const own=fillColor!==dFill,far=!transparent&&!opts.static;
     const hi=!!(opts.highlight&&opts.highlight.has(n));
     const kind=shapeOf(typeOf[n]),ink=own?inkOn(fillColor,isC?CCink:undefined):isC?CC:dText;
-    p.push(`<g ${click}>${shapeSVG(kind,q.x,q.y,fillColor,hi?HL:isC?CC:PREFS.byType?dText3:dBrd2,hi?3:isC?1.5:1)}${nodeTextSVG(nameOf[n],q.cx,q.cy+(SHAPE_DY[kind]||0),ink,SHAPE_TEXT[kind],far)}</g>`);
+    p.push(`<g ${click}>${shapeSVG(kind,q.x,q.y,fillColor,hi?HL:isC?CC:PREFS.byType?dText3:dBrd2,hi?3:isC?1.5:1)}${hatchOn()?hatchSides(kind,q.x,q.y,nameOf[n],own?(_lum(fillColor)>0.179?'d':'l'):transparent?'d':'v'):''}${nodeTextSVG(nameOf[n],q.cx,q.cy+(SHAPE_DY[kind]||0),ink,SHAPE_TEXT[kind],far)}</g>`);
   });
   if(es&&!transparent)p.push('<g id="mat-ol"></g>');
   // Exports carry their own legend; on screen it sits above the drawing
   if(opts.legend){const lg=matrixLegend(an);if(lg.length){
     const per=Math.max(1,Math.floor((W-MX)/190));
-    lg.forEach((l,i)=>{const x=(MX+(i%per)*190)/0.6,y=(H+Math.floor(i/per)*30)/0.6;p.push(`<g transform="scale(0.6)">${shapeSVG(l.kind,x,y,dFill,l.kind==='corte'?CC:dText2,1.5)}</g><text x="${x*0.6+50}" y="${y*0.6+10}" dominant-baseline="central" font-size="11" fill="${dText2}">${esc(l.label)}</text>`);});
+    lg.forEach((l,i)=>{const x=(MX+(i%per)*190)/0.6,y=(H+Math.floor(i/per)*30)/0.6;p.push(`<g transform="scale(0.6)">${shapeSVG(l.kind,x,y,dFill,l.kind==='corte'?CC:dText2,1.5)}${hatchFull(l.kind,x,y,'d')}</g><text x="${x*0.6+50}" y="${y*0.6+10}" dominant-baseline="central" font-size="11" fill="${dText2}">${esc(l.label)}</text>`);});
     H+=Math.ceil(lg.length/per)*30+10;
   }}
-  return{content:p.join(''),W,H,pos,routes,an};
+  return{content:p.join(''),W,H,LA,pos,routes,an};
 }
 
 // ── Popup: click on matrix node ────────────────────────────

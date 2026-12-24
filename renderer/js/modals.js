@@ -11,7 +11,7 @@ function focusField(id){ refocusWin(); setTimeout(()=>document.getElementById(id
 // OS dialog on Windows can leave Chromium's renderer no longer routing
 // keyboard input to text fields afterward. This custom modal never touches
 // the OS dialog system, so the bug can't happen.
-function customConfirm(message){
+function customConfirm(message,okLabel){ // with okLabel (something is lost) the focus starts on Cancel
   return new Promise(resolve=>{
     const host=document.createElement('div');
     document.body.appendChild(host);
@@ -20,13 +20,13 @@ function customConfirm(message){
         <p style="font-size:13px;line-height:1.6;margin:4px 0 18px">${esc(message)}</p>
         <div class="modal-actions">
           <button id="cc-cancel">${t('cancel')}</button>
-          <button class="primary" id="cc-ok">OK</button>
+          <button class="primary" id="cc-ok">${okLabel||'OK'}</button>
         </div>
       </div></div>`;
     const cleanup=(val)=>{host.remove();resolve(val);};
-    document.getElementById('cc-ok').onclick=()=>cleanup(true);
-    document.getElementById('cc-cancel').onclick=()=>cleanup(false);
-    setTimeout(()=>document.getElementById('cc-ok')?.focus(),30);
+    host.querySelector('#cc-ok').onclick=()=>cleanup(true);
+    host.querySelector('#cc-cancel').onclick=()=>cleanup(false);
+    setTimeout(()=>host.querySelector(okLabel?'#cc-cancel':'#cc-ok')?.focus(),30);
   });
 }
 

@@ -18,6 +18,7 @@ function leaveHome(){
   wa.style.flexDirection='column';
 }
 async function openExample(){
+  if(!await confirmReplace(t('hc_ex_name')))return;
   const ok=await fetchExample();
   if(!ok)loadSampleFallback();
   leaveHome();switchTab('relmat');
@@ -189,12 +190,31 @@ async function importProject(){
   if(window.electronAPI){
     const content=await window.electronAPI.openFile();
     if(!content)return;
-    try{_loadProjectData(JSON.parse(content));leaveHome();render();}
-    catch(e){alert(t('invalid_file')+': '+e.message);}
+    await openProjectText(content);
   }else{document.getElementById('file-input').click();}
 }
-function _loadProjectData(d){
+// Opening a file or the example replaces the current project: ask first.
+let replacing=false;
+async function confirmReplace(name){
+  if(!DB.secciones.length&&!DB.unidades.length)return true;
+  if(replacing)return false; // the question is already on screen
+  replacing=true;
+  try{return await customConfirm(tParam('replace_q',DB.proyecto.nombre||t('untitled'),name||t('untitled')),t('replace_ok'));}
+  finally{replacing=false;}
+}
+async function openProjectText(text){
+  try{
+    const d=JSON.parse(text);_checkProject(d);
+    if(!await confirmReplace(d.proyecto&&d.proyecto.nombre))return;
+    _loadProjectData(d);leaveHome();render();
+  }catch(e){alert(t('invalid_file')+': '+e.message);}
+}
+function _checkProject(d){
+  if(!d||![d.secciones,d.localizaciones,d.unidades].some(Array.isArray))throw new Error(LANG==='es'?'no es un proyecto de esta aplicación':'not a project of this app');
   if(d.version>SCHEMA_VERSION)throw new Error(LANG==='es'?`archivo de una versión más nueva (${d.version}); actualiza la aplicación`:`file from a newer version (${d.version}); please update the app`);
+}
+function _loadProjectData(d){
+  _checkProject(d);
   DB.proyecto=d.proyecto||DB.proyecto;
   DB.secciones=d.secciones||d.localizaciones||[];
   DB.unidades=d.unidades||[];DB.relaciones=d.relaciones||[];
@@ -206,7 +226,7 @@ function _loadProjectData(d){
 function onFileLoad(el){
   const f=el.files[0];if(!f)return;
   const fr=new FileReader();
-  fr.onload=e=>{try{_loadProjectData(JSON.parse(e.target.result));leaveHome();render();}catch(err){alert(t('invalid_file')+': '+err.message);}};
+  fr.onload=e=>openProjectText(e.target.result);
   fr.readAsText(f);el.value='';
 }
 async function newProject(){

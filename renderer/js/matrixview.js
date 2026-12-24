@@ -22,14 +22,20 @@ function matViewHTML(r){
   </div>`;
 }
 
-function mvFitScale(){const{vp,W,H}=matCur;return Math.min(vp.clientWidth/W,vp.clientHeight/H);}
+// When the whole matrix is so small that labels are hidden, their column on the
+// right is left out of the fit, so the drawing itself can be larger.
+function mvFitScale(){
+  const{vp,W,H,LA}=matCur,k=Math.min(vp.clientWidth/W,vp.clientHeight/H);
+  return k<MV_TINY?Math.max(k,Math.min(MV_TINY-0.001,vp.clientWidth/(W-LA+20),vp.clientHeight/H)):k;
+}
+function mvWide(k){return k<MV_TINY?matCur.W-matCur.LA+20:matCur.W;}
 function mvMin(){return Math.min(0.1,mvFitScale());}
 
 function mvApply(){
   if(!matCur)return;
   const{vp,g,W,H,mini}=matCur,s=mvState(),vw=vp.clientWidth,vh=vp.clientHeight;
   if(!vw||!vh)return;
-  if(s.auto){s.k=Math.min(1,mvFitScale());s.x=(vw-W*s.k)/2;s.y=(vh-H*s.k)/2;}
+  if(s.auto){s.k=Math.min(1,mvFitScale());s.x=(vw-mvWide(s.k)*s.k)/2;s.y=(vh-H*s.k)/2;}
   // always keep a piece of the drawing on screen, so it cannot get lost
   const m=60;
   s.x=Math.min(vw-m,Math.max(m-W*s.k,s.x));s.y=Math.min(vh-m,Math.max(m-H*s.k,s.y));
@@ -40,7 +46,7 @@ function mvApply(){
   g.classList.toggle('mv-far',s.k<MV_FAR);
   g.classList.toggle('mv-tiny',s.k<MV_TINY);
   document.getElementById('mat-pct').textContent=Math.round(s.k*100)+'%';
-  const fits=s.x>=-1&&s.y>=-1&&s.x+W*s.k<=vw+1&&s.y+H*s.k<=vh+1;
+  const fits=s.x>=-1&&s.y>=-1&&s.x+mvWide(s.k)*s.k<=vw+1&&s.y+H*s.k<=vh+1;
   mini.style.display=fits?'none':'block';
   if(!fits){
     const f=document.getElementById('mat-mini-f'),x0=Math.max(0,-s.x/s.k),y0=Math.max(0,-s.y/s.k);
@@ -62,7 +68,7 @@ function initMatrixView(r){
   matCur=null;
   const vp=document.getElementById('mat-vp');if(!vp||!r)return;
   const mini=document.getElementById('mat-mini');
-  matCur={vp,g:document.getElementById('mat-g'),mini,W:r.W,H:r.H};
+  matCur={vp,g:document.getElementById('mat-g'),mini,W:r.W,H:r.H,LA:r.LA};
 
   // overview map
   const ms=Math.min(170/r.W,130/r.H);

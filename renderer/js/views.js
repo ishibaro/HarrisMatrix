@@ -55,50 +55,6 @@ function renderSecciones(){
   h+=`</div>`;pane.innerHTML=h;
 }
 
-// ── Unidades ────────────────────────────────────────────────
-function renderUnidades(an){
-  const pane=document.getElementById('pane-unidades');
-  if(!activeSecId){noSecPane(pane);return;}
-  const q=nrm(ueSearch);
-  const list=activeSecUEs().filter(u=>!q||nrm(u.nombre).includes(q)||nrm(u.etiqueta).includes(q)||nrm(u.descripcion).includes(q))
-    .sort((a,b)=>a.nombre.localeCompare(b.nombre,undefined,{numeric:true}));
-  let h=`<div style="padding:14px 16px">
-    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
-      <div style="position:relative;flex:1;min-width:180px">
-        <i class="ti ti-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px"></i>
-        <input placeholder="${t('search_ue')}" value="${esc(ueSearch)}" oninput="ueSearch=this.value;render()" style="padding-left:30px">
-      </div>
-      <button class="primary" onclick="openUEForm()"><i class="ti ti-plus"></i> ${t('new_ue')}</button>
-    </div>`;
-  if(!activeSecUEs().length){h+=`<div class="empty"><i class="ti ti-stack-2"></i><span>${t('no_units')}</span></div>`;}
-  else if(!list.length){h+=`<div class="empty"><i class="ti ti-search-off"></i><span>${t('no_results')}</span></div>`;}
-  else{
-    h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">`;
-    list.forEach(u=>{
-      const rels=DB.relaciones.filter(r=>(r.ue1_id===u.id||r.ue2_id===u.id)&&activeSecUEIds().has(r.ue1_id)&&activeSecUEIds().has(r.ue2_id)).length;
-      h+=`<div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:12px;cursor:pointer" onclick="openUEForm('${u.id}')">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-          <div style="display:flex;align-items:center;gap:6px">
-            ${u.color?`<span class="swatch" style="background:${esc(u.color)}"></span>`:''}
-            <span style="font-size:15px;font-weight:500">${esc(u.nombre)}</span>
-          </div>
-          <span class="badge ${isCorteType(u.tipo)?'corte':'estrato'}">${typeLabel(u.tipo)}</span>
-        </div>`;
-      if(u.etiqueta)h+=`<div style="font-size:12px;color:var(--text);margin-bottom:2px">${esc(u.etiqueta)}</div>`;
-      if(u.descripcion)h+=`<div style="font-size:11px;color:var(--text2);margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(u.descripcion)}</div>`;
-      const meta=[];
-      if(u.munsell)meta.push(u.munsell);
-      if(u.inclusiones)meta.push(u.inclusiones.split(',')[0].trim());
-      if(u.orden!=='')meta.push(t('order_s')+' '+u.orden);
-      const ns=muestrasOfUE(u.id).length;if(ns)meta.push(ns+' '+t('samples_s'));
-      meta.push(rels+' '+t('rels_s'));
-      h+=`<div style="font-size:10px;color:var(--text3);margin-top:3px">${meta.map(esc).join(' · ')}</div></div>`;
-    });
-    h+=`</div>`;
-  }
-  h+=`</div>`;pane.innerHTML=h;
-}
-
 // ── Relaciones panel (used in split and single) ─────────────
 function buildRelPanel(an){
   const errRel=new Set([...an.selfIds,...an.dupIds]);
@@ -291,6 +247,7 @@ function helpES(){return`
 
 <h3>Unidades de Estratificación (UdE)</h3>
 <p>Cada UdE tiene un nombre/número, un tipo, y campos opcionales: etiqueta corta, descripción, color Munsell, composición e inclusiones. Al escribir un código Munsell (ej. <code>10YR 5/3</code>), el sistema autocompleta el nombre perceptual y el color.</p>
+<p>La pestaña UdE muestra las unidades como <strong>Tarjetas</strong> o <strong>Lista</strong>, ordenadas por nombre, creación o estratigrafía. Vuelve a elegir un orden para invertirlo. En orden <strong>Estratigráfico</strong> se agrupan por nivel (F1 es el más reciente), junto a una columna de estratos: haz clic en un estrato para ir a su nivel. La columna es esquemática: muestra el orden, no el grosor ni la profundidad.</p>
 
 <h3>Relaciones / Matriz</h3>
 <p>Define las relaciones entre UdE. En pantallas anchas, la vista se divide automáticamente: relaciones a la izquierda, matriz a la derecha (actualización en tiempo real). Usa el botón ⊞ del header para activar/desactivar esta vista dividida.</p>
@@ -304,7 +261,7 @@ function helpES(){return`
 </table>
 
 <h3>Símbolos por tipo y configuración</h3>
-<p>En <strong>Configuración</strong>, el <strong>Estilo</strong> cambia el aspecto de toda la aplicación: «Estratos» o «Clásico». Los dos tienen tema claro y oscuro, y el proyecto no cambia. En «Estratos», al hacer clic en una unidad de la matriz su ficha aparece a la derecha.</p>
+<p>En <strong>Configuración</strong>, el <strong>Estilo</strong> cambia el aspecto de toda la aplicación: «Estratos», «Corte» o «Clásico». Todos tienen tema claro y oscuro, y el proyecto no cambia. En «Estratos» y «Corte», al hacer clic en una unidad de la matriz su ficha aparece a la derecha. En «Corte», cada vista es un estrato del menú, y la sección se elige en la lista de arriba. <strong>Achurado</strong> añade una trama a cada símbolo de «Ver por tipo».</p>
 <p>Con <strong>Ver por tipo</strong>, cada unidad usa un símbolo de diagrama de flujo según su tipo: depósito, rectángulo; relleno, documento; piso, romboide; muro, rectángulo con doble borde lateral; columna, cilindro; derrumbe, rectángulo con la parte superior inclinada; corte y fosa, elipse. Los demás tipos se dibujan como depósito. En <strong>Configuración</strong> (engrane) decides si las líneas llevan flecha.</p>
 <h3>Diagnóstico</h3>
 <p>Analiza la consistencia del grafo en tiempo real: errores (ciclos, duplicados), advertencias (redundancias, unidades sin relaciones, roca madre fuera de posición) y estadísticas de la sección.</p>
@@ -359,6 +316,7 @@ function helpEN(){return`
 <p>A section represents an excavation profile or trench. Each section has its own independent matrix. You can add coordinates (lat/lon) to visualize spatial distribution on the Map and export to GeoJSON for GIS.</p>
 <h3>Units of Stratification (UoS)</h3>
 <p>Each UoS has a name/number, a type, and optional fields: short label, description, Munsell color, composition and inclusions. When entering a Munsell code (e.g. <code>10YR 5/3</code>), the system autocompletes the perceptual name and color.</p>
+<p>The UoS tab shows the units as <strong>Cards</strong> or a <strong>List</strong>, sorted by name, creation or stratigraphy. Choose an order again to reverse it. In <strong>Stratigraphic</strong> order they are grouped by level (F1 is the most recent) next to a column of layers: click a layer to go to its level. The column is schematic: it shows the order, not thickness or depth.</p>
 <h3>Relationships / Matrix</h3>
 <p>Define relationships between UoS. On wide screens, the view splits automatically: relationships on the left, matrix on the right (real-time update). Use the ⊞ button in the header to toggle this split view.</p>
 <table>
@@ -370,7 +328,7 @@ function helpEN(){return`
   <tr><td><code>No physical relationship</code></td><td>No direct physical relationship</td><td>Sin contacto</td></tr>
 </table>
 <h3>Symbols by type and settings</h3>
-<p>In <strong>Settings</strong>, <strong>Style</strong> changes the look of the whole app: "Strata" or "Classic". Both have a light and a dark theme, and the project does not change. In "Strata", clicking a unit in the matrix shows its record on the right.</p>
+<p>In <strong>Settings</strong>, <strong>Style</strong> changes the look of the whole app: "Strata", "Cut" or "Classic". All have a light and a dark theme, and the project does not change. In "Strata" and "Cut", clicking a unit in the matrix shows its record on the right. In "Cut", each view is a layer of the menu, and the section is chosen in the list at the top. <strong>Hatching</strong> adds a pattern to each symbol of "View by type".</p>
 <p>With <strong>View by type</strong>, each unit uses a flowchart symbol for its type: deposit, rectangle; fill, document; floor, parallelogram; wall, rectangle with double side borders; column, cylinder; tumble, rectangle with a slanted top; cut and pit, ellipse. Other types are drawn as deposits. In <strong>Settings</strong> (gear) you choose whether lines have arrows.</p>
 
 <h2>Keyboard shortcuts</h2>
@@ -392,7 +350,7 @@ function helpEN(){return`
 // ── Sec selector ─────────────────────────────────────────────
 function renderSecSelector(){
   const area=document.getElementById('sec-selector-area');
-  if(!area)return;
+  if(!area||isCorte())return; // renderSide draws its own
   if(!DB.secciones.length){
     area.innerHTML=`<button class="primary sm" onclick="openSecForm()"><i class="ti ti-map-pin"></i> ${t('create_sec')}</button>`;
   }else{

@@ -8,10 +8,10 @@ try{const s=JSON.parse(localStorage.getItem('harris-ue-sort'));if(s&&UE_SORTS.in
 function ueByName(a,b){return a.nombre.localeCompare(b.nombre,undefined,{numeric:true});}
 // strat = as drawn: top to bottom, then left to right. Units that are not in
 // the matrix have no stratigraphic position: always last, whatever the direction.
-function sortUEs(list,an){
-  const d=ueSort.rev?-1:1;
-  if(ueSort.by==='name')return list.slice().sort((a,b)=>d*ueByName(a,b));
-  if(ueSort.by==='created'){const i=new Map(DB.unidades.map((u,n)=>[u.id,n]));return list.slice().sort((a,b)=>d*(i.get(a.id)-i.get(b.id)));}
+function sortUEs(list,an,s=ueSort){
+  const d=s.rev?-1:1;
+  if(s.by==='name')return list.slice().sort((a,b)=>d*ueByName(a,b));
+  if(s.by==='created'){const i=new Map(DB.unidades.map((u,n)=>[u.id,n]));return list.slice().sort((a,b)=>d*(i.get(a.id)-i.get(b.id)));}
   const col=an.layout.colOf,lv=an.nodeLevel;
   return list.slice().sort((a,b)=>{
     const ia=col.has(a.id),ib=col.has(b.id);

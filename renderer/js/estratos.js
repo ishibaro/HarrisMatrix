@@ -1,8 +1,15 @@
 // ── "Estratos" style ───────────────────────────────────────
 // A second look for the app. "Clásico" keeps the original screens; everything
 // here only runs, or only shows, while <html data-style="estratos">.
-function isEstratos(){return PREFS.style==='estratos';}
-function applyStyle(){document.documentElement.setAttribute('data-style',PREFS.style);}
+// "Corte" is a variant: same screens, but the layers are the navigation.
+const STYLES=['estratos','corte','clasico'];
+function isEstratos(){return PREFS.style!=='clasico';}
+function isCorte(){return PREFS.style==='corte';}
+function applyStyle(){
+  const d=document.documentElement;
+  d.setAttribute('data-style',isEstratos()?'estratos':'clasico');
+  if(isCorte())d.setAttribute('data-variant','corte');else d.removeAttribute('data-variant');
+}
 
 // Matrix colours. Exports need fixed colours; on screen they follow the theme.
 function matPal(fixed){
@@ -11,7 +18,34 @@ function matPal(fixed){
     :{CB:'var(--mat-line)',CG:'var(--mat-line)',CC:'var(--coral)',HL:'var(--accent)',CCink:'#7D1E42'};
 }
 
-function legendIcon(kind){return shapeSVG(kind,0,0,'none',kind==='corte'?'var(--coral)':'var(--text2)',2.5);}
+// ── Hatching by type (optional, in every style) ────────────
+const HATCH={
+  deposito:[14,14,'',c=>`<circle cx="3" cy="3" r="1.1" fill="${c}"/><circle cx="10" cy="10" r="1.1" fill="${c}"/>`],
+  relleno:[7,7,'rotate(45)',c=>`<path d="M0 0V7" stroke="${c}" stroke-width="1.4"/>`],
+  piso:[14,8,'',c=>`<path d="M1 2H8M8 6H14" stroke="${c}" stroke-width="1.1"/>`],
+  muro:[16,10,'',c=>`<path d="M0 .5H16M0 5.5H16M4 .5V5.5M12 5.5V10.5" stroke="${c}" stroke-width=".9"/>`],
+  columna:[5,5,'',c=>`<path d="M2.5 0V5" stroke="${c}" stroke-width="1"/>`],
+  derrumbe:[16,12,'',c=>`<path d="M2 4l3-3 4 1-1 4-4 1zM10 9l3-2 3 2-2 3-3 0z" fill="none" stroke="${c}" stroke-width=".9"/>`]
+};
+const HATCH_INK={v:'var(--mat-line,var(--text2))',d:'#22335C',l:'#ffffff'}; // follows the theme, dark, light
+function hatchOn(){return PREFS.byType&&PREFS.hatch;}
+// Clip paths keep the hatching inside each symbol; they are drawn at the origin.
+function hatchDefs(){
+  return '<defs>'+Object.entries(HATCH).map(([k,[w,h,tr,f]])=>Object.entries(HATCH_INK).map(([i,c])=>
+    `<pattern id="h-${k}-${i}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${tr?` patternTransform="${tr}"`:''}>${f(c)}</pattern>`).join('')
+    +`<clipPath id="hc-${k}">${shapeSVG(k,0,0,'#000','none',0)}</clipPath>`).join('')+'</defs>';
+}
+// Only the sides are hatched: the name always sits on a clean background.
+function hatchSides(kind,x,y,name,ink){
+  if(!HATCH[kind])return'';
+  const w=wrapName(name,SHAPE_TEXT[kind]),tw=Math.max(...w.lines.map(l=>_tw(l,w.fs))),s=(NW-tw)/2-3;
+  if(s<4)return'';
+  // dots are never cut in half beside the name
+  const dot=kind==='deposito',l=dot?Math.floor(s/7)*7:s,rx=dot?Math.ceil((NW-s)/7)*7:NW-s;
+  return `<g class="hx" transform="translate(${x} ${y})" clip-path="url(#hc-${kind})" opacity=".55"><path d="M-6 -8H${l}V${NH+2}H-6ZM${rx} -8H${NW+6}V${NH+2}H${rx}Z" fill="url(#h-${kind}-${ink})"/></g>`;
+}
+function hatchFull(kind,x,y,ink){return hatchOn()&&HATCH[kind]?`<g opacity=".7">${shapeSVG(kind,x,y,`url(#h-${kind}-${ink})`,'none',0)}</g>`:'';}
+function legendIcon(kind){return shapeSVG(kind,0,0,'none',kind==='corte'?(isEstratos()?'var(--coral)':'#D85A30'):'var(--text2)',2.5)+hatchFull(kind,0,0,'v');}
 
 // ── Selected unit: outline, connected lines and rows ───────
 let selUE=null,matRes=null;
@@ -88,10 +122,11 @@ function secListHTML(){
     <button class="sd-go" ${s.id===activeSecId?'aria-current="true"':''} onclick="pickSec('${s.id}')">${coreSVG(lv[s.id])}<span><b>${esc(s.nombre||'—')}</b><small>${count[s.id]||0} ${t('stat_ues')}</small></span></button>
     <button class="sd-ed icon sm" onclick="openSecForm('${s.id}')" title="${t('edit_sec')}" aria-label="${t('edit_sec')}: ${esc(s.nombre||'')}"><i class="ti ti-pencil"></i></button></div>`).join('');
 }
-function pickSec(id){selUE=null;setActiveSec(id);if(currentTab==='secciones'||currentTab==='help')switchTab('relmat');}
+function pickSec(id){selUE=null;secPop=false;setActiveSec(id);if(currentTab==='secciones'||currentTab==='help')switchTab('relmat');}
 function filterSecs(v){secFilter=v;document.getElementById('sd-list').innerHTML=secListHTML();}
 function renderSide(){
   const el=document.getElementById('side');if(!el||!isEstratos())return;
+  if(isCorte()){renderSideCorte(el);return;}
   const old=document.getElementById('sd-list'),keep=old?old.scrollTop:0,find=DB.secciones.length>6;
   if(!find)secFilter='';
   const typing=document.activeElement&&document.activeElement.id==='sd-find';
@@ -129,17 +164,23 @@ function homeArt(){
 
 // ── Home screen ────────────────────────────────────────────
 function hasProject(){return !!(DB.secciones.length||DB.unidades.length);}
+function homeFoot(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  return `<span>v${APP_VERSION}</span><span>© 2026 iRO, GPL v3</span><span class="he-sp"></span>
+    <select class="lang-select" aria-label="${t('set_lang')}" onchange="setLang(this.value)">${LANG_MANIFEST.map(l=>`<option value="${l.code}"${l.code===LANG?' selected':''}>${l.flag} ${l.name}</option>`).join('')}</select>
+    <button class="icon" onclick="toggleTheme();renderHomeEstratos()" title="${t('set_theme')}" aria-label="${t('set_theme')}"><i class="ti ti-${dark?'moon':'sun'}"></i></button>
+    <button class="icon" onclick="openSettings()" title="${t('settings')}" aria-label="${t('settings')}"><i class="ti ti-settings"></i></button>`;
+}
 function renderHomeEstratos(){
   const el=document.getElementById('home-es');if(!el)return;
-  if(!isEstratos()){el.innerHTML='';return;}
+  if(el.dataset.v!==PREFS.style){el.innerHTML='';el.dataset.v=PREFS.style;}
+  if(!isEstratos())return;
+  if(isCorte()){renderHomeCorte(el);return;}
   if(!document.getElementById('he-top'))el.innerHTML=`<div id="he-top"></div><div class="he-art">${homeArt()}<div id="he-foot"></div></div>`;
-  const n=DB.secciones.length,dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const n=DB.secciones.length;
   const b=(fn,k)=>`<button onclick="${fn}">${t(k)}</button>`;
   document.getElementById('he-top').innerHTML=`<div class="he-name"><h1>${esc(t('app_title')).replace(' ','<br>')}</h1><p>${t('he_desc')}</p></div>
     <div class="he-menu">${hasProject()?`<button class="he-go" onclick="leaveHome();render()"><b>${t('he_continue')}</b><span>${esc(DB.proyecto.nombre)}, ${n} ${t(n===1?'he_sec1':'he_secs')}</span></button>`:''}
     ${b('startNewProjectFlow()','hc_new')}${b('importProject()','hc_open')}${b('openExample()','hc_ex')}${b("leaveHome();switchTab('help')",'hc_help')}</div>`;
-  document.getElementById('he-foot').innerHTML=`<span>v${APP_VERSION}</span><span>© 2026 iRO, GPL v3</span><span class="he-sp"></span>
-    <select class="lang-select" aria-label="${t('set_lang')}" onchange="setLang(this.value)">${LANG_MANIFEST.map(l=>`<option value="${l.code}"${l.code===LANG?' selected':''}>${l.flag} ${l.name}</option>`).join('')}</select>
-    <button class="icon" onclick="toggleTheme();renderHomeEstratos()" title="${t('set_theme')}" aria-label="${t('set_theme')}"><i class="ti ti-${dark?'moon':'sun'}"></i></button>
-    <button class="icon" onclick="openSettings()" title="${t('settings')}" aria-label="${t('settings')}"><i class="ti ti-settings"></i></button>`;
+  document.getElementById('he-foot').innerHTML=homeFoot();
 }
