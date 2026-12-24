@@ -36,10 +36,11 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Coordenadas invertidas en `ejemplo.harris.json`.
 - [x] GitHub borra los instaladores compilados después de 1 día.
 - [x] Trazar de nuevo las líneas de la matriz (`js/routing.js`).
-- [x] Prueba de arranque automática en Windows y Mac al compilar
-      (`test/arranque.mjs`), con capturas.
+- [x] Prueba de arranque al compilar (`test/arranque.mjs`), con capturas: siempre
+      en Windows; en Mac, solo al marcar la casilla de "Run workflow".
+- [x] Aviso en Diagnóstico: una unidad sobre otra y a la vez contemporáneas.
 - [ ] Probar el instalador en Windows. En Mac no hay equipo para probarlo a mano:
-      solo la prueba automática.
+      solo esa prueba.
 - [ ] Poner la fecha en `CHANGELOG.md`, pasar la rama a `main` y crear el tag.
 
 ## Después

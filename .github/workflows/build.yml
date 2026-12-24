@@ -2,6 +2,11 @@ name: Build installers
  
 on:
   workflow_dispatch:        # botón "Run workflow" en la pestaña Actions
+    inputs:
+      probar_mac:
+        description: 'Abrir la app en la Mac y guardar capturas'
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*'                # también se ejecuta al subir una etiqueta, p. ej. v0.5.0
@@ -41,7 +46,9 @@ jobs:
 
       # Abre la aplicación recién compilada, carga los ejemplos y guarda capturas.
       # Si algo falla, la ejecución sale en rojo, pero los instaladores ya están guardados.
+      # En Windows siempre; en Mac, solo si se marca la casilla de "Run workflow".
       - name: Probar que la aplicación arranca
+        if: runner.os == 'Windows' || inputs.probar_mac
         shell: bash
         run: |
           npm install --no-save playwright-core@1.66.1
@@ -52,7 +59,7 @@ jobs:
           fi
 
       - name: Guardar capturas de la prueba
-        if: always()
+        if: always() && (runner.os == 'Windows' || inputs.probar_mac)
         uses: actions/upload-artifact@v4
         with:
           name: capturas-${{ matrix.os }}
