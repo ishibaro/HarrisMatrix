@@ -130,6 +130,7 @@ function renderHomeLabels(){
   const hti=document.getElementById('home-theme-icon2');
   const thm=document.documentElement.getAttribute('data-theme');
   if(hti)hti.className=thm==='dark'?'ti ti-moon':'ti ti-sun';
+  document.querySelector('.home-logo').textContent=t('app_title');
   document.getElementById('home-sub').textContent=(LANG==='es'?'editor estratigráfico':'stratigraphic editor')+' · v'+APP_VERSION;
   document.getElementById('hc-new').textContent=t('hc_new');
   document.getElementById('hc-new-d').textContent=t('hc_new_d');

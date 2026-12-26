@@ -63,6 +63,6 @@
 .hp-ex{grid-template-columns:1fr}
 }
 .hp-main p+figure,.hp-main h2+figure{margin:12px 0 18px}
-.help-q{flex:none;color:var(--text2)}
+.help-q{flex:none;vertical-align:middle;margin-left:6px;color:var(--text2)}
 #pane-mapa{position:relative}
 #map-help{position:absolute;right:12px;top:12px;background:var(--surface);border-radius:var(--r)}

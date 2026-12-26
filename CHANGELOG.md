@@ -22,12 +22,20 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   Google en cada arranque.
 
 ### Corregido
-- Deshacer después de crear o cambiar una sección ya no la hace perder: antes desaparecía
-  y rehacer no la recuperaba. Igual con los datos del proyecto.
 - El aviso de una unidad relacionada consigo misma salía en español en la app en inglés.
 - Los enlaces del mapa ("OpenStreetMap", "Leaflet") se abren en el navegador. Antes
   la web ocupaba la ventana de la app.
 - En el tema oscuro, las barras de desplazamiento ya no son blancas.
+- El número de errores junto a "Diagnóstico" se lee en todos los estilos.
+- En inglés quedaban textos en español: el título de Inicio en el estilo Clásico, la
+  lista de unidades de Muestras y las marcas de las relaciones.
+
+### Mejorado
+- **Estilo Clásico, más legible**: textos con más contraste y sin letra de 10 px.
+- En Muestras, las coordenadas x, y se ven completas.
+- Los botones SVG y PNG ya no saltan de línea en ventanas medianas.
+- Mismas palabras en toda la app: "UdE" ("UoS" en inglés), también en la posición
+  horizontal, y "colour" en inglés.
 
 ### Cambiado
 - **Electron 43** (antes 36), con siete versiones de correcciones de seguridad.

@@ -18,7 +18,7 @@ function fillLazy(el){
   el.value=v;
 }
 function secUESelect(selectedId){
-  const opts=['<option value="">— UdE —</option>'];
+  const opts=['<option value="">— '+t('ue_col')+' —</option>'];
   activeSecUEs().sort((a,b)=>a.nombre.localeCompare(b.nombre,undefined,{numeric:true})).forEach(u=>{
     opts.push(`<option value="${u.id}"${u.id===selectedId?' selected':''}>${esc(u.nombre)}${isCorteType(u.tipo)?' ⬭':''}</option>`);
   });
@@ -101,9 +101,9 @@ function buildRelPanel(an){
     secRels.forEach((r,i)=>{
       const isErr=errRel.has(r.id),isRed=an.redundantIds.has(r.id);
       let marker='';
-      if(an.selfIds.has(r.id))marker='<span title="auto-ref" style="margin-left:4px">‼️</span>';
-      else if(an.dupIds.has(r.id))marker='<span title="duplicado" style="margin-left:4px">❗</span>';
-      else if(isRed&&!filterRedundant)marker='<span title="redundante" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>';
+      if(an.selfIds.has(r.id))marker=`<span title="${LANG==='es'?'Consigo misma':'Related to itself'}" style="margin-left:4px">‼️</span>`;
+      else if(an.dupIds.has(r.id))marker=`<span title="${LANG==='es'?'Duplicada':'Duplicate'}" style="margin-left:4px">❗</span>`;
+      else if(isRed&&!filterRedundant)marker=`<span title="${LANG==='es'?'Redundante':'Redundant'}" style="margin-left:4px;font-size:10px;opacity:0.6">🔁</span>`;
       rows.push(`<tr class="rel-row" data-a="${r.ue1_id}" data-b="${r.ue2_id}" style="border-bottom:0.5px solid var(--border)${isErr?';background:var(--danger-bg)':''}${isRed&&filterRedundant?';opacity:0.4':''}">
         <td style="padding:4px 8px;color:var(--text3);font-size:11px">${i+1}${marker}</td>
         <td style="padding:4px 8px">${ueCellHTML(r.id,'ue1_id',r.ue1_id)}</td>
@@ -122,14 +122,14 @@ function buildRelPanel(an){
 
 function buildMatPanel(an,r){
   const sec=secById(activeSecId);
-  let h=`<div style="padding:9px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  let h=`<div style="padding:9px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap" class="mat-bar">
     <span class="mat-sec" style="font-size:11px;color:var(--text2)"><i class="ti ti-layers-subtract" style="color:var(--coral)"></i> ${esc(sec?.nombre||'—')}</span>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${filterRedundant?'checked':''} onchange="filterRedundant=this.checked;render()" style="width:auto;accent-color:var(--blue)"> ${t('hide_red')}</label>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${useColors?'checked':''} onchange="setPref('colors',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('use_colors')}</label>
     <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${PREFS.byType?'checked':''} onchange="setPref('byType',this.checked)" style="width:auto;accent-color:var(--blue)"> ${t('by_type')}</label>
-    <div style="flex:1"></div>
+    <div style="margin-left:auto;display:flex;gap:8px">
     <button class="sm" onclick="exportSVG()"><i class="ti ti-download"></i> SVG</button>
-    <button class="sm" onclick="exportPNG()"><i class="ti ti-photo"></i> PNG</button>
+    <button class="sm" onclick="exportPNG()"><i class="ti ti-photo"></i> PNG</button></div>
   </div>
   ${r&&PREFS.byType?`<div class="mat-leg">${matrixLegend(an).map(l=>`<span><svg width="42" height="24" viewBox="-7 -6 80 44" aria-hidden="true">${legendIcon(l.kind)}</svg>${l.label}</span>`).join('')}</div>`:''}
   ${r?matViewHTML(r):`<div class="empty"><i class="ti ti-binary-tree"></i><span>${t('mat_empty')}</span></div>`}`;
@@ -242,7 +242,7 @@ function renderSecSelector(){
   }else{
     const active=secById(activeSecId);
     area.innerHTML=`<div style="display:flex;align-items:center;gap:6px">
-      <span style="font-size:11px;color:var(--text2)">${t('active_sec')}:</span>
+      <span style="font-size:11px;color:var(--text2);white-space:nowrap">${t('active_sec')}:</span>
       <select onchange="setActiveSec(this.value)" style="background:var(--bg2);border:0.5px solid var(--border);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--coral);cursor:pointer;max-width:150px">
         ${DB.secciones.map(s=>`<option value="${s.id}"${s.id===activeSecId?' selected':''}>${esc(s.nombre||'—')}</option>`).join('')}
       </select>

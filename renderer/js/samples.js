@@ -41,7 +41,7 @@ function renderMuestras(){
     h+=`<div class="empty"><i class="ti ti-flask"></i><span>${t('no_samples_tab')}</span></div>`;
   }else{
     const th=(s,w)=>`<th style="padding:5px 6px;text-align:left;${w?`width:${w}px`:''}">${s}</th>`;
-    h+=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:1100px"><thead><tr style="font-size:11px;color:var(--text2)">
+    h+=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:1230px"><thead><tr style="font-size:11px;color:var(--text2)">
       ${th('#',28)}${th(t('ue_col'),110)}${th(t('sample_code'),100)}${th(t('bp'),90)}${th(t('bp_err'),70)}${th(t('cal'),120)}${th(t('rel_date'),150)}${th(t('material'),110)}${th(t('nominal_col'),170)}${th('x',70)}${th('y',70)}${th('z',60)}${th('',44)}
     </tr></thead><tbody>`;
     list.forEach((m,i)=>{
@@ -52,7 +52,7 @@ function renderMuestras(){
         <td style="padding:4px 6px"><input value="${esc(m.fecha_rel||'')}" maxlength="30" style="min-width:130px" onchange="updateMuestra('${m.id}','fecha_rel',this.value,this)"></td>
         ${cell(m,'material',90)}
         <td style="padding:4px 6px;font-size:11px;color:var(--text2);white-space:nowrap" id="nom-${m.id}">${esc(nominalText(m.bp))}</td>
-        ${cell(m,'x',60)}${cell(m,'y',60)}${cell(m,'z',50)}
+        ${cell(m,'x',92)}${cell(m,'y',84)}${cell(m,'z',50)}
         <td style="padding:4px 6px"><button class="danger sm icon" onclick="deleteMuestra('${m.id}')"><i class="ti ti-trash"></i></button></td>
       </tr>`;
     });
@@ -146,7 +146,7 @@ function openSampleForm(ueId,id){
           <input id="sm-cal" value="${val(v.cal)}" placeholder="${t('cal_ph')}" oninput="markSampleDirty()"></label>
       </div>
       <div class="munsell-preview" style="margin:-2px 0 10px"><span id="sm-nom-t">${esc(nominalText(v.bp))}</span></div>
-      <div style="font-size:10px;color:var(--text3);margin:-6px 0 10px">${t('nominal_note')}</div>
+      <div style="font-size:11px;color:var(--text3);margin:-6px 0 10px">${t('nominal_note')}</div>
       <label class="field"><span class="lbl">${t('rel_date')} <span class="opt">(${t('opt')})</span></span>
         <input id="sm-rel" value="${val(v.fecha_rel)}" maxlength="30" placeholder="${t('rel_ph')}" oninput="markSampleDirty()"></label>
       <div class="grid3">
@@ -154,7 +154,7 @@ function openSampleForm(ueId,id){
         <label class="field"><span class="lbl">y</span><input id="sm-y" value="${val(v.y)}" oninput="markSampleDirty()"></label>
         <label class="field"><span class="lbl">z</span><input id="sm-z" value="${val(v.z)}" oninput="markSampleDirty()"></label>
       </div>
-      <div style="font-size:10px;color:var(--text3);margin:-4px 0 4px">${t('coords_note')}</div>
+      <div style="font-size:11px;color:var(--text3);margin:-4px 0 4px">${t('coords_note')}</div>
       <div id="sm-msg" style="color:var(--danger);font-size:11px;min-height:14px"></div>
       <div class="modal-actions">
         ${editing?`<button class="danger" onclick="doDelSample('${ueId}','${m.id}')" style="margin-right:auto"><i class="ti ti-trash"></i> ${t('del')}</button>`:''}

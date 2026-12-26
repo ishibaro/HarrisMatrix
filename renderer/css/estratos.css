@@ -84,7 +84,7 @@ label.field .lbl{font-size:13px}
 .set-h{font-size:15px;font-weight:700}
 .set-row small{font-size:13px}
 .sec-card{background:var(--surface);border:1px solid var(--border2)}
-.badge.corte{background:color-mix(in srgb,var(--coral) 16%,transparent)}
+.badge.corte{background:color-mix(in srgb,var(--coral) 9%,transparent)}
 
 /* ── Units tab ── */
 .uv-card{background:var(--surface);border:1px solid var(--border2)}
@@ -120,6 +120,11 @@ label.field .lbl{font-size:13px}
 #mat-hl{pointer-events:none}
 #mat-ol{pointer-events:none}
 .mat-ctl,.mat-mini{border-width:1px}
+.mat-col>div.mat-bar:first-child{padding-inline:10px!important;column-gap:7px!important}
+.mat-bar label{gap:4px!important}
+.mat-bar button{padding-inline:6px}
+.mat-bar>div{gap:4px!important}
+.rel-new select{text-overflow:ellipsis;padding-left:8px}
 .rel-new{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr)!important;gap:6px!important}
 .rel-new #new-add{grid-column:1/-1;justify-content:center;background:var(--surface)}
 .rel-new select{height:34px}

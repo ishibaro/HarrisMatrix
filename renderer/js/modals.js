@@ -232,13 +232,13 @@ function openRefs(){
         <img src="img/logo.svg" class="about-logo-img" alt="" onerror="this.style.display='none'">
         <h3>${LANG==='es'?'Sobre el método':'About the method'}</h3>
         <p>${LANG==='es'?'La Matriz de Harris fue desarrollada por Edward C. Harris.':'The Harris Matrix was developed by Edward C. Harris.'} <a href="https://harrismatrix.com/about-the-book/" target="_blank">Principles of Archaeological Stratigraphy</a>.</p>
-        <h3>${LANG==='es'?'Datos de color Munsell':'Munsell color data'}</h3>
+        <h3>${LANG==='es'?'Datos de color Munsell':'Munsell colour data'}</h3>
         <p>${LANG==='es'?'Equivalencias hex:':'Hex equivalences:'} <a href="https://github.com/davidwcraig/munspace/" target="_blank">munspace (David W. Craig)</a>. ${LANG==='es'?'Nombres perceptuales:':'Perceptual names:'} USDA Soil Survey Manual / Munsell Soil Color Charts.</p>
         <h3>${t('cite_title')}</h3>
         <div class="lic">iRO (2026). <i>${LANG==='es'?'Gestor de Matrices de Harris':'Harris Matrix Manager'}</i>. GPL v3.</div>
         <h3>${LANG==='es'?'Licencia':'License'}</h3>
         <div class="lic">«Gestor de Matrices de Harris» Copyright (C) 2026 iRO<br><br>
-        This program is free software under the GNU GPL v3 or later. See &lt;<a href="https://www.gnu.org/licenses/" target="_blank">https://www.gnu.org/licenses/</a>&gt;.</div>
+        ${LANG==='es'?'Este programa es software libre, bajo la licencia GNU GPL v3 o posterior. Consulta':'This program is free software under the GNU GPL v3 or later. See'} &lt;<a href="https://www.gnu.org/licenses/" target="_blank">https://www.gnu.org/licenses/</a>&gt;.</div>
       </div>
       <div class="modal-actions"><button onclick="closeModal()">OK</button></div>
     </div></div>`;

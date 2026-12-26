@@ -1,13 +1,13 @@
 # Estado del programa
 
-Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
+Actualizado: 26 de diciembre de 2026. El detalle de cada versión está en
 [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
 | Terminada, sin publicar | 0.8.0, en `main` (incluye la 0.7.0) |
-| En desarrollo | 0.9.0, en la rama `v0.9.0` |
+| Lista para probar | 0.9.0, en la rama `v0.9.0` |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; la 0.8.0 es la última para macOS 11 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -37,7 +37,9 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [ ] Probar una matriz real de 300 unidades de un usuario.
 - [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
       arranca con el aislamiento activado en Windows y Mac.
-- [ ] Probar el instalador en Windows, crear el tag `v0.8.0` y publicar.
+- [ ] Compilar de nuevo desde `main`: el tag `v0.8` es anterior a la corrección de
+      deshacer (`69794d8`).
+- [ ] Probar el instalador en Windows y publicar.
 
 ## 0.9.0
 
@@ -48,8 +50,9 @@ Actualizado: 24 de diciembre de 2026. El detalle de cada versión está en
 - [x] Sin corrector ortográfico, y ninguna conexión salvo el fondo del mapa.
 - [x] Ayuda nueva: 19 páginas en dos idiomas, con buscador, dibujos, ejemplos y "?" en
       cada vista. La anterior se quitó.
-- [ ] Revisión visual en los tres estilos, los dos temas y los dos idiomas.
-- [ ] Documentos y README.
+- [x] Revisión visual en los tres estilos, los dos temas y los dos idiomas.
+- [x] Documentos y README.
+- [ ] Probar en Windows, pasar a `main`, compilar y publicar.
 
 **Por qué Electron 43 y no la 45:** desde la 44 hace falta macOS 13, y no se sabe
 cuántos usuarios siguen en macOS 12. La 43 dejará de recibir correcciones cuando
@@ -65,7 +68,7 @@ Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está 
 
 | Versión | Contenido |
 |---|---|
-| **0.9.0** | Electron 43 y pruebas en el repositorio (hecho). Ayuda por temas, con buscador, "Abrir este ejemplo" y "?" en cada vista |
+| **0.9.0** | Electron 43 y pruebas en el repositorio y ayuda por temas, con buscador, ejemplos y "?" en cada vista (hecho) |
 | **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro |
 | **0.11.0** | Plugin de QGIS, y lectura del GeoPackage en la app |
 | **0.12.0** | Captura en campo |
