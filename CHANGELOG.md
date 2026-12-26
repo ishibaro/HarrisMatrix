@@ -73,6 +73,8 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   (sandbox de Chromium), salvo en Linux como administrador.
 
 ### Corregido
+- Deshacer después de crear o cambiar una sección ya no la hace perder: antes desaparecía
+  y rehacer no la recuperaba. Igual con los datos del proyecto.
 - Eliminar una sección elimina también sus unidades, muestras y relaciones. Antes
   quedaban escondidas en el archivo. Ahora se puede deshacer.
 - La app avisa si no pudo guardar un archivo, o si el proyecto ya no cabe en la
