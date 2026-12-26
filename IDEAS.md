@@ -17,6 +17,8 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Relación "Igual a": una sola caja para varios nombres~~ (0.8.0)
 - [x] ~~Tipo "Superficie"~~ (0.8.0)
 - [ ] Posición "a la izquierda" o "a la derecha" de una unidad
+- [ ] Elegir en Configuración el color de las líneas de conexión y del borde de las
+  unidades. Algo simple, en una versión posterior
 - [ ] Probar una matriz real de 300 unidades de un usuario
 - [ ] Unir las matrices de varias secciones en una general
 - [ ] Agrupar unidades en fases y periodos, y mostrarlos en la matriz
