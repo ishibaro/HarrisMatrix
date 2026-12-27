@@ -13,8 +13,8 @@ const sqlName=n=>'"'+String(n).replace(/"/g,'""')+'"';
 async function gpkgTables(bytes){
   const db=await openGPKG(bytes);
   try{
-    return(db.exec("SELECT c.table_name,c.identifier FROM gpkg_contents c JOIN gpkg_geometry_columns g ON g.table_name=c.table_name WHERE c.data_type='features' ORDER BY c.rowid")[0]?.values||[])
-      .map(([table,name])=>({table,name:name||table,count:db.exec(`SELECT count(*) FROM ${sqlName(table)}`)[0].values[0][0]}));
+    return(db.exec("SELECT c.table_name,c.identifier,g.geometry_type_name FROM gpkg_contents c JOIN gpkg_geometry_columns g ON g.table_name=c.table_name WHERE c.data_type='features' ORDER BY c.rowid")[0]?.values||[])
+      .map(([table,name,type])=>({table,name:name||table,kinds:/POLYGON/i.test(type)?['areas']:/LINESTRING/i.test(type)?['lines']:/POINT/i.test(type)?['pts']:['areas','lines','pts'],count:db.exec(`SELECT count(*) FROM ${sqlName(table)}`)[0].values[0][0]}));
   }catch(e){throw layerError('bad');}finally{db.close();}
 }
 function wkbInto(f,b,start,at){

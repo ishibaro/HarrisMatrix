@@ -3,7 +3,7 @@
 // read it, never its data: {id, nombre, ruta, tipo, color, visible, columnas}. "tipo" is csv
 // or the id of a module of kind "layer". "columnas", only for csv, holds titles, not
 // positions, so the file may gain or reorder columns.
-// What was read from the files is in layerData: id → {key, feats, box} or {key, err}; a csv
+// What was read from the files is in layerData: id → {key, feats, kinds, box} or {key, err}; a csv
 // also has its table. The features are described in layers/geojson.js.
 const layerData=new Map();let csvIn=null;
 const LAYER_COLORS=['#8a4fc4','#c26a00','#16805a','#b5306f'];
@@ -42,6 +42,15 @@ async function readFeatures(m,f,table){
   try{const feats=await m.read(f.data,{side:f.side,table});if(!feats.length)throw layerError('empty');return feats;}
   catch(e){console.error('Layer',e);customAlert(`${f.name}: ${layerWhy(e)}`);return null;}
 }
+// What a layer has, as in the legend of a GIS: polygon, line and point
+function layerIcon(kinds,color){
+  const G={areas:'<path d="M1.7 4.6 8 1.6l4.6 3.8-1.7 6.7-7.7-.7z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+    lines:'<path d="M1.5 11.3 5.4 4.2 8.8 9l3.7-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    pts:'<circle cx="7" cy="7" r="4.6" fill="currentColor"/>'};
+  const on=['areas','lines','pts'].filter(k=>kinds?.includes(k));
+  return `<i class="map-sym" style="color:${color}" aria-hidden="true">${(on.length?on:['pts']).map(k=>`<svg width="14" height="14" viewBox="0 0 14 14">${G[k]}</svg>`).join('')}</i>`;
+}
+const tableRow=(x,i,type,on)=>`<label class="set-row"><input type="${type}" name="tbl" value="${i}"${on?' checked':''}>${layerIcon(x.kinds,'var(--text2)')}<span>${esc(x.name)}<small>${tParam('layer_count',x.count)}</small></span></label>`;
 // Which layers of a file with several. → [{table,name}], or null if none was chosen
 async function pickTables(m,f,many){
   if(!m.tables)return[{}];
@@ -52,7 +61,7 @@ async function pickTables(m,f,many){
   return new Promise(done=>{
     const root=document.getElementById('modal-root');
     root.innerHTML=`<div class="modal-bg"><div class="modal csv"><h2>${t(many?'layer_which':'layer_which1')}</h2><p class="imp-note"><b>${esc(f.name)}</b></p>
-      ${list.map((x,i)=>`<label class="set-row"><input type="${many?'checkbox':'radio'}" name="tbl" value="${i}"${i?'':' checked'}><span>${esc(x.name)}<small>${tParam('layer_count',x.count)}</small></span></label>`).join('')}
+      ${list.map((x,i)=>tableRow(x,i,many?'checkbox':'radio',!i)).join('')}
       <div class="modal-actions"><button id="tbl-no">${t('cancel')}</button><button class="primary" id="tbl-ok">${t(many?'map_add':'csv_ok_edit')}</button></div></div></div>`;
     const got=()=>[...root.querySelectorAll('input[name=tbl]:checked')].map(e=>list[+e.value]),ok=document.getElementById('tbl-ok');
     root.querySelectorAll('input[name=tbl]').forEach(e=>{e.onchange=()=>{ok.disabled=!got().length;};});
@@ -91,18 +100,49 @@ function editLayer(id){
   if(d?.table)layerDialog(l,d.table,l.ruta);else nameDialog(l);
 }
 function nameDialog(l){
-  document.getElementById('modal-root').innerHTML=`<div class="modal-bg"><div class="modal csv">
+  document.getElementById('modal-root').innerHTML=`<div class="modal-bg"><div class="modal csv" data-layer="${l.id}">
     <h2>${t('csv_edit')}<button class="icon sm" onclick="closeModal()" aria-label="${t('cancel')}"><i class="ti ti-x"></i></button></h2>
     <p class="imp-note csv-file"><span><b>${esc(l.ruta.split(/[\\/]/).pop()||l.nombre)}</b>${l.ruta?`<small>${esc(l.ruta)}</small>`:''}</span><button class="sm" onclick="locateLayer('${l.id}')">${t('csv_change')}</button></p>
     <label class="field csv-title"><span class="lbl">${t('csv_lname')}</span><input id="layer-name" maxlength="120" value="${esc(l.nombre)}" onkeydown="if(event.key==='Enter')saveLayerName('${l.id}')"></label>
+    <div id="layer-tables"></div>
     <div class="modal-actions"><button onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick="saveLayerName('${l.id}')">${t('csv_ok_edit')}</button></div>
   </div></div>`;
   setTimeout(()=>document.getElementById('layer-name')?.focus(),30);
+  fileTables(l);
 }
-function saveLayerName(id){
-  const l=DB.capas.find(x=>x.id===id),n=document.getElementById('layer-name').value.trim();
-  if(l&&n){l.nombre=n;saveSnapshot();save();}
-  closeModal();renderMapTools();
+// The other layers of the same file: ticked if they are on the map
+let layerFile=null; // {id, f, list} of the dialog on screen
+const layersOf=(l,table)=>DB.capas.filter(x=>x.tipo===l.tipo&&x.ruta===l.ruta&&x.tabla===table);
+async function fileTables(l){
+  const m=MODULES.layer.find(x=>x.id===l.tipo);layerFile=null;
+  if(!m?.tables||!l.ruta||!window.electronAPI)return;
+  let f=null,list=[];
+  try{f=await window.electronAPI.readLayer(l.ruta);if(f?.data)list=await m.tables(f.data);}catch(e){console.error('Layer',e);}
+  const el=document.getElementById('layer-tables');
+  if(list.length<2||!el||!document.querySelector(`[data-layer="${l.id}"]`))return; // closed meanwhile
+  layerFile={id:l.id,f:{...f,name:l.ruta.split(/[\\/]/).pop()},list};
+  el.innerHTML=`<fieldset class="layer-tables"><legend class="lbl">${t('layer_tables')}</legend>${list.map((x,i)=>tableRow(x,i,'checkbox',layersOf(l,x.table).length)).join('')}</fieldset>`;
+}
+async function saveLayerName(id){
+  const l=DB.capas.find(x=>x.id===id),n=document.getElementById('layer-name').value.trim(),lf=layerFile?.id===id?layerFile:null;
+  const want=lf&&new Set([...document.querySelectorAll('#layer-tables input:checked')].map(e=>lf.list[+e.value]));
+  layerFile=null;closeModal();if(!l)return;
+  if(n)l.nombre=n;
+  if(lf){
+    const m=MODULES.layer.find(x=>x.id===l.tipo);
+    let at=DB.capas.indexOf(l)+1;
+    for(const x of lf.list){
+      const now=layersOf(l,x.table);
+      if(want.has(x)&&!now.length){
+        const feats=await readFeatures(m,lf.f,x.table);if(!feats)continue;
+        const y=Object.assign(newLayer(),{nombre:x.name,ruta:l.ruta,tipo:l.tipo,tabla:x.table});
+        DB.capas.splice(at++,0,y);putFeatures(y,feats);
+      }
+    }
+    const out=new Set(lf.list.filter(x=>!want.has(x)).flatMap(x=>layersOf(l,x.table)));
+    DB.capas=DB.capas.filter(x=>!out.has(x));
+  }
+  saveSnapshot();save();renderMapTools();drawLayers();
 }
 function layerDialog(l,table,path){
   const c=layerCols(l.columnas,table.head);
@@ -208,7 +248,8 @@ function putFeatures(l,feats,table){
   let s=90,w=360,n=-90,e=-360;
   const see=p=>{s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1]);};
   feats.forEach(f=>{f.pts.forEach(see);f.lines.forEach(x=>x.forEach(see));f.areas.forEach(a=>a[0].forEach(see));});
-  layerData.set(l.id,{key:layerKey(l),table,feats,box:s>n?[]:s===n&&w===e?[[s,w]]:[[s,w],[n,e]]});
+  const kinds=['areas','lines','pts'].filter(k=>feats.some(f=>f[k].length));
+  layerData.set(l.id,{key:layerKey(l),table,feats,kinds,box:s>n?[]:s===n&&w===e?[[s,w]]:[[s,w],[n,e]]});
 }
 function putLayer(l,table){
   const c=layerCols(l.columnas,table.head);
@@ -238,7 +279,7 @@ function renderMapTools(){
   if(!b){b=document.createElement('div');b.id='map-tools';document.getElementById('pane-mapa').appendChild(b);}
   const row=l=>{
     const d=layerData.get(l.id)||{},bad=!!d.err,n=esc(l.nombre);
-    return `<li${bad?' class="bad"':''}><label><input type="checkbox"${l.visible?' checked':''}${bad?' disabled':''} onchange="layerShow('${l.id}',this.checked)"><i style="background:${l.color}"></i><span title="${n}">${n}</span>${d.feats?`<small>${d.feats.length}</small>`:''}</label>
+    return `<li${bad?' class="bad"':''}><label><input type="checkbox"${l.visible?' checked':''}${bad?' disabled':''} onchange="layerShow('${l.id}',this.checked)">${layerIcon(d.kinds,l.color)}<span title="${n}">${n}</span>${d.feats?`<small>${d.feats.length}</small>`:''}</label>
       <button class="icon sm" onclick="editLayer('${l.id}')" title="${t('map_edit')}" aria-label="${t('map_edit')}: ${n}"><i class="ti ti-pencil"></i></button><button class="icon sm" onclick="layerRemove('${l.id}')" title="${t('map_remove')}" aria-label="${t('map_remove')}: ${n}"><i class="ti ti-x"></i></button>
       ${bad?`<p>${esc(d.err[0].toUpperCase()+d.err.slice(1))}${l.ruta?`<small>${esc(l.ruta)}</small>`:''}<button class="sm" onclick="${d.cols?'editLayer':'locateLayer'}('${l.id}')">${t(d.cols?'map_cols':'map_find')}</button></p>`:''}</li>`;};
   b.innerHTML=`<div class="map-bar"><button class="sm" onclick="openLayer()"><i class="ti ti-plus" aria-hidden="true"></i> ${t('map_add')}</button>${helpBtn('mapa')}</div>

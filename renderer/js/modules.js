@@ -3,7 +3,7 @@
 // the others. Kinds so far:
 //   importer  {id, name, exts:['hm'], read(bytes, ext) → see importers/arched.js}
 //   layer     {id, exts:['kml'], read(bytes,{side,table}) → see layers/geojson.js,
-//             tables(bytes) → [{table,name,count}], if a file may hold several}
+//             tables(bytes) → [{table,name,count,kinds}], if a file may hold several}
 const MODULES={importer:[],layer:[]};
 function registerModule(kind,def){
   if(!MODULES[kind])throw new Error('Unknown kind of module: '+kind);

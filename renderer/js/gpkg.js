@@ -3,6 +3,12 @@
 // Tables: proyecto, unidades_excavacion, ue, muestras, relaciones (plain
 // attribute tables) and puntos (the only one with geometry, EPSG:4326).
 // Sample x/y/z are free-form local coordinates and are NOT mapped.
+//
+// The names below are a contract with other programs, described in docs/GEOPACKAGE.md:
+// a table or column is never renamed or removed. Adding one raises GPKG_SCHEMA.
+// Each table has "fid", which GeoPackage asks for and QGIS needs to edit it; the tables
+// are joined by "id", the identifier of the app.
+const GPKG_SCHEMA=1;
 
 let _sqlPromise=null;
 function getSQL(){if(!_sqlPromise)_sqlPromise=initSqlJs();return _sqlPromise}
@@ -56,49 +62,58 @@ async function buildGPKG(data){
     CONSTRAINT fk_gc_srs FOREIGN KEY(srs_id) REFERENCES gpkg_spatial_ref_sys(srs_id))`);
 
   // ── Data tables
+  const ID='fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, id TEXT NOT NULL UNIQUE';
+  run(`CREATE TABLE esquema(
+    fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, version INTEGER NOT NULL,
+    programa TEXT, programa_version TEXT, exportado TEXT)`);
   run(`CREATE TABLE proyecto(
-    id TEXT PRIMARY KEY, nombre TEXT, director TEXT, temporada TEXT, fecha TEXT)`);
+    ${ID}, nombre TEXT, director TEXT, temporada TEXT, fecha TEXT)`);
   run(`CREATE TABLE unidades_excavacion(
-    id TEXT PRIMARY KEY, proyecto_id TEXT REFERENCES proyecto(id),
+    ${ID}, proyecto_id TEXT REFERENCES proyecto(id),
     nombre TEXT, lat REAL, lon REAL, notas TEXT)`);
   run(`CREATE TABLE ue(
-    id TEXT PRIMARY KEY, unidad_excavacion_id TEXT REFERENCES unidades_excavacion(id),
+    ${ID}, unidad_excavacion_id TEXT REFERENCES unidades_excavacion(id),
     nombre TEXT, tipo TEXT, etiqueta TEXT, descripcion TEXT,
-    munsell TEXT, munsell_nombre TEXT, color TEXT, composicion TEXT, inclusiones TEXT)`);
+    munsell TEXT, munsell_nombre TEXT, color TEXT, composicion TEXT, inclusiones TEXT,
+    pos_modo TEXT, pos_a TEXT, pos_b TEXT, orden TEXT)`);
   run(`CREATE TABLE muestras(
-    id TEXT PRIMARY KEY, ue_id TEXT NOT NULL REFERENCES ue(id),
+    ${ID}, ue_id TEXT NOT NULL REFERENCES ue(id),
     codigo TEXT, id_completo TEXT, c14_bp REAL, error REAL, cal TEXT, fecha_rel TEXT,
     material TEXT, x REAL, y REAL, z REAL, fecha_nominal_aprox TEXT)`);
   run(`CREATE TABLE relaciones(
-    id TEXT PRIMARY KEY, ue1_id TEXT REFERENCES ue(id), tipo TEXT, ue2_id TEXT REFERENCES ue(id))`);
+    ${ID}, ue1_id TEXT REFERENCES ue(id), tipo TEXT, ue2_id TEXT REFERENCES ue(id))`);
   run(`CREATE TABLE puntos(
-    fid INTEGER PRIMARY KEY AUTOINCREMENT, geom POINT,
+    fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom POINT,
     tipo TEXT, ref_id TEXT, nombre TEXT)`);
 
+  // NULL: the next fid
+  const add=(table,v)=>run(`INSERT INTO ${table} VALUES(NULL${',?'.repeat(v.length)})`,v);
+  add('esquema',[GPKG_SCHEMA,'Harris Matrix',APP_VERSION,new Date().toISOString()]);
   const P=data.proyecto||{};
-  run('INSERT INTO proyecto VALUES(?,?,?,?,?)',[P.id||'',P.nombre||'',P.director||'',P.temporada||'',P.fecha||'']);
+  add('proyecto',[P.id||'',P.nombre||'',P.director||'',P.temporada||'',P.fecha||'']);
 
   let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
   (data.secciones||[]).forEach(s=>{
     const lat=numOrNull(s.lat),lon=numOrNull(s.lon);
-    run('INSERT INTO unidades_excavacion VALUES(?,?,?,?,?,?)',[s.id,P.id||'',s.nombre||'',lat,lon,s.notes||'']);
+    add('unidades_excavacion',[s.id,P.id||'',s.nombre||'',lat,lon,s.notes||'']);
     if(lat!==null&&lon!==null&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
       run('INSERT INTO puntos(geom,tipo,ref_id,nombre) VALUES(?,?,?,?)',[gpkgPoint(lon,lat,4326),'unidad_excavacion',s.id,s.nombre||'']);
       minx=Math.min(minx,lon);maxx=Math.max(maxx,lon);miny=Math.min(miny,lat);maxy=Math.max(maxy,lat);
     }
   });
-  (data.unidades||[]).forEach(u=>run('INSERT INTO ue VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-    [u.id,u.seccion_id,u.nombre||'',u.tipo||'',u.etiqueta||'',u.descripcion||'',u.munsell||'',u.munsell_nombre||'',u.color||'',u.composicion||'',u.inclusiones||'']));
+  (data.unidades||[]).forEach(u=>add('ue',
+    [u.id,u.seccion_id,u.nombre||'',u.tipo||'',u.etiqueta||'',u.descripcion||'',u.munsell||'',u.munsell_nombre||'',u.color||'',u.composicion||'',u.inclusiones||'',
+     u.pos_modo||'',u.pos_a||'',u.pos_b||'',String(u.orden??'')]));
   (data.muestras||[]).forEach(m=>{
     const bp=numOrNull(m.bp);
-    run('INSERT INTO muestras VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    add('muestras',
       [m.id,m.ue_id,m.codigo||'',muestraLabel(m),bp,numOrNull(m.error),m.cal||'',m.fecha_rel||'',m.material||'',numOrNull(m.x),numOrNull(m.y),numOrNull(m.z),
        bp!==null?nominalText(bp)+' (nominal, sin calibrar, aprox.)':'']);
   });
-  (data.relaciones||[]).forEach(r=>run('INSERT INTO relaciones VALUES(?,?,?,?)',[r.id,r.ue1_id,r.tipo||'',r.ue2_id]));
+  (data.relaciones||[]).forEach(r=>add('relaciones',[r.id,r.ue1_id,r.tipo||'',r.ue2_id]));
 
   // ── Register tables
-  const attr=[['proyecto','Proyecto'],['unidades_excavacion','Unidades de excavación'],['ue','Unidades estratigráficas'],['muestras','Muestras'],['relaciones','Relaciones estratigráficas']];
+  const attr=[['proyecto','Proyecto'],['unidades_excavacion','Unidades de excavación'],['ue','Unidades estratigráficas'],['muestras','Muestras'],['relaciones','Relaciones estratigráficas'],['esquema','Versión de estas tablas']];
   attr.forEach(([n,d])=>run(`INSERT INTO gpkg_contents(table_name,data_type,identifier,description,srs_id) VALUES(?, 'attributes', ?, ?, NULL)`,[n,n,d]));
   const hasPts=isFinite(minx);
   run(`INSERT INTO gpkg_contents(table_name,data_type,identifier,description,min_x,min_y,max_x,max_y,srs_id) VALUES('puntos','features','puntos','Ubicación de las unidades de excavación',?,?,?,?,4326)`,

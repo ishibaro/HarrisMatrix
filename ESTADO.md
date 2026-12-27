@@ -67,7 +67,8 @@ internet para el fondo del mapa. Para subir de versión: cambiar el número en
 - [x] Puntos desde un CSV: como capa o como secciones. Grados decimales o UTM, en WGS 84.
 - [x] El proyecto recuerda las capas por su nombre y la ruta del archivo.
 - [x] Capas propias: GeoJSON, KML, KMZ, GeoPackage y Shapefile.
-- [ ] GeoPackage con nombres fijos y una tabla con la versión del esquema.
+- [x] GeoPackage con nombres fijos y una tabla con la versión del esquema
+      (`docs/GEOPACKAGE.md`).
 - [ ] Proyecto de QGIS dentro del GeoPackage, a partir de uno guardado por QGIS.
 
 GeoTIFF queda para una versión posterior.

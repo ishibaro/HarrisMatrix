@@ -273,7 +273,7 @@ test('capas GeoJSON, KML y KMZ: se dibujan, se recuerdan y no ejecutan nada', as
   fs.writeFileSync(path.join(tmp, 'a.kml'), 'nada')
   await poner(await win.evaluate(() => JSON.parse(JSON.stringify(DB)))); await win.evaluate(() => switchTab('mapa'))
   await win.waitForFunction(() => layerData.get(DB.capas[2].id)?.feats && layerData.get(DB.capas[0].id)?.err)
-  assert.equal(await win.locator('.map-layers .bad').count(), 1)
+  await win.waitForFunction(() => document.querySelectorAll('.map-layers .bad').length === 1)
   // cambiar el nombre
   await win.locator('.map-layers li').nth(2).locator('button').first().click()
   await win.fill('#layer-name', 'Límite'); await win.keyboard.press('Enter')
@@ -295,6 +295,22 @@ test('capas GeoPackage y Shapefile: elegir entre varias, recordarlas y corregir 
   await anadir(path.join(datos, 'uno_z.gpkg')); await listas(3) // una sola capa: no pregunta; con altura y sin cerrar en QGIS
   await anadir(path.join(datos, 'poligonos.shp')); await listas(4) // con los archivos que lo acompañan
   assert.equal(await win.evaluate(() => layerData.get(DB.capas[3].id).feats[0].name), 'Límite')
+
+  // el símbolo de cada capa dice qué tiene
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => layerData.get(c.id).kinds)), [['areas'], ['lines'], ['lines'], ['areas']])
+  assert.equal(await win.locator('.map-layers li').first().locator('.map-sym path').count(), 1)
+  // con el lápiz: otras capas del mismo archivo, sin tocar las de otros
+  const lapiz = async () => { await win.locator('.map-layers li').first().locator('button').first().click(); await win.locator('#layer-tables input').first().waitFor() }
+  const marcas = () => win.locator('#layer-tables input').evaluateAll(e => e.map(x => x.checked))
+  await lapiz(); assert.deepEqual(await marcas(), [true, true, false, false])
+  await win.locator('#layer-tables input').nth(1).uncheck(); await win.locator('#layer-tables input').nth(2).check()
+  await win.fill('#layer-name', 'Contorno'); await win.locator('.modal .primary').click()
+  await win.waitForFunction(() => DB.capas.length === 4 && DB.capas[1].nombre === 'bancos')
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => c.nombre)), ['Contorno', 'bancos', 'uno_z', 'poligonos'])
+  await lapiz(); assert.deepEqual(await marcas(), [true, false, true, false])
+  await win.keyboard.press('Escape')
+  await win.evaluate(() => undo()); await listas(4)
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => c.nombre)), ['límites', 'caminos', 'uno_z', 'poligonos'])
 
   // el archivo se mueve: al elegirlo de nuevo se recupera la misma capa, sin preguntar
   const g = path.join(tmp, 'movido.gpkg'); fs.renameSync(f, g)
@@ -357,6 +373,33 @@ test('los enlaces no sacan a la app de su página', async () => {
 test('GeoPackage con el proyecto grande', async () => {
   await poner(json('data/ejemplo-monte-tlaloc.harris.json'))
   assert.equal(await win.evaluate(async () => { const b = await buildGPKG(DB); return b.length > 50000 && new TextDecoder().decode(b.slice(0, 15)) }), 'SQLite format 3')
+})
+test('GeoPackage: los nombres de tablas y columnas son un contrato y no cambian', async () => {
+  const v1 = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'datos', 'geopackage-v1.json'), 'utf8'))
+  const d = json('data/ejemplo-monte-tlaloc.harris.json')
+  d.unidades[2].pos_modo = 'alinear'; d.unidades[2].pos_a = d.unidades[0].id
+  await poner(d)
+  const r = await win.evaluate(async tablas => {
+    const db = new (await getSQL()).Database(await buildGPKG(DB)), q = s => db.exec(s)[0]?.values || []
+    const out = {
+      tablas: Object.fromEntries(tablas.map(t => [t, q(`PRAGMA table_info(${t})`).map(c => [c[1], c[2]])])),
+      otras: q("SELECT table_name FROM gpkg_contents").flat(), version: q('SELECT version, programa_version FROM esquema'),
+      filas: ['unidades_excavacion', 'ue', 'muestras', 'relaciones'].map(t => q(`SELECT count(*) FROM ${t}`)[0][0]),
+      sueltas: q('PRAGMA foreign_key_check').length, pos: q("SELECT pos_modo, pos_a FROM ue WHERE pos_modo<>''"),
+    }
+    db.close(); return out
+  }, Object.keys(v1.tablas))
+  assert.deepEqual(r.tablas, v1.tablas)
+  assert.deepEqual(r.otras.sort(), Object.keys(v1.tablas).sort())
+  assert.deepEqual(r.version, [[v1.version, await win.evaluate(() => APP_VERSION)]])
+  assert.deepEqual(r.filas, [d.secciones.length, d.unidades.length, d.muestras.length, d.relaciones.length])
+  assert.equal(r.sueltas, 0)
+  assert.ok(r.pos.some(p => p[0] === 'alinear' && p[1] === d.unidades[0].id))
+  const doc = fs.readFileSync(path.join(import.meta.dirname, '..', 'docs', 'GEOPACKAGE.md'), 'utf8')
+  for (const [t, cols] of Object.entries(v1.tablas)) {
+    const fila = doc.split('\n').find(l => l.startsWith(`| \`${t}\``))
+    for (const [c] of cols) assert.ok(c === 'fid' || fila.includes(`\`${c}\``), `${t}.${c} no está en docs/GEOPACKAGE.md`)
+  }
 })
 test('redibujar 300 unidades: menos de 1,5 s', async t => {
   const ms = await win.evaluate(() => { activeSecId = DB.secciones[2].id; switchTab('relmat'); const v = []; for (let i = 0; i < 7; i++) { const a = performance.now(); render(); document.body.offsetHeight; v.push(performance.now() - a) } return v.sort((a, b) => a - b)[3] })

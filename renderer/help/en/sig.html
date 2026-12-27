@@ -14,13 +14,14 @@
   <tbody>
     <tr><td>proyecto</td><td>Name, director and season.</td></tr>
     <tr><td>unidades_excavacion</td><td>The sections, with their coordinates and notes.</td></tr>
-    <tr><td>ue</td><td>The units: name, type, label and descriptive fields.</td></tr>
+    <tr><td>ue</td><td>The units: name, type, label, descriptive fields and horizontal position.</td></tr>
     <tr><td>muestras</td><td>The samples and their dates.</td></tr>
     <tr><td>relaciones</td><td>The relationships: ue1_id, tipo and ue2_id.</td></tr>
     <tr><td>puntos</td><td>The location of the sections. It is the only one with geometry.</td></tr>
+    <tr><td>esquema</td><td>The version of these tables, for the programs that read them.</td></tr>
   </tbody>
 </table>
-<p>The tables are joined by their identifiers. The names of tables and columns are always in Spanish.</p>
+<p>The tables are joined by the id column; fid is only a row number. The names of tables and columns are always in Spanish and do not change from one version to another.</p>
 
 <h2>Data in the GeoJSON</h2>
 <p>Each point has the name of the section, its notes, the number of units and the name, season and director of the project.</p>

@@ -18,6 +18,11 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
   datos. Si el archivo se movió o el proyecto se abre en otro equipo, la lista avisa y
   basta con elegirlo otra vez. Una versión anterior de la app abre el proyecto, pero
   pierde las capas al guardarlo.
+- El símbolo de cada capa indica si tiene polígonos, líneas o puntos. Con un GeoPackage,
+  el lápiz muestra todas las capas del archivo para añadirlas o quitarlas del mapa.
+- **GeoPackage exportado, preparado para QGIS**: cada tabla tiene `fid`, sin el que QGIS
+  no podía editarla; se incluye la posición horizontal de las unidades, y una tabla
+  indica la versión. Los nombres quedan fijos (`docs/GEOPACKAGE.md`).
 
 ---
 

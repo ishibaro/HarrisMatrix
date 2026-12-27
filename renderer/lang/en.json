@@ -199,6 +199,7 @@
     "csv_bad": "This file does not have a readable table. It needs at least two columns separated by commas, semicolons or tabs.",
     "map_layers": "Layers",
     "layer_count": "Elements: {0}",
+    "layer_tables": "Layers of this file on the map",
     "layer_which": "Choose the layers",
     "layer_which1": "Choose the layer",
     "layer_e_big": "is larger than 300 MB. In QGIS, save only the part you need.",

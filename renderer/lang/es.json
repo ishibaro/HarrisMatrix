@@ -199,6 +199,7 @@
     "csv_bad": "Este archivo no tiene una tabla que se pueda leer. Debe tener al menos dos columnas separadas por comas, puntos y comas o tabuladores.",
     "map_layers": "Capas",
     "layer_count": "Elementos: {0}",
+    "layer_tables": "Capas de este archivo en el mapa",
     "layer_which": "Elige las capas",
     "layer_which1": "Elige la capa",
     "layer_e_big": "pesa más de 300 MB. Guarda en QGIS solo la parte que necesites.",

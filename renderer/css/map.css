@@ -7,7 +7,10 @@
 .map-layers{list-style:none;margin:0;padding:4px 4px 4px 12px;width:100%;max-height:40vh;overflow:auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r)}
 .map-layers li{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .map-layers label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
-.map-layers label i{flex:none;width:10px;height:10px;border-radius:50%}
+.map-sym{flex:none;display:inline-flex;gap:3px}
+.map-sym svg{display:block}
+.csv .set-row .map-sym{margin-top:3px}
+.layer-tables{border:0;margin:10px 0 0;padding:0}
 .map-layers span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .map-layers small{margin-left:auto;font-size:12px;color:var(--text2)}
 .map-layers button{border:0}

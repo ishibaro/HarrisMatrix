@@ -203,8 +203,8 @@ requisito.
 
 El GeoPackage es el punto de encuentro: EchM lo escribe y QGIS lo abre.
 
-1. **Hoy:** tablas `proyecto`, `unidades_excavacion`, `ue`, `muestras`, `relaciones` y
-   `puntos` (la única con geometría).
+1. **Hecho:** todas las tablas, con nombres fijos y la versión del esquema (0.10.0). Son
+   un contrato, descrito en [`GEOPACKAGE.md`](GEOPACKAGE.md).
 2. **Proyecto de QGIS dentro del GeoPackage** (0.10.0). QGIS guarda proyectos en la
    tabla `qgis_projects`. El usuario abre un archivo y encuentra estilos, relaciones y
    formularios, sin instalar nada. Se hará a partir de un proyecto guardado por el
@@ -213,9 +213,6 @@ El GeoPackage es el punto de encuentro: EchM lo escribe y QGIS lo abre.
    un polígono se marca su unidad. Después, editar con las reglas de EchM. Debe servir
    en QGIS 3 y 4: importar desde `qgis.PyQt` y declarar `qgisMaximumVersion=4.99`.
 4. **De vuelta a EchM:** leer el GeoPackage y mostrar qué cambió antes de aceptarlo.
-
-Antes del paso 2, el GeoPackage necesita dos cosas: los nombres de tablas y columnas
-quedan fijos, como un contrato, y una tabla con la versión del esquema.
 
 ## Cronología
 
