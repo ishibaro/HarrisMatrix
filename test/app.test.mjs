@@ -182,6 +182,38 @@ test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su
   await win.locator('.map-sec').first().click()
   assert.deepEqual(await win.evaluate(() => [activeSecId, currentTab, document.querySelectorAll('#mat-g path').length > 1]), ['s1', 'relmat', true])
 })
+test('CSV: como capa no toca el proyecto; como secciones añade, actualiza y se deshace', async () => {
+  await poner({ ...proyecto(['A sobre B']), proyecto: { id: 'p-csv', nombre: 'CSV' } })
+  const f = path.join(tmp, 'sondeos.csv')
+  fs.writeFileSync(f, 'Sondeo;Este;Norte;Notas\nS1;486017,288;2148644,893;uno\nP2;530257,647;2146462,786;<img src=x onerror=window.__xss=1>\nP2;530300;2146500;\nMal;5;5;\n')
+  const abrir = async () => {
+    await responder([f])
+    await win.evaluate(() => switchTab('mapa'))
+    await win.locator('.map-bar button').first().click()
+    await win.locator('#csv-zone').waitFor()
+    assert.ok(await win.locator('#csv-ok').isDisabled()) // falta la zona, que es obligatoria
+    await win.selectOption('#csv-zone', '14'); await win.selectOption('#csv-south', '0')
+    assert.equal(await win.locator('.csv-bad li').count(), 1)
+  }
+  const antes = await win.evaluate(() => JSON.stringify(DB))
+  await abrir(); await win.locator('#csv-ok').click()
+  await win.waitForFunction(() => leafletMap && layerGroup?.getLayers().length === 3)
+  assert.equal(await win.evaluate(() => JSON.stringify(DB)), antes)
+  await win.evaluate(() => layerGroup.getLayers()[1].openPopup())
+  await win.locator('.map-attr dd').first().waitFor()
+  await win.locator('.map-layers input').uncheck()
+  assert.equal(await win.evaluate(() => layerGroup.getLayers().length), 0)
+  await win.locator('.map-layers button').click()
+  assert.equal(await win.locator('.map-layers').count(), 0)
+
+  await abrir(); await win.locator('input[value=sections]').check(); await win.locator('#csv-ok').click()
+  assert.deepEqual(await win.evaluate(() => DB.secciones.map(s => [s.nombre, s.lat])), [['S1', '19.4321'], ['P2', '19.4122'], ['P2 (2)', '19.4125357']])
+  assert.deepEqual(await cuenta(), [3, 2, 1])
+  await win.evaluate(() => undo())
+  assert.equal(await win.evaluate(() => JSON.stringify(DB)), antes)
+  assert.equal(await win.evaluate(() => window.__xss), undefined)
+  assert.deepEqual(errores, [])
+})
 test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y los dibujos no tocan el proyecto', async () => {
   await poner(proyecto(['A sobre B', 'B sobre C', 'A sobre C']))
   const antes = await win.evaluate(() => JSON.stringify([DB, activeSecId, filterRedundant]))

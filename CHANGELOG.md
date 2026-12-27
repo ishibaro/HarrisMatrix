@@ -5,6 +5,15 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.10.0] — en desarrollo
+
+### Nuevo
+- **Puntos desde un CSV**, en la vista Mapa: se ven como una capa o crean una sección
+  cada uno. Coordenadas en grados decimales o en UTM con su zona, sobre WGS 84. Las
+  filas que no se pueden leer se indican con su motivo. Con su página de ayuda.
+
+---
+
 ## [0.9.0] — 2026-12-27
 
 Incluye todo lo de la 0.8.0 y la 0.7.0, que no se publicaron por separado. Para quien

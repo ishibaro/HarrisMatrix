@@ -1,0 +1,31 @@
+/* Tools and layers over the map, and the dialog for points from a CSV */
+#pane-mapa{position:relative}
+#map-tools{position:absolute;right:12px;top:12px;width:min(290px,calc(100% - 80px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#map-tools>*{pointer-events:auto}
+.map-bar{display:flex;gap:6px}
+.map-bar button{margin:0;background:var(--surface)}
+.map-layers{list-style:none;margin:0;padding:4px 4px 4px 12px;width:100%;max-height:40vh;overflow:auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r)}
+.map-layers li{display:flex;align-items:center;gap:4px}
+.map-layers label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.map-layers label i{flex:none;width:10px;height:10px;border-radius:50%}
+.map-layers span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-layers small{margin-left:auto;font-size:12px;color:var(--text2)}
+.map-layers button{border:0}
+.map-attr{padding:4px 12px 4px 4px;font-size:13px}
+.map-attr b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.map-attr dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin-top:6px}
+.map-attr dt{color:var(--text2)}
+.map-attr dd{margin:0;overflow-wrap:anywhere}
+.modal.csv{max-width:660px}
+.csv .grid2{row-gap:0}
+.csv .set-row{padding:5px 0}
+.csv .seg{display:inline-flex;margin-bottom:12px}
+.csv .seg button{padding:6px 14px;font-size:13px}
+.csv .seg button.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.csv-wait{padding:14px 0;font-size:13px;color:var(--text2)}
+.csv-prev{width:100%;border-collapse:collapse;margin-bottom:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.csv-prev :is(th,td){padding:5px 10px 5px 0;text-align:left;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.csv-prev th{font-size:12px;font-weight:500;color:var(--text2)}
+.csv-bad{margin:8px 0;padding:9px 12px;font-size:13px;line-height:1.5;background:var(--warn-bg);color:var(--warn);border-radius:var(--r)}
+.csv-bad b{font-weight:600}
+.csv-bad ul{padding-left:18px}

@@ -148,12 +148,14 @@ function keepDir(file) {
 }
 
 // ── IPC handlers ──────────────────────────────────────────
-ipcMain.handle('dialog:open', async () => {
+ipcMain.handle('dialog:open', async (_, kind) => {
+  const csv = kind === 'csv'
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
     defaultPath: startDir(),
-    properties: ['openFile', 'multiSelections'],
+    properties: csv ? ['openFile'] : ['openFile', 'multiSelections'],
     filters: [
+      csv ? { name: 'CSV', extensions: ['csv', 'txt', 'tsv'] } :
       { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
       { name: 'All Files',     extensions: ['*'] },
     ]

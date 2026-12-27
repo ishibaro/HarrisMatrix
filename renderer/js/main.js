@@ -1,6 +1,6 @@
 
 // ── App state ──────────────────────────────────────────────
-const APP_VERSION='0.9.0';
+const APP_VERSION='0.10.0';
 let appState='home'; // 'home' | 'work'
 
 function goHome(){
@@ -163,8 +163,7 @@ function initOrRefreshMap(){
   }else{leafletMap.invalidateSize();}
   leafletMarkers.forEach(m=>m.remove());leafletMarkers=[];
   const locs=DB.secciones.filter(s=>s.lat&&s.lon&&!isNaN(parseFloat(s.lat))&&!isNaN(parseFloat(s.lon)));
-  if(!locs.length)return;
-  const bounds=[],at=new Map(); // sections in the same place share one point
+  const bounds=drawLayers(),at=new Map(); // sections in the same place share one point
   locs.forEach(s=>{const k=parseFloat(s.lat)+','+parseFloat(s.lon);if(!at.has(k))at.set(k,[]);at.get(k).push(s);});
   at.forEach(secs=>{
     const p=[parseFloat(secs[0].lat),parseFloat(secs[0].lon)],on=secs.some(s=>s.id===activeSecId),names=secs.map(s=>s.nombre||'—').join(', ');
@@ -172,6 +171,7 @@ function initOrRefreshMap(){
     const m=L.marker(p,{icon,title:names,alt:names}).addTo(leafletMap).bindPopup(()=>mapPopup(secs),{maxWidth:340,maxHeight:260});
     leafletMarkers.push(m);bounds.push(p);
   });
+  if(!bounds.length)return;
   if(bounds.length===1)leafletMap.setView(bounds[0],15);
   else leafletMap.fitBounds(bounds,{padding:[40,40]});
 }

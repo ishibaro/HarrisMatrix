@@ -1,0 +1,38 @@
+<p class="hp-lead">A CSV is a table in text form, like those exported by Excel, a GPS or QGIS. Its points can be seen on the map or turned into sections.</p>
+
+<h2>Add the points</h2>
+<ol>
+  <li>In the <b data-t="tl_map"></b> view, press <b data-t="csv_btn"></b> and choose the file.</li>
+  <li>Choose the type of coordinates: <b data-t="csv_deg"></b> or <b data-t="csv_utm"></b>.</li>
+  <li>Check the columns. The program recognises them by their title when it can.</li>
+  <li>If they are UTM, choose the zone and the hemisphere.</li>
+  <li>Check the table, which shows the coordinates as they will be.</li>
+  <li>Choose <b data-t="csv_as_layer"></b> or <b data-t="csv_as_secs"></b>, and press the final button.</li>
+</ol>
+<table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="csv_as_layer"></b></td><td>Draws the points in another colour, without changing the project. Click one to see the data in its row.</td></tr>
+    <tr><td><b data-t="csv_as_secs"></b></td><td>Adds an empty section for each point. If there is already one with that name, only its coordinates change. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</td></tr>
+  </tbody>
+</table>
+
+<h2>What the file should be like</h2>
+<p>The first row has the titles and each following row is a point. Columns can be separated by commas, semicolons or tabs, and decimals by a point or a comma.</p>
+<table>
+  <thead><tr><th>Coordinates</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="csv_deg"></b></td><td>19.4321 and -99.1332</td></tr>
+    <tr><td><b data-t="csv_utm"></b></td><td>486017.29 and 2148644.89, zone 14, northern hemisphere</td></tr>
+  </tbody>
+</table>
+<p>The whole file must use the same zone. Degrees, minutes and seconds are not read: convert them in QGIS first. Rows that cannot be read are listed, with the reason, and are not added.</p>
+
+<h2>The datum</h2>
+<p>Coordinates are read as WGS 84. A point in NAD27, common in old maps of Mexico, would appear about 200 metres away. Convert it in QGIS first.</p>
+
+<h2>Show, hide and remove layers</h2>
+<p>The list of layers appears over the map. The checkbox shows or hides the layer, and the <i class="ti ti-x" aria-hidden="true"></i> button removes it. Layers are not saved: add them again after closing the program.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="secciones"></a></li><li><a data-page="sig"></a></li></ul>

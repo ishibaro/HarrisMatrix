@@ -41,9 +41,9 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~SVG, PNG y GeoJSON~~
 - [x] ~~GeoPackage con todas las tablas~~ (0.6)
 - [x] ~~Importar de ArchEd (`.hm`, `.lst`, `.txt`), varios archivos a la vez~~ (0.8.0)
-- [ ] Importar un CSV con coordenadas, como capa o como una sección por punto.
-  Latitud y longitud solo en grados decimales; UTM con la zona obligatoria. Sin
-  grados, minutos y segundos: eso se hace en QGIS
+- [x] ~~Importar un CSV con coordenadas, como capa o como una sección por punto.
+  Latitud y longitud solo en grados decimales; UTM con la zona obligatoria, siempre en
+  WGS 84. Sin grados, minutos y segundos: eso se hace en QGIS~~ (0.10.0)
 - [ ] Importar un CSV de unidades y relaciones
 - [ ] Leer de vuelta un GeoPackage, con revisión de conflictos
 - [ ] Importar de Harris Matrix Composer y Stratify (hacen falta archivos reales)
@@ -56,6 +56,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Columna de la sección al hacer clic en su punto, con acceso a la matriz~~ (0.9.0)
 - [ ] Elegir el fondo: calles o ninguno
 - [ ] Capas propias, siempre locales: GeoJSON, KML, GPKG, SHP y GeoTIFF, en ese orden
+- [?] Guardar las capas propias: en el proyecto o solo en el equipo
 - [ ] Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios
 - [ ] Plugin de QGIS que edita ese GeoPackage con las reglas de EchM
 - [-] Satélite y relieve en la app: de eso se encarga QGIS

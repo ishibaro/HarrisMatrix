@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/estratos.css">
 <link rel="stylesheet" href="css/corte.css">
 <link rel="stylesheet" href="css/help.css">
+<link rel="stylesheet" href="css/map.css">
 <script>/* set the look before the first paint */(function(d){var s="estratos";try{var p=JSON.parse(localStorage.getItem("harris-prefs"));if(p&&p.style==="clasico")s="clasico";if(p&&p.style==="corte")d.setAttribute("data-variant","corte");d.setAttribute("data-theme",localStorage.getItem("harris-theme")||"dark");}catch(e){}d.setAttribute("data-style",s);})(document.documentElement)</script>
 </head>
 <body>
@@ -63,6 +64,7 @@
       <button onclick="exportProject()" id="btn-save" class="sm"><i class="ti ti-download"></i> <span class="btn-lbl">Guardar</span></button>
       <button onclick="importProject()" id="btn-open" class="sm"><i class="ti ti-upload"></i> <span class="btn-lbl">Abrir</span></button>
       <input type="file" id="file-input" multiple accept=".json,.harris,.hm,.lst,.txt" style="display:none" onchange="onFileLoad(this)">
+      <input type="file" id="csv-input" accept=".csv,.txt,.tsv" style="display:none" onchange="onCSVLoad(this)">
       <button onclick="goHome()" id="btn-home" class="icon sm" title="Home"><i class="ti ti-home"></i></button>
       <select class="lang-select" id="work-lang-select" onchange="setLang(this.value)"></select>
       <button onclick="toggleTheme()" id="btn-theme" class="icon sm"><i class="ti ti-moon" id="theme-icon"></i></button>
@@ -102,6 +104,8 @@
 <script src="js/modules.js"></script>
 <script src="js/importers/arched.js"></script>
 <script src="js/import.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/maplayers.js"></script>
 <script src="js/matrix.js"></script>
 <script src="js/estratos.js"></script>
 <script src="js/corte.js"></script>

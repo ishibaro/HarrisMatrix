@@ -206,10 +206,9 @@ function renderRelmat(an){
 
 // ── Mapa ────────────────────────────────────────────────────
 function renderMapa(){
-  let b=document.getElementById('map-help');
-  if(!b){b=document.createElement('div');b.id='map-help';document.getElementById('pane-mapa').appendChild(b);}
-  b.innerHTML=helpBtn('mapa');
-  setTimeout(initOrRefreshMap,100);}
+  renderMapTools();
+  setTimeout(initOrRefreshMap,100);
+}
 
 // ── Diagnóstico ──────────────────────────────────────────────
 function renderDiagnostico(an){

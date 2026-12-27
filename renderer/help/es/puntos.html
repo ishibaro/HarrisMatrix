@@ -1,0 +1,38 @@
+<p class="hp-lead">Un CSV es una tabla en texto, como la que exportan Excel, un GPS o QGIS. Sus puntos pueden verse en el mapa o convertirse en secciones.</p>
+
+<h2>Añadir los puntos</h2>
+<ol>
+  <li>En la vista <b data-t="tl_map"></b>, pulsa <b data-t="csv_btn"></b> y elige el archivo.</li>
+  <li>Elige el tipo de coordenadas: <b data-t="csv_deg"></b> o <b data-t="csv_utm"></b>.</li>
+  <li>Comprueba las columnas. El programa las reconoce por su título cuando puede.</li>
+  <li>Si son UTM, elige la zona y el hemisferio.</li>
+  <li>Revisa la tabla, que muestra las coordenadas como quedarán.</li>
+  <li>Elige <b data-t="csv_as_layer"></b> o <b data-t="csv_as_secs"></b>, y pulsa el botón final.</li>
+</ol>
+<table>
+  <thead><tr><th>Opción</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="csv_as_layer"></b></td><td>Dibuja los puntos con otro color, sin cambiar el proyecto. Al hacer clic en uno aparecen los datos de su fila.</td></tr>
+    <tr><td><b data-t="csv_as_secs"></b></td><td>Añade una sección vacía por cada punto. Si ya hay una con ese nombre, solo cambia sus coordenadas. <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace.</td></tr>
+  </tbody>
+</table>
+
+<h2>Cómo debe ser el archivo</h2>
+<p>La primera fila lleva los títulos y cada fila siguiente es un punto. Las columnas pueden separarse con comas, puntos y comas o tabuladores, y los decimales, con punto o coma.</p>
+<table>
+  <thead><tr><th>Coordenadas</th><th>Ejemplo</th></tr></thead>
+  <tbody>
+    <tr><td><b data-t="csv_deg"></b></td><td>19.4321 y -99.1332</td></tr>
+    <tr><td><b data-t="csv_utm"></b></td><td>486017.29 y 2148644.89, zona 14, hemisferio norte</td></tr>
+  </tbody>
+</table>
+<p>Todo el archivo debe usar la misma zona. No se leen grados, minutos y segundos: conviértelos antes en QGIS. Las filas que no se pueden leer se indican, con el motivo, y no se añaden.</p>
+
+<h2>El datum</h2>
+<p>Las coordenadas se leen como WGS 84. Un punto en NAD27, común en mapas antiguos de México, aparecería desplazado unos 200 metros. Conviértelo antes en QGIS.</p>
+
+<h2>Mostrar, ocultar y quitar capas</h2>
+<p>La lista de capas aparece sobre el mapa. La casilla muestra u oculta la capa, y el botón <i class="ti ti-x" aria-hidden="true"></i> la quita. Las capas no se guardan: al cerrar el programa hay que añadirlas otra vez.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="secciones"></a></li><li><a data-page="sig"></a></li></ul>

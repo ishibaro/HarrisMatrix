@@ -6,6 +6,7 @@ Actualizado: 27 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
+| En desarrollo | 0.10.0, en la rama `v0.10.0` |
 | Terminada, sin publicar | 0.9.0, en `main` (incluye la 0.7.0 y la 0.8.0) |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; para macOS 11, la última publicada es la 0.6.2 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
@@ -60,6 +61,15 @@ cuántos usuarios siguen en macOS 12. La 43 dejará de recibir correcciones cuan
 salga la 46. Es aceptable, porque la app trabaja con archivos locales y solo usa
 internet para el fondo del mapa. Para subir de versión: cambiar el número en
 `package.json`, `npm install` y `npm test`.
+
+## 0.10.0
+
+- [x] Puntos desde un CSV: como capa o como secciones. Grados decimales o UTM, en WGS 84.
+- [ ] Capas propias: GeoJSON y KML; después, GPKG y SHP.
+- [ ] GeoPackage con nombres fijos y una tabla con la versión del esquema.
+- [ ] Proyecto de QGIS dentro del GeoPackage, a partir de uno guardado por QGIS.
+
+GeoTIFF queda para una versión posterior.
 
 ## Plan
 

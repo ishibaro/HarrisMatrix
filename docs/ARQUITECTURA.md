@@ -21,6 +21,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Datos, análisis y deshacer | `js/data.js` |
 | Dibujo | `js/matrix.js`, `js/routing.js`, `js/matrixview.js` |
 | Vistas y formularios | `js/views.js`, `unitsview.js`, `samples.js`, `modals.js`, `position.js`, `uepicker.js` |
+| Mapa | `js/csv.js` (lectura y coordenadas, sin pantalla), `js/maplayers.js` (cuadro y capas) |
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
@@ -64,6 +65,7 @@ usan una carpeta temporal.
 | `calculo.test.mjs` | Niveles, redundancias, contradicciones, "Igual a", posición e idiomas |
 | `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
+| `csv.test.mjs` | Separadores, acentos, números, columnas y filas con errores. La conversión de UTM se compara con valores de PROJ, la librería de QGIS |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
