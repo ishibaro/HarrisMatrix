@@ -7,6 +7,8 @@
   <tbody>
     <tr><td>GeoJSON (.geojson, .json)</td><td>Puntos, líneas y polígonos.</td></tr>
     <tr><td>KML y KMZ (.kml, .kmz)</td><td>Puntos, líneas, polígonos y recorridos. No se muestran las imágenes ni lo que el archivo enlaza en internet.</td></tr>
+    <tr><td>GeoPackage (.gpkg)</td><td>Puntos, líneas y polígonos. Si contiene varias capas, el programa pregunta cuáles añadir.</td></tr>
+    <tr><td>Shapefile (.shp)</td><td>Puntos, líneas y polígonos. Elige el .shp y deja a su lado los archivos .dbf, .prj y .cpg, que tienen el mismo nombre.</td></tr>
     <tr><td>CSV (.csv, .txt, .tsv)</td><td>Puntos. Antes hay que indicar las columnas: <a data-page="puntos"></a>.</td></tr>
   </tbody>
 </table>
@@ -21,7 +23,7 @@
 <p>El archivo se lee cada vez que abres el proyecto, así que los cambios que hagas en él aparecerán.</p>
 
 <h2>Si el archivo usa otro sistema de coordenadas</h2>
-<p>Las capas deben estar en WGS 84. En GeoJSON se aceptan también las zonas UTM de WGS 84. Para cualquier otro sistema, abre el archivo en QGIS y guárdalo en EPSG:4326.</p>
+<p>Las capas deben estar en WGS 84. En GeoJSON, GeoPackage y Shapefile se aceptan también sus zonas UTM. Para cualquier otro sistema, abre el archivo en QGIS y guárdalo en EPSG:4326.</p>
 
 <h2>Páginas relacionadas</h2>
 <ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="puntos"></a></li><li><a data-page="sig"></a></li></ul>

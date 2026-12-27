@@ -9,7 +9,7 @@ export const RAIZ = path.resolve(import.meta.dirname, '..', '..')
 const leer = f => fs.readFileSync(path.join(RAIZ, 'renderer', f), 'utf8')
 export const json = f => JSON.parse(leer(f))
 
-const PARTES = ['munsell-data', 'i18n', 'data', 'routing', 'modules', 'importers/arched', 'import', 'csv', 'layers/geojson', 'matrix', 'estratos', 'settings']
+const PARTES = ['munsell-data', 'i18n', 'data', 'routing', 'modules', 'importers/arched', 'import', 'csv', 'layers/geojson', 'layers/shp', 'matrix', 'estratos', 'settings']
 
 export function cargar(lang = 'es') {
   const nada = { setAttribute() {}, removeAttribute() {}, getAttribute: () => 'dark' }

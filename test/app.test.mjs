@@ -281,6 +281,30 @@ test('capas GeoJSON, KML y KMZ: se dibujan, se recuerdan y no ejecutan nada', as
   assert.equal(await win.evaluate(() => window.__xss), undefined)
   assert.deepEqual(errores, [])
 })
+test('capas GeoPackage y Shapefile: elegir entre varias, recordarlas y corregir la ruta', async () => {
+  const datos = path.join(import.meta.dirname, 'datos'), anadir = async f => { await responder([f]); await win.locator('.map-bar button').first().click() }
+  const listas = n => win.waitForFunction(n => DB.capas.length === n && DB.capas.every(c => layerData.get(c.id)?.feats), n)
+  await poner(proyecto(['A sobre B'])); await win.evaluate(() => switchTab('mapa'))
+  const f = path.join(tmp, 'varias.gpkg'); fs.copyFileSync(path.join(datos, 'varias.gpkg'), f)
+  await anadir(f); await win.locator('#tbl-ok').waitFor()
+  assert.equal(await win.locator('input[name=tbl]').count(), 4)
+  await win.locator('input[name=tbl]').nth(1).check(); await win.locator('#tbl-ok').click(); await listas(2)
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => [c.nombre, c.tabla, layerData.get(c.id).feats.map(f => f.name)])), [['límites', 'límites', ['Límite', 'Dos partes']], ['caminos', 'caminos', ['Calzada']]])
+  const [lat, lon] = await win.evaluate(() => layerData.get(DB.capas[1].id).feats[0].lines[0][0]) // está en UTM
+  assert.ok(Math.abs(lat - 19.4112) < 1e-7 && Math.abs(lon + 98.715) < 1e-7)
+  await anadir(path.join(datos, 'uno_z.gpkg')); await listas(3) // una sola capa: no pregunta; con altura y sin cerrar en QGIS
+  await anadir(path.join(datos, 'poligonos.shp')); await listas(4) // con los archivos que lo acompañan
+  assert.equal(await win.evaluate(() => layerData.get(DB.capas[3].id).feats[0].name), 'Límite')
+
+  // el archivo se mueve: al elegirlo de nuevo se recupera la misma capa, sin preguntar
+  const g = path.join(tmp, 'movido.gpkg'); fs.renameSync(f, g)
+  await poner(await win.evaluate(() => JSON.parse(JSON.stringify(DB)))); await win.evaluate(() => switchTab('mapa'))
+  await win.waitForFunction(() => document.querySelectorAll('.map-layers .bad').length === 2)
+  await responder([g]); await win.locator('.map-layers .bad p button').nth(1).click()
+  await win.waitForFunction(() => document.querySelectorAll('.map-layers .bad').length === 1)
+  assert.deepEqual(await win.evaluate(() => [DB.capas[1].tabla, layerData.get(DB.capas[1].id).feats[0].name]), ['caminos', 'Calzada'])
+  assert.deepEqual(errores, [])
+})
 test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y los dibujos no tocan el proyecto', async () => {
   await poner(proyecto(['A sobre B', 'B sobre C', 'A sobre C']))
   const antes = await win.evaluate(() => JSON.stringify([DB, activeSecId, filterRedundant]))

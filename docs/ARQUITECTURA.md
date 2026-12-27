@@ -66,7 +66,7 @@ usan una carpeta temporal.
 | `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `csv.test.mjs` | Separadores, acentos, números, columnas y filas con errores. La conversión de UTM se compara con valores de PROJ, la librería de QGIS |
-| `capas.test.mjs` | GeoJSON: geometrías, datos y sistemas de coordenadas. KML y KMZ se prueban con la app abierta |
+| `capas.test.mjs` | GeoJSON y Shapefile: geometrías, datos y sistemas de coordenadas. KML y GeoPackage se prueban con la app abierta. `datos/` tiene archivos inventados, escritos con GDAL |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
@@ -103,7 +103,9 @@ usuario eligió antes en ese equipo (`layer-files.json`, en la carpeta de datos 
 Cada formato es un módulo `layer` en `js/layers/`: recibe los bytes y devuelve los
 elementos con su nombre, sus datos y su geometría en latitud y longitud. No toca la
 pantalla. El CSV va aparte, porque antes hay que preguntar las columnas. Un KML no
-descarga nada: sus enlaces e imágenes se ignoran.
+descarga nada: sus enlaces e imágenes se ignoran. Un GeoPackage puede tener varias capas:
+el módulo las enumera con `tables` y el proyecto recuerda cuál es en `tabla`. Con un
+`.shp`, `main.js` entrega también los archivos que lo acompañan.
 
 ## Rendimiento y memoria
 
@@ -177,7 +179,7 @@ registerModule('importer', { id:'arched', name:'ArchEd', exts:['hm','lst','txt']
 | `importer` | bytes → unidades y relaciones | ArchEd (0.8.0) |
 | `view` | una pestaña con su página de ayuda | Ayuda (0.9.0) |
 | `exporter` | proyecto → archivo | rcarbon y nimbleCarbon |
-| `layer` | archivo → puntos, líneas y polígonos | GeoJSON y KML (0.10.0) |
+| `layer` | archivo → puntos, líneas y polígonos | GeoJSON, KML, GeoPackage, Shapefile (0.10.0) |
 | `analysis` | proyecto → tabla, gráfica o avisos | SPD |
 
 Regla: la función que lee, exporta o calcula es **pura** (recibe datos y devuelve

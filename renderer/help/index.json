@@ -17,7 +17,7 @@
     {"id": "diagnostico", "view": "diagnostico", "title": {"es": "Diagnóstico", "en": "Diagnostics"}, "words": {"es": "error ciclo contradicción advertencia", "en": "error cycle contradiction warning"}}]},
   {"id": "salida", "title": {"es": "Mapa y exportar", "en": "Map and export"}, "pages":[
     {"id": "mapa", "view": "mapa", "title": {"es": "Mapa", "en": "Map"}, "words": {"es": "coordenadas openstreetmap", "en": "coordinates openstreetmap"}},
-    {"id": "capas", "title": {"es": "Capas del mapa", "en": "Map layers"}, "words": {"es": "geojson kml kmz csv google earth gps importar archivo ruta polígono línea", "en": "geojson kml kmz csv google earth gps import file path polygon line"}},
+    {"id": "capas", "title": {"es": "Capas del mapa", "en": "Map layers"}, "words": {"es": "geojson kml kmz gpkg geopackage shp shapefile csv google earth gps importar archivo ruta polígono línea", "en": "geojson kml kmz gpkg geopackage shp shapefile csv google earth gps import file path polygon line"}},
     {"id": "puntos", "title": {"es": "Puntos desde un CSV", "en": "Points from a CSV"}, "words": {"es": "csv utm coordenadas capa importar gps excel zona datum nad27", "en": "csv utm coordinates layer import gps excel zone datum nad27"}},
     {"id": "imagen", "title": {"es": "Exportar la matriz (SVG y PNG)", "en": "Exporting the matrix (SVG, PNG)"}, "words": {"es": "imprimir publicar figura", "en": "print publish figure"}},
     {"id": "sig", "title": {"es": "GeoPackage y GeoJSON", "en": "GeoPackage and GeoJSON"}, "words": {"es": "qgis gis gpkg exportar tablas", "en": "qgis gis gpkg export tables"}}]},

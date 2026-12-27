@@ -14,12 +14,16 @@ function cleanLayers(list){
   const s=(v,n=300)=>typeof v==='string'?v.slice(0,n):'';
   return(Array.isArray(list)?list:[]).filter(l=>l&&(l.tipo==='csv'||MODULES.layer.some(m=>m.id===l.tipo))).slice(0,50).map(l=>{
     const c=l.columnas||{},zona=Math.trunc(+c.zona);
-    return{id:/^[\w-]{1,64}$/.test(l.id)?l.id:uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:l.tipo,color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
+    return{id:/^[\w-]{1,64}$/.test(l.id)?l.id:uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:l.tipo,...l.tabla&&{tabla:s(l.tabla)},color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
       ...l.tipo==='csv'&&{columnas:{utm:c.utm===true,a:s(c.a),b:s(c.b),nombre:s(c.nombre),notas:s(c.notas),zona:zona>=1&&zona<=60?zona:0,sur:c.sur===true}}};
   });
 }
 async function pickLayer(){
-  if(window.electronAPI){const f=await window.electronAPI.openFile('layer');return f&&f[0];}
+  if(window.electronAPI){
+    const f=(await window.electronAPI.openFile('layer'))?.[0];
+    if(f?.big){customAlert(`${f.name}: ${t('layer_e_big')}`);return null;}
+    return f;
+  }
   return new Promise(res=>{const el=document.getElementById('csv-input');el.value='';
     el.onchange=async()=>{const f=el.files[0];res(f&&{name:f.name,path:'',data:new Uint8Array(await f.arrayBuffer())});};el.click();});
 }
@@ -34,9 +38,28 @@ function layerCols(c,head){
 const layerReader=name=>{const x=(/\.([^.\\/]+)$/.exec(name)||['',''])[1].toLowerCase();return MODULES.layer.find(m=>m.exts.includes(x));};
 const layerWhy=e=>e.why?tParam('layer_e_'+e.why,e.arg||''):t('layer_e_bad');
 // → the features, or null after telling the user why not
-async function readFeatures(m,f){
-  try{const feats=await m.read(f.data);if(!feats.length)throw layerError('empty');return feats;}
+async function readFeatures(m,f,table){
+  try{const feats=await m.read(f.data,{side:f.side,table});if(!feats.length)throw layerError('empty');return feats;}
   catch(e){console.error('Layer',e);customAlert(`${f.name}: ${layerWhy(e)}`);return null;}
+}
+// Which layers of a file with several. → [{table,name}], or null if none was chosen
+async function pickTables(m,f,many){
+  if(!m.tables)return[{}];
+  let list;
+  try{list=await m.tables(f.data);if(!list.length)throw layerError('empty');}
+  catch(e){customAlert(`${f.name}: ${layerWhy(e)}`);return null;}
+  if(list.length===1)return[{table:list[0].table,name:baseName(f.name)}];
+  return new Promise(done=>{
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="modal-bg"><div class="modal csv"><h2>${t(many?'layer_which':'layer_which1')}</h2><p class="imp-note"><b>${esc(f.name)}</b></p>
+      ${list.map((x,i)=>`<label class="set-row"><input type="${many?'checkbox':'radio'}" name="tbl" value="${i}"${i?'':' checked'}><span>${esc(x.name)}<small>${tParam('layer_count',x.count)}</small></span></label>`).join('')}
+      <div class="modal-actions"><button id="tbl-no">${t('cancel')}</button><button class="primary" id="tbl-ok">${t(many?'map_add':'csv_ok_edit')}</button></div></div></div>`;
+    const got=()=>[...root.querySelectorAll('input[name=tbl]:checked')].map(e=>list[+e.value]),ok=document.getElementById('tbl-ok');
+    root.querySelectorAll('input[name=tbl]').forEach(e=>{e.onchange=()=>{ok.disabled=!got().length;};});
+    ok.onclick=()=>{const g=got();closeModal();done(g);};
+    document.getElementById('tbl-no').onclick=()=>{closeModal();done(null);};
+    root.querySelector('input').focus();
+  });
 }
 const newLayer=()=>({id:uuid(),color:LAYER_COLORS[DB.capas.length%LAYER_COLORS.length],visible:true});
 const baseName=n=>n.replace(/\.[^.]+$/,'');
@@ -44,9 +67,15 @@ async function openLayer(){
   const f=await pickLayer();if(!f)return;
   const m=layerReader(f.name);
   if(m){
-    const feats=await readFeatures(m,f);if(!feats)return;
-    const l=Object.assign(newLayer(),{nombre:baseName(f.name),ruta:f.path||'',tipo:m.id});
-    DB.capas.push(l);putFeatures(l,feats);saveSnapshot();save();renderMapa();return;
+    const tables=await pickTables(m,f,true);if(!tables)return;
+    let any=false;
+    for(const x of tables){
+      const feats=await readFeatures(m,f,x.table);if(!feats)continue;
+      const l=Object.assign(newLayer(),{nombre:x.name||baseName(f.name),ruta:f.path||'',tipo:m.id,...x.table&&{tabla:x.table}});
+      DB.capas.push(l);putFeatures(l,feats);any=true;
+    }
+    if(any){saveSnapshot();save();renderMapa();}
+    return;
   }
   const table=tableOf(f);if(!table)return badCSV();
   const g=guessCSV(table);
@@ -87,8 +116,13 @@ async function locateLayer(id){
   const f=await pickLayer(),l=DB.capas.find(x=>x.id===id);if(!f||!l)return;
   const m=layerReader(f.name);
   if(m){
-    const feats=await readFeatures(m,f);if(!feats)return;
-    l.tipo=m.id;l.ruta=f.path||'';delete l.columnas;putFeatures(l,feats);
+    // the same table, if the file has it; otherwise the user chooses
+    let table=l.tabla;
+    if(m.tables&&!(await m.tables(f.data).catch(()=>[])).some(x=>x.table===table)){
+      const g=await pickTables(m,f);if(!g)return;table=g[0].table;
+    }
+    const feats=await readFeatures(m,f,table);if(!feats)return;
+    l.tipo=m.id;l.ruta=f.path||'';delete l.columnas;delete l.tabla;if(m.tables)l.tabla=table;putFeatures(l,feats);
   }else{
     const table=tableOf(f);if(!table)return badCSV();
     if(l.tipo!=='csv'||!csvReady(layerCols(l.columnas,table.head)))return layerDialog(l,table,f.path||'');
@@ -150,7 +184,7 @@ function doCSV(){
   if(c.as==='layer'){
     const h=i=>i>=0?c.table.head[i]:'',old=DB.capas.find(l=>l.id===c.layer);
     const l=old||newLayer();
-    Object.assign(l,{tipo:'csv',nombre:c.title.trim()||c.file,ruta:c.path,columnas:{utm:c.utm,a:h(c.a),b:h(c.b),nombre:h(c.name),notas:h(c.notes),zona:c.utm?c.zone:0,sur:c.utm&&c.south===true}});
+    delete l.tabla;Object.assign(l,{tipo:'csv',nombre:c.title.trim()||c.file,ruta:c.path,columnas:{utm:c.utm,a:h(c.a),b:h(c.b),nombre:h(c.name),notas:h(c.notes),zona:c.utm?c.zone:0,sur:c.utm&&c.south===true}});
     if(!old)DB.capas.push(l);
     putLayer(l,c.table);saveSnapshot();save();
   }
@@ -169,7 +203,7 @@ function doCSV(){
 }
 
 // ── Layers ─────────────────────────────────────────────────
-const layerKey=l=>JSON.stringify([l.tipo,l.ruta,l.columnas]);
+const layerKey=l=>JSON.stringify([l.tipo,l.ruta,l.columnas,l.tabla]);
 function putFeatures(l,feats,table){
   let s=90,w=360,n=-90,e=-360;
   const see=p=>{s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1]);};
@@ -188,8 +222,9 @@ async function loadLayers(){
     const key=layerKey(l),m=MODULES.layer.find(x=>x.id===l.tipo);layerData.set(l.id,{key,wait:true});
     let got=null,err=t('map_nofile');
     try{
-      const data=l.ruta&&window.electronAPI?await window.electronAPI.readLayer(l.ruta):null;
-      if(data){err=t('layer_e_bad');got=m?await m.read(data):tableOf({data});}
+      const f=l.ruta&&window.electronAPI?await window.electronAPI.readLayer(l.ruta):null;
+      if(f?.big)err=t('layer_e_big');
+      else if(f){err=t('layer_e_bad');got=m?await m.read(f.data,{side:f.side,table:l.tabla}):tableOf(f);}
     }catch(e){console.error('Layer',e);err=layerWhy(e);}
     if(layerKey(l)!==key)return; // changed meanwhile
     if(!got)layerData.set(l.id,{key,err});else if(m)putFeatures(l,got);else putLayer(l,got);

@@ -2,6 +2,7 @@
 // necesitan la ventana y se prueban en app.test.mjs.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { cargar } from './util/cargar.mjs'
 
 const app = cargar()
@@ -40,4 +41,35 @@ test('GeoJSON: WGS 84 y sus zonas UTM; lo demás se rechaza con su motivo', () =
   assert.equal(motivo('hola'), 'bad')
   assert.equal(motivo(con(pt(['a', 'b']))), 'bad')
   assert.equal(motivo(con({ type: 'LineString', coordinates: [1, 2] })), 'bad')
+})
+
+// Archivos escritos con GDAL, la librería con la que exporta QGIS
+const dato = n => { const f = new URL('./datos/' + n, import.meta.url); return fs.existsSync(f) ? new Uint8Array(fs.readFileSync(f)) : undefined }
+const shp = n => app.datos('readSHP(...__a)', dato(n + '.shp'), { side: { dbf: dato(n + '.dbf'), prj: dato(n + '.prj'), cpg: dato(n + '.cpg') } })
+test('Shapefile: polígonos con hueco y de varias partes, con sus datos', () => {
+  const [a, b] = shp('poligonos')
+  assert.deepEqual(a.props, [['nombre', 'Límite'], ['área', '2.1'], ['fecha', '2024-05-01']])
+  assert.deepEqual([a.areas.map(x => x.length), b.areas.map(x => x.length)], [[2], [2, 1]])
+  assert.equal(b.name, 'Dos partes')
+})
+test('Shapefile: zonas UTM, acentos sin .cpg, sin .prj y otro datum', () => {
+  const [l] = shp('linea_utm')
+  assert.ok(Math.abs(l.lines[0][0][0] - 19.4112) < 1e-7 && Math.abs(l.lines[0][0][1] + 98.715) < 1e-7)
+  const [p] = shp('punto_latin') // Latin-1, sin .cpg ni .prj
+  assert.deepEqual(p.pts, [[19.4125, -98.7136]])
+  assert.ok(p.props.some(([, v]) => v === 'punto'))
+  const falla = f => { try { f() } catch (e) { return e.why } }
+  assert.equal(falla(() => shp('nad27')), 'crs')
+  assert.equal(falla(() => app.datos('readSHP(__a[0])', dato('nad27.shp'))), 'range')
+  assert.equal(falla(() => app.datos('readSHP(__a[0])', dato('poligonos.shp').slice(0, 300))), 'bad')
+  assert.equal(falla(() => app.datos('readSHP(__a[0])', new Uint8Array(200))), 'bad')
+})
+test('Shapefile: nombres de sistema de coordenadas de QGIS y de ArcGIS', () => {
+  const c = s => { try { return app.datos('prjCode(__a[0])', s) } catch (e) { return e.why } }
+  assert.equal(c(''), 0)
+  assert.equal(c('GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]'), 4326)
+  assert.equal(c('PROJCS["WGS_1984_UTM_Zone_14N",GEOGCS["GCS_WGS_1984"]]'), 32614)
+  assert.equal(c('PROJCS["WGS 84 / UTM zone 19S",GEOGCS["WGS 84",AUTHORITY["EPSG","4326"]],AUTHORITY["EPSG","32719"]]'), 32719)
+  assert.equal(c('PROJCS["WGS_1984_Web_Mercator_Auxiliary_Sphere",GEOGCS["GCS_WGS_1984"]]'), 3857)
+  assert.equal(c('PROJCS["MEXICO_ITRF_2008_LCC",GEOGCS["GCS_ITRF_2008"]]'), 'crs')
 })

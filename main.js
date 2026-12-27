@@ -158,9 +158,22 @@ function keepLayer(file) {
   const l = [file, ...layerPaths().filter(f => f !== file)].slice(0, 500)
   try { fs.writeFileSync(layerFile(), JSON.stringify(l)) } catch (e) { console.error('Layer files', e) }
 }
+const LAYER_MAX = 300 * 1024 * 1024
+// → {data, side}, or {big: true}. "side" has the files that go with a .shp
+function readLayerFile(file) {
+  if (fs.statSync(file).size > LAYER_MAX) return { big: true }
+  const out = { data: new Uint8Array(fs.readFileSync(file)), side: {} }
+  if (/\.shp$/i.test(file)) for (const e of ['dbf', 'prj', 'cpg']) {
+    const f = [e, e.toUpperCase()].map(x => file.slice(0, -3) + x).find(x => fs.existsSync(x))
+    if (!f) continue
+    if (fs.statSync(f).size > LAYER_MAX) return { big: true }
+    out.side[e] = new Uint8Array(fs.readFileSync(f))
+  }
+  return out
+}
 ipcMain.handle('layer:read', (_, file) => {
   if (typeof file !== 'string' || !layerPaths().includes(file)) return null
-  try { return new Uint8Array(fs.readFileSync(file)) } catch { return null }   // moved, or on a drive that is not connected
+  try { return readLayerFile(file) } catch { return null }   // moved, or on a drive that is not connected
 })
 
 // ── IPC handlers ──────────────────────────────────────────
@@ -171,15 +184,19 @@ ipcMain.handle('dialog:open', async (_, kind) => {
     defaultPath: startDir(),
     properties: layer ? ['openFile'] : ['openFile', 'multiSelections'],
     filters: [
-      layer ? { name: 'CSV, GeoJSON, KML', extensions: ['csv', 'txt', 'tsv', 'geojson', 'json', 'kml', 'kmz'] } :
+      layer ? { name: 'CSV, GeoJSON, KML, GeoPackage, Shapefile', extensions: ['csv', 'txt', 'tsv', 'geojson', 'json', 'kml', 'kmz', 'gpkg', 'shp'] } :
       { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })
   if (result.canceled || !result.filePaths.length) return null
   keepDir(result.filePaths[0])
-  if (layer) keepLayer(result.filePaths[0])
-  return result.filePaths.map(f => ({ name: path.basename(f), path: layer ? f : undefined, data: new Uint8Array(fs.readFileSync(f)) }))
+  if (layer) {
+    const f = result.filePaths[0]
+    keepLayer(f)
+    return [{ name: path.basename(f), path: f, ...readLayerFile(f) }]
+  }
+  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {
