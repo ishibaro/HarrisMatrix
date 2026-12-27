@@ -1,0 +1,36 @@
+<p class="hp-lead">The GeoPackage you export has a QGIS project inside, ready to open: the sections on the map, already joined to their units, samples and relationships.</p>
+
+<h2>Open the project</h2>
+<ol>
+  <li>In this program, press <b data-t="export_gpkg"></b> and choose where to save the file.</li>
+  <li>In QGIS, choose <b>Project → Open From → GeoPackage</b>.</li>
+  <li>In <b>Connection</b>, find the file. In <b>Project</b>, choose <b data-t="app_title"></b>.</li>
+</ol>
+<p>If you add the file like any other layer, you will see the loose tables, without the project.</p>
+
+<h2>See the data</h2>
+<p>With the <b>Identify Features</b> tool, click the point of a section and open its form: the list of its units is there. Each unit has tabs for its samples and its relationships. You can also open the attribute table of any layer. The texts are in the language you use in this program when you export.</p>
+
+<h2>What you can do</h2>
+<ul>
+  <li>Add your own layers, a background map or an orthophoto.</li>
+  <li>Change colours, symbols and labels, and save the project inside the same file.</li>
+  <li>Search, filter and select units, samples or relationships.</li>
+  <li>Edit the data with <b>Toggle Editing</b>, or add new records.</li>
+  <li>Prepare maps to print.</li>
+</ul>
+
+<h2>What you cannot do</h2>
+<ul>
+  <li><b>Bring the changes back.</b> What you edit in QGIS stays in that file. If you want to keep the data here, change it here and export again.</li>
+  <li><b>See or draw the matrix.</b> QGIS shows the relationships as a table and does not check if they contradict each other.</li>
+  <li><b>Rename the file.</b> The project finds the tables by that name and would no longer find them. Moving it to another folder does work. If you need another name, export again.</li>
+  <li><b>Delete a unit that has samples or relationships.</b> These have to be deleted first.</li>
+  <li><b>Correct the coordinates by moving the point.</b> The latitude and longitude in the table do not change with it.</li>
+</ul>
+
+<h2>Good to know</h2>
+<p>Exporting again with the same name replaces the whole file, with the styles, layers and changes you saved in it from QGIS. To keep them, export with another name. A section without coordinates is not on the map, but it is in the table of sections.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="sig"></a></li><li><a data-page="secciones"></a></li><li><a data-page="guardar"></a></li></ul>

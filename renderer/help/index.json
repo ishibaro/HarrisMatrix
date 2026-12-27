@@ -20,7 +20,8 @@
     {"id": "capas", "title": {"es": "Capas del mapa", "en": "Map layers"}, "words": {"es": "geojson kml kmz gpkg geopackage shp shapefile csv google earth gps importar archivo ruta polígono línea", "en": "geojson kml kmz gpkg geopackage shp shapefile csv google earth gps import file path polygon line"}},
     {"id": "puntos", "title": {"es": "Puntos desde un CSV", "en": "Points from a CSV"}, "words": {"es": "csv utm coordenadas capa importar gps excel zona datum nad27", "en": "csv utm coordinates layer import gps excel zone datum nad27"}},
     {"id": "imagen", "title": {"es": "Exportar la matriz (SVG y PNG)", "en": "Exporting the matrix (SVG, PNG)"}, "words": {"es": "imprimir publicar figura", "en": "print publish figure"}},
-    {"id": "sig", "title": {"es": "GeoPackage y GeoJSON", "en": "GeoPackage and GeoJSON"}, "words": {"es": "qgis gis gpkg exportar tablas", "en": "qgis gis gpkg export tables"}}]},
+    {"id": "sig", "title": {"es": "GeoPackage y GeoJSON", "en": "GeoPackage and GeoJSON"}, "words": {"es": "qgis gis gpkg exportar tablas", "en": "qgis gis gpkg export tables"}},
+    {"id": "qgis", "title": {"es": "Abrir en QGIS", "en": "Opening in QGIS"}, "words": {"es": "gis sig geopackage gpkg proyecto formularios editar capas estilos", "en": "gis geopackage gpkg project forms edit layers styles"}}]},
   {"id": "referencia", "title": {"es": "Referencia", "en": "Reference"}, "pages":[
     {"id": "calculo", "title": {"es": "Cómo se calcula la matriz", "en": "How the matrix is calculated"}, "words": {"es": "grafo algoritmo nivel redundante transitiva", "en": "graph algorithm level redundant transitive"}},
     {"id": "estilos", "title": {"es": "Configuración y estilos", "en": "Settings and styles"}, "words": {"es": "tema oscuro claro idioma aspecto preferencias", "en": "dark light theme language look preferences"}},

@@ -69,7 +69,7 @@ internet para el fondo del mapa. Para subir de versión: cambiar el número en
 - [x] Capas propias: GeoJSON, KML, KMZ, GeoPackage y Shapefile.
 - [x] GeoPackage con nombres fijos y una tabla con la versión del esquema
       (`docs/GEOPACKAGE.md`).
-- [x] Proyecto de QGIS dentro del GeoPackage. Falta que el usuario lo pruebe.
+- [x] Proyecto de QGIS dentro del GeoPackage. Probado por el usuario.
 
 GeoTIFF queda para una versión posterior.
 
