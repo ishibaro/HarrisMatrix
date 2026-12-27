@@ -1,13 +1,12 @@
 # Estado del programa
 
-Actualizado: 26 de diciembre de 2026. El detalle de cada versión está en
+Actualizado: 27 de diciembre de 2026. El detalle de cada versión está en
 [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| Terminada, sin publicar | 0.8.0, en `main` (incluye la 0.7.0) |
-| Lista para probar | 0.9.0, en la rama `v0.9.0` |
+| Terminada, sin publicar | 0.9.0, en `main` (incluye la 0.7.0 y la 0.8.0) |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; la 0.8.0 es la última para macOS 11 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -26,20 +25,15 @@ Actualizado: 26 de diciembre de 2026. El detalle de cada versión está en
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Todo funciona sin internet, salvo el mapa de fondo.
 
-## Falta para publicar la 0.8.0
+## Falta para publicar la 0.9.0
 
-- [x] Registro de módulos (`js/modules.js`).
-- [x] Importar de ArchEd: `.hm`, `.lst` y `.txt`. Probado con cuatro matrices, de
-      dos versiones del programa.
-- [x] Relación "Igual a" y tipo "Superficie".
-- [x] Revisión del código, el rendimiento y la memoria.
-- [x] Documentos: ideas, arquitectura, estado, changelog y README.
-- [ ] Probar una matriz real de 300 unidades de un usuario.
 - [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
       arranca con el aislamiento activado en Windows y Mac.
-- [ ] Compilar de nuevo desde `main`: el tag `v0.8` es anterior a la corrección de
-      deshacer (`69794d8`).
 - [ ] Probar el instalador en Windows y publicar.
+- [ ] Probar una matriz real de 300 unidades de un usuario.
+
+La 0.8.0 no se compiló. Su versión final es el commit `69794d8`; el tag `v0.8` es
+anterior y no lleva la corrección de deshacer.
 
 ## 0.9.0
 
@@ -52,7 +46,7 @@ Actualizado: 26 de diciembre de 2026. El detalle de cada versión está en
       cada vista. La anterior se quitó.
 - [x] Revisión visual en los tres estilos, los dos temas y los dos idiomas.
 - [x] Documentos y README.
-- [ ] Probar en Windows, pasar a `main`, compilar y publicar.
+- [x] Probada en Windows y en `main`.
 
 **Por qué Electron 43 y no la 45:** desde la 44 hace falta macOS 13, y no se sabe
 cuántos usuarios siguen en macOS 12. La 43 dejará de recibir correcciones cuando
@@ -68,7 +62,7 @@ Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está 
 
 | Versión | Contenido |
 |---|---|
-| **0.9.0** | Electron 43 y pruebas en el repositorio y ayuda por temas, con buscador, ejemplos y "?" en cada vista (hecho) |
+| **0.9.0** | Electron 43 y pruebas en el repositorio, y ayuda por temas, con buscador, ejemplos y "?" en cada vista (hecho) |
 | **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro |
 | **0.11.0** | Plugin de QGIS, y lectura del GeoPackage en la app |
 | **0.12.0** | Captura en campo |

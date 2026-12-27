@@ -5,7 +5,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.9.0] — en desarrollo
+## [0.9.0] — 2026-12-27
 
 ### Nuevo
 - **Mapa**: al hacer clic en un punto se ve la columna de estratos de su sección, y
