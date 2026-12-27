@@ -33,7 +33,7 @@ HM is an editor of stratigraphic units that builds Harris Matrices. Instead of d
 
 ## Get the app
 
-Ready-to-use installers for Windows and macOS (12 or later; version 0.8.0 is the last one for macOS 11) are available here:
+Ready-to-use installers for Windows and macOS (12 or later) are available here:
 **https://ishiba.gumroad.com/l/matrizdeharris**
 
 Buying it supports the development of the project. A Linux build is planned.
@@ -111,7 +111,7 @@ HM es un gestor de unidades estratigráficas que puede producir matrices de Harr
 
 ### Conseguir la aplicación
 
-Hay instaladores listos para usar en Windows y macOS (12 o posterior; la 0.8.0 es la última para macOS 11):
+Hay instaladores listos para usar en Windows y macOS (12 o posterior):
 **https://ishiba.gumroad.com/l/matrizdeharris**
 
 Comprarlo apoya el desarrollo del proyecto. La versión para Linux está planeada.

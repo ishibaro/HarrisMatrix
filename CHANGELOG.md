@@ -7,6 +7,9 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ## [0.9.0] — 2026-12-27
 
+Incluye todo lo de la 0.8.0 y la 0.7.0, que no se publicaron por separado. Para quien
+viene de la 0.6.2, las novedades son las de las tres.
+
 ### Nuevo
 - **Mapa**: al hacer clic en un punto se ve la columna de estratos de su sección, y
   al pulsarla se abre su matriz. Si varias secciones comparten coordenadas, el punto

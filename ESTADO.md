@@ -7,25 +7,32 @@ Actualizado: 27 de diciembre de 2026. El detalle de cada versión está en
 |---|---|
 | Última versión publicada | 0.6.2 |
 | Terminada, sin publicar | 0.9.0, en `main` (incluye la 0.7.0 y la 0.8.0) |
-| Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; la 0.8.0 es la última para macOS 11 |
+| Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; para macOS 11, la última publicada es la 0.6.2 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
 ## Qué funciona
 
-- Proyecto con varias secciones, UE, muestras y relaciones.
+- Proyecto con varias secciones, UdE, muestras y relaciones.
 - Cálculo de la matriz, con aviso de ciclos, duplicados y redundancias.
 - Posición horizontal automática o elegida por el usuario.
-- Zoom, arrastre y mapa pequeño de la matriz; buscador de UE.
+- Zoom, arrastre y mapa pequeño de la matriz; buscador de UdE.
 - Vista de UdE en tarjetas, lista o niveles, con columna esquemática de estratos.
 - Símbolos por tipo de unidad, con leyenda y achurado opcional.
 - Estilos "Estratos", "Corte" y "Clásico", en tema claro y oscuro; español e inglés.
 - Relaciones: sobre, corta, contemporánea, igual a, sin contacto y anterior a.
-- Importación desde ArchEd, BASP Harris y Stratify (`.lst`).
+- Importación desde ArchEd (`.hm`, `.lst` y `.txt`), BASP Harris y Stratify (`.lst`).
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
-- Todo funciona sin internet, salvo el mapa de fondo.
+- Mapa de secciones; cada punto muestra su columna y abre su matriz.
+- Ayuda por temas, con buscador y ejemplos, en español e inglés.
+- Copia automática y deshacer, también al crear secciones.
+- Todo funciona sin internet, salvo el fondo del mapa. Cualquier otra conexión está
+  bloqueada.
 
 ## Falta para publicar la 0.9.0
+
+**Objetivo: antes del 6 de enero de 2027.** `main` se queda en la 0.9.0 hasta entonces;
+lo nuevo va en la rama `v0.10.0`.
 
 - [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
       arranca con el aislamiento activado en Windows y Mac.
