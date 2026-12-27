@@ -11,6 +11,10 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Puntos desde un CSV**, en la vista Mapa: se ven como una capa o crean una sección
   cada uno. Coordenadas en grados decimales o en UTM con su zona, sobre WGS 84. Las
   filas que no se pueden leer se indican con su motivo. Con su página de ayuda.
+- **Capas del mapa**: el proyecto recuerda el nombre de cada capa y dónde está su
+  archivo, sin copiar los datos. Si el archivo se movió o el proyecto se abre en otro
+  equipo, la lista avisa y basta con elegirlo otra vez. Una versión anterior de la app
+  abre el proyecto, pero pierde las capas al guardarlo.
 
 ---
 

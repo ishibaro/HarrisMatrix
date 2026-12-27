@@ -147,6 +147,22 @@ function keepDir(file) {
   try { fs.writeFileSync(dirFile(), JSON.stringify({ dir })) } catch (e) { console.error('Last folder', e) }
 }
 
+// ── Files of the map layers ───────────────────────────────
+// A project keeps the path of each layer. A project may come from anyone, so a path
+// written in it is read only if the user chose that same file before on this computer.
+const layerFile = () => path.join(app.getPath('userData'), 'layer-files.json')
+function layerPaths() {
+  try { const l = JSON.parse(fs.readFileSync(layerFile(), 'utf8')); return Array.isArray(l) ? l : [] } catch { return [] }
+}
+function keepLayer(file) {
+  const l = [file, ...layerPaths().filter(f => f !== file)].slice(0, 500)
+  try { fs.writeFileSync(layerFile(), JSON.stringify(l)) } catch (e) { console.error('Layer files', e) }
+}
+ipcMain.handle('layer:read', (_, file) => {
+  if (typeof file !== 'string' || !layerPaths().includes(file)) return null
+  try { return new Uint8Array(fs.readFileSync(file)) } catch { return null }   // moved, or on a drive that is not connected
+})
+
 // ── IPC handlers ──────────────────────────────────────────
 ipcMain.handle('dialog:open', async (_, kind) => {
   const csv = kind === 'csv'
@@ -162,7 +178,8 @@ ipcMain.handle('dialog:open', async (_, kind) => {
   })
   if (result.canceled || !result.filePaths.length) return null
   keepDir(result.filePaths[0])
-  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
+  if (csv) keepLayer(result.filePaths[0])
+  return result.filePaths.map(f => ({ name: path.basename(f), path: csv ? f : undefined, data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {

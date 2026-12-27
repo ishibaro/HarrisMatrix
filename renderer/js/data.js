@@ -2,7 +2,7 @@
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16)});}
 
 const SCHEMA_VERSION=7; // 7 = has "Igual a"; files without it are still written as 6
-const DB={proyecto:{id:uuid(),nombre:'Proyecto sin título',director:'',temporada:'',fecha:''},secciones:[],unidades:[],muestras:[],relaciones:[]};
+const DB={proyecto:{id:uuid(),nombre:'Proyecto sin título',director:'',temporada:'',fecha:''},secciones:[],unidades:[],muestras:[],relaciones:[],capas:[]};
 let activeSecId=null;
 
 // ── Accessors ──────────────────────────────────────────────
@@ -218,7 +218,7 @@ function redo(){
 function _applySnap(at){
   const s=JSON.parse(_undoHist[_undoIdx]);
   DB.proyecto=s.proyecto;DB.secciones=s.secciones;
-  DB.unidades=s.unidades;DB.muestras=s.muestras||[];DB.relaciones=s.relaciones;
+  DB.unidades=s.unidades;DB.muestras=s.muestras||[];DB.relaciones=s.relaciones;DB.capas=s.capas||[];
   activeSecId=[at,s._sid].find(i=>i&&secById(i))||DB.secciones[0]?.id||null;
   _undoing=true;render();_undoing=false;
 }

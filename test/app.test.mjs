@@ -182,7 +182,7 @@ test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su
   await win.locator('.map-sec').first().click()
   assert.deepEqual(await win.evaluate(() => [activeSecId, currentTab, document.querySelectorAll('#mat-g path').length > 1]), ['s1', 'relmat', true])
 })
-test('CSV: como capa no toca el proyecto; como secciones añade, actualiza y se deshace', async () => {
+test('CSV: como capa se recuerda dónde está el archivo, y se corrige en otra máquina; como secciones añade, actualiza y se deshace', async () => {
   await poner({ ...proyecto(['A sobre B']), proyecto: { id: 'p-csv', nombre: 'CSV' } })
   const f = path.join(tmp, 'sondeos.csv')
   fs.writeFileSync(f, 'Sondeo;Este;Norte;Notas\nS1;486017,288;2148644,893;uno\nP2;530257,647;2146462,786;<img src=x onerror=window.__xss=1>\nP2;530300;2146500;\nMal;5;5;\n')
@@ -196,15 +196,33 @@ test('CSV: como capa no toca el proyecto; como secciones añade, actualiza y se 
     assert.equal(await win.locator('.csv-bad li').count(), 1)
   }
   const antes = await win.evaluate(() => JSON.stringify(DB))
-  await abrir(); await win.locator('#csv-ok').click()
+  await abrir(); await win.fill('#csv-title', 'Mis sondeos'); await win.locator('#csv-ok').click()
   await win.waitForFunction(() => leafletMap && layerGroup?.getLayers().length === 3)
-  assert.equal(await win.evaluate(() => JSON.stringify(DB)), antes)
+  // el proyecto guarda el nombre y la ruta, no los datos
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => [c.nombre, c.ruta])), [['Mis sondeos', f]])
+  assert.ok(!(await win.evaluate(() => JSON.stringify(DB))).includes('530257'))
   await win.evaluate(() => layerGroup.getLayers()[1].openPopup())
   await win.locator('.map-attr dd').first().waitFor()
   await win.locator('.map-layers input').uncheck()
   assert.equal(await win.evaluate(() => layerGroup.getLayers().length), 0)
-  await win.locator('.map-layers button').click()
+  await win.locator('.map-layers input').check()
+
+  // en otra máquina: la ruta no existe, se elige el archivo y la capa vuelve igual
+  const otra = await win.evaluate(() => { const d = JSON.parse(JSON.stringify(DB)); d.capas[0].ruta = 'C:\\\\Users\\\\otra\\\\sondeos.csv'; return d })
+  await poner(otra); await win.evaluate(() => switchTab('mapa'))
+  await win.locator('.map-layers .bad p button').click()
+  await win.waitForFunction(() => !document.querySelector('.map-layers .bad') && layerGroup?.getLayers().length === 3)
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => [c.nombre, c.ruta])), [['Mis sondeos', f]])
+  // una ruta escrita en un proyecto solo se lee si ese archivo se eligió antes en este equipo
+  const ajeno = path.join(tmp, 'ajeno.csv'); fs.writeFileSync(ajeno, 'a,b\n1,2')
+  assert.equal(await win.evaluate(r => window.electronAPI.readLayer(r), ajeno), null)
+  // al abrir de nuevo el proyecto se lee otra vez el archivo
+  await poner(await win.evaluate(() => JSON.parse(JSON.stringify(DB)))); await win.evaluate(() => switchTab('mapa'))
+  await win.waitForFunction(() => layerData.get(DB.capas[0].id)?.points?.length === 3)
+  await win.locator('.map-layers button').last().click()
   assert.equal(await win.locator('.map-layers').count(), 0)
+  await win.evaluate(() => undo()); assert.equal(await win.locator('.map-layers li').count(), 1)
+  await win.evaluate(d => { _undoHist = []; _undoIdx = -1; _loadProjectData(JSON.parse(d)); render() }, antes)
 
   await abrir(); await win.locator('input[value=sections]').check(); await win.locator('#csv-ok').click()
   assert.deepEqual(await win.evaluate(() => DB.secciones.map(s => [s.nombre, s.lat])), [['S1', '19.4321'], ['P2', '19.4122'], ['P2 (2)', '19.4125357']])

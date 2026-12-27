@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   // File dialogs
   openFile: (kind)         => ipcRenderer.invoke('dialog:open', kind),
+  readLayer: (path)        => ipcRenderer.invoke('layer:read', path),
   saveFile: (data, name)   => ipcRenderer.invoke('dialog:save', data, name),
   saveBinary: (bytes, name) => ipcRenderer.invoke('dialog:saveBinary', bytes, name),
   // Menu sync

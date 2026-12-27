@@ -56,7 +56,8 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Columna de la sección al hacer clic en su punto, con acceso a la matriz~~ (0.9.0)
 - [ ] Elegir el fondo: calles o ninguno
 - [ ] Capas propias, siempre locales: GeoJSON, KML, GPKG, SHP y GeoTIFF, en ese orden
-- [?] Guardar las capas propias: en el proyecto o solo en el equipo
+- [x] ~~Recordar las capas propias: el proyecto guarda su nombre y la ruta del archivo, que se
+  corrige en otro equipo~~ (0.10.0)
 - [ ] Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios
 - [ ] Plugin de QGIS que edita ese GeoPackage con las reglas de EchM
 - [-] Satélite y relieve en la app: de eso se encarga QGIS

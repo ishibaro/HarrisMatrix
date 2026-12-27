@@ -66,7 +66,7 @@ async function doImport(fresh){
   if(fresh){
     if(!await confirmReplace(ok[0].name))return;
     DB.proyecto={id:uuid(),nombre:ok.length===1?ok[0].name:t('untitled'),director:'',temporada:'',fecha:''};
-    DB.secciones=[];DB.unidades=[];DB.muestras=[];DB.relaciones=[];
+    DB.secciones=[];DB.unidades=[];DB.muestras=[];DB.relaciones=[];DB.capas=[];
     _undoHist=[];_undoIdx=-1;
   }
   let first=null;

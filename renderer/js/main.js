@@ -202,7 +202,7 @@ function save(){
   catch(e){console.error('Autosave',e);if(!saveWarned){saveWarned=true;customAlert(t('autosave_err'));}} // the copy kept between sessions is full
 }
 function loadDB(){
-  try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
+  try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];DB.capas=cleanLayers(d.capas);activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
 }
 async function exportProject(){
   const out={format:'harris-matrix',version:DB.relaciones.some(r=>r.tipo==='Igual a')?SCHEMA_VERSION:6,exported:new Date().toISOString(),...DB};
@@ -261,6 +261,7 @@ function _loadProjectData(d){
   DB.unidades=d.unidades||[];DB.relaciones=d.relaciones||[];
   DB.unidades.forEach(u=>{if(u.localizacion_id&&!u.seccion_id){u.seccion_id=u.localizacion_id;delete u.localizacion_id;}});
   DB.muestras=(d.muestras||[]).filter(m=>m&&m.ue_id&&ueById(m.ue_id)); // v4/v5 files have none
+  DB.capas=cleanLayers(d.capas);layerData.clear();
   activeSecId=DB.secciones[0]?.id||null;
   saveSnapshot();
 }
@@ -275,7 +276,7 @@ async function newProject(){
     if(!ok)return false;
   }
   DB.proyecto={id:uuid(),nombre:t('untitled'),director:'',temporada:'',fecha:''};
-  DB.secciones=[];DB.unidades=[];DB.muestras=[];DB.relaciones=[];activeSecId=null;
+  DB.secciones=[];DB.unidades=[];DB.muestras=[];DB.relaciones=[];DB.capas=[];activeSecId=null;
   _undoHist=[];_undoIdx=-1; // reset history on new project
   return true;
 }

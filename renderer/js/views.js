@@ -206,7 +206,7 @@ function renderRelmat(an){
 
 // ── Mapa ────────────────────────────────────────────────────
 function renderMapa(){
-  renderMapTools();
+  renderMapTools();loadLayers();
   setTimeout(initOrRefreshMap,100);
 }
 

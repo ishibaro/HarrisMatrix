@@ -88,6 +88,17 @@ matriz (`data-rels`, o `data-example` para un ejemplo incluido). La lista comple
 principio de `help.js`. Siguen el estilo y el
 tema elegidos.
 
+## Capas del mapa
+
+El proyecto guarda en `capas` el nombre, la ruta del archivo y cómo leerlo (`columnas`,
+por título y no por posición); nunca los datos. El archivo se lee al abrir el mapa, una
+vez por cada proyecto abierto. Si no está, la capa sigue en la lista y el usuario elige
+el archivo de nuevo.
+
+**Seguridad:** un proyecto puede venir de cualquiera, y una ruta escrita en él podría
+señalar un archivo ajeno o un servidor. Por eso `main.js` solo lee las rutas que el
+usuario eligió antes en ese equipo (`layer-files.json`, en la carpeta de datos de la app).
+
 ## Rendimiento y memoria
 
 Medido en un equipo modesto de dos núcleos, con la sección U3 de Monte Tláloc (300
