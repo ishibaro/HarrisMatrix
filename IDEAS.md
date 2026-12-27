@@ -59,7 +59,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [ ] Capas propias: GeoTIFF
 - [x] ~~Recordar las capas propias: el proyecto guarda su nombre y la ruta del archivo, que se
   corrige en otro equipo~~ (0.10.0)
-- [ ] Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios
+- [x] ~~Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios~~ (0.10.0)
 - [ ] Plugin de QGIS que edita ese GeoPackage con las reglas de EchM
 - [-] Satélite y relieve en la app: de eso se encarga QGIS
 

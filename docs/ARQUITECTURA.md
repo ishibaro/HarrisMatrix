@@ -25,7 +25,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
-| Exportar | `js/gpkg.js`; SVG, PNG y GeoJSON en `js/main.js` |
+| Exportar | `js/gpkg.js`, `js/qgis.js` (proyecto de QGIS dentro); SVG, PNG y GeoJSON en `js/main.js` |
 
 Unas 3.300 líneas propias. Sin framework y sin paso de compilación: lo que está en
 el repositorio es lo que se ejecuta.
@@ -205,10 +205,18 @@ El GeoPackage es el punto de encuentro: EchM lo escribe y QGIS lo abre.
 
 1. **Hecho:** todas las tablas, con nombres fijos y la versión del esquema (0.10.0). Son
    un contrato, descrito en [`GEOPACKAGE.md`](GEOPACKAGE.md).
-2. **Proyecto de QGIS dentro del GeoPackage** (0.10.0). QGIS guarda proyectos en la
-   tabla `qgis_projects`. El usuario abre un archivo y encuentra estilos, relaciones y
-   formularios, sin instalar nada. Se hará a partir de un proyecto guardado por el
-   propio QGIS, no escrito a ciegas.
+2. **Hecho: proyecto de QGIS dentro del GeoPackage** (0.10.0), en la tabla
+   `qgis_projects`. El usuario abre un archivo y encuentra estilos, relaciones y
+   formularios, sin instalar nada.
+   - El modelo es `renderer/qgis/matriz.qgs`. Lo escribe QGIS con
+     `tools/proyecto-qgis.py`: para cambiarlo se edita ese programa, no el modelo.
+   - `js/qgis.js` rellena sus marcas `{{…}}` (textos en el idioma de la app, título,
+     nombre del archivo y extensión) y lo guarda comprimido, como hace QGIS.
+   - Las capas se buscan por el nombre del archivo, en su misma carpeta. Por eso la app
+     pide primero dónde guardar y después crea el GeoPackage. Si alguien lo renombra
+     luego, el proyecto no encuentra las tablas.
+   - El identificador de una capa necesita al menos 10 letras: QGIS cambia los más
+     cortos y se pierden las relaciones.
 3. **Plugin** (0.11.0), en Python. Primero, ver: la matriz junto al mapa, y al elegir
    un polígono se marca su unidad. Después, editar con las reglas de EchM. Debe servir
    en QGIS 3 y 4: importar desde `qgis.PyQt` y declarar `qgisMaximumVersion=4.99`.

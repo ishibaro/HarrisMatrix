@@ -214,8 +214,12 @@ ipcMain.handle('dialog:save', async (_, data, defaultName) => {
   return true
 })
 
-ipcMain.handle('dialog:saveBinary', async (_, bytes, defaultName) => {
-  if (!mainWindow) return false
+// In two steps, because the QGIS project inside the GeoPackage contains the file name.
+// The page only gets the name: the path the user chose stays here and is used once.
+let binaryPath = null
+ipcMain.handle('dialog:chooseBinary', async (_, defaultName) => {
+  binaryPath = null
+  if (!mainWindow) return null
   const result = await dialog.showSaveDialog(mainWindow, {
     defaultPath: path.join(startDir(), defaultName),
     filters: [
@@ -223,9 +227,16 @@ ipcMain.handle('dialog:saveBinary', async (_, bytes, defaultName) => {
       { name: 'All Files',  extensions: ['*'] },
     ]
   })
-  if (result.canceled || !result.filePath) return false
-  fs.writeFileSync(result.filePath, Buffer.from(bytes))
-  keepDir(result.filePath)
+  if (result.canceled || !result.filePath) return null
+  binaryPath = result.filePath
+  return path.basename(binaryPath)
+})
+ipcMain.handle('file:writeBinary', (_, bytes) => {
+  const f = binaryPath
+  binaryPath = null
+  if (!f) return false
+  fs.writeFileSync(f, Buffer.from(bytes))
+  keepDir(f)
   return true
 })
 

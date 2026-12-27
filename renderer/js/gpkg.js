@@ -29,7 +29,8 @@ function gpkgPoint(lon,lat,srs){
 
 function numOrNull(v){const n=parseFloat(v);return isFinite(n)?n:null}
 
-async function buildGPKG(data){
+// file: the name it will be saved with, needed by the QGIS project inside
+async function buildGPKG(data,file){
   const SQL=await getSQL();
   const db=new SQL.Database();
   const run=(sql,p)=>db.run(sql,p);
@@ -120,6 +121,8 @@ async function buildGPKG(data){
     hasPts?[minx,miny,maxx,maxy]:[null,null,null,null]);
   run(`INSERT INTO gpkg_geometry_columns VALUES('puntos','geom','POINT',4326,0,0)`);
 
+  await addQgisProject(run,P.nombre||t('app_title'),file||fileName('.gpkg'),hasPts?[minx,miny,maxx,maxy]:null);
+
   const out=db.export();
   db.close();
   return out;
@@ -127,9 +130,10 @@ async function buildGPKG(data){
 
 async function exportGPKG(){
   try{
-    const bytes=await buildGPKG(DB);
-    const name=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.gpkg';
-    if(window.electronAPI&&window.electronAPI.saveBinary){await window.electronAPI.saveBinary(bytes,name);}
+    const api=window.electronAPI,name=api?await api.chooseBinary(fileName('.gpkg')):fileName('.gpkg');
+    if(!name)return;
+    const bytes=await buildGPKG(DB,name);
+    if(api)await api.writeBinary(bytes);
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/geopackage+sqlite3'}));a.download=name;a.click();}
   }catch(e){customAlert(t('gpkg_err')+': '+e.message)}
 }

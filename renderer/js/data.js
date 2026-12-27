@@ -1,5 +1,7 @@
 
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16)});}
+// Name for a file of this project: no accents, and _ for anything that is not a letter or a number
+const fileName=end=>((DB.proyecto.nombre||'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'').toLowerCase()||'proyecto')+end;
 
 const SCHEMA_VERSION=7; // 7 = has "Igual a"; files without it are still written as 6
 const DB={proyecto:{id:uuid(),nombre:'Proyecto sin título',director:'',temporada:'',fecha:''},secciones:[],unidades:[],muestras:[],relaciones:[],capas:[]};

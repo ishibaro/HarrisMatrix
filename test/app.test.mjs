@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { deflateRawSync } from 'node:zlib'
+import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { _electron } from 'playwright-core'
 import { RAIZ, json, proyecto } from './util/cargar.mjs'
@@ -401,6 +401,58 @@ test('GeoPackage: los nombres de tablas y columnas son un contrato y no cambian'
     for (const [c] of cols) assert.ok(c === 'fid' || fila.includes(`\`${c}\``), `${t}.${c} no está en docs/GEOPACKAGE.md`)
   }
 })
+test('GeoPackage: lleva dentro un proyecto de QGIS con el nombre elegido al guardar', async () => {
+  const d = json('data/ejemplo-monte-tlaloc.harris.json'), f = path.join(tmp, 'Sitio & ñ.gpkg')
+  d.proyecto.nombre = 'Tláloc <1> & "2" {{type}}'
+  await poner(d)
+  assert.equal(await win.evaluate(() => fileName('.gpkg')), 'tlaloc_1_2_type.gpkg')
+  const sacar = async () => {
+    await responder(null, f)
+    await win.evaluate(() => exportGPKG())
+    return win.evaluate(async bytes => {
+      const db = new (await getSQL()).Database(new Uint8Array(bytes)), [n, , hex] = db.exec('SELECT * FROM qgis_projects')[0].values[0]
+      const cols = Object.fromEntries(db.exec('SELECT table_name FROM gpkg_contents')[0].values.flat().map(t => [t, db.exec(`PRAGMA table_info(${t})`)[0].values.map(c => c[1])]))
+      db.close()
+      return { n, cols, zip: hex.match(/../g).map(x => parseInt(x, 16)) }
+    }, [...fs.readFileSync(f)])
+  }
+  const { n, zip, cols } = await sacar()
+  assert.equal(n, 'Matriz de Harris')
+  // el zip: un archivo, con su CRC y su tamaño correctos
+  const z = Buffer.from(zip), fin = z.length - 22, largo = z.readUInt16LE(26)
+  assert.equal(z.readUInt32LE(fin), 0x06054b50)
+  assert.equal(z.readUInt32LE(z.readUInt32LE(fin + 16)), 0x02014b50)
+  const crudo = inflateRawSync(z.subarray(30 + largo, 30 + largo + z.readUInt32LE(18)))
+  assert.equal(crudo.length, z.readUInt32LE(22))
+  assert.equal(await win.evaluate(b => crc32(new Uint8Array(b)), [...crudo]), z.readUInt32LE(14))
+  assert.equal(await win.evaluate(() => crc32(new TextEncoder().encode('123456789'))), 0xCBF43926)
+  const r = await win.evaluate(xml => {
+    const x = new DOMParser().parseFromString(xml, 'text/xml'), at = (s, a) => [...x.querySelectorAll(s)].map(e => e.getAttribute(a))
+    return {
+      mal: !!x.querySelector('parsererror'), titulo: x.querySelector('title').textContent, ids: [...x.querySelectorAll('maplayer > id')].map(e => e.textContent),
+      fuentes: [...x.querySelectorAll('maplayer > datasource')].map(e => e.textContent), usuario: at('qgis', 'saveUserFull').join(''),
+      campos: [...x.querySelectorAll('maplayer')].map(m => [m.querySelector('id').textContent, [...m.querySelectorAll('aliases > alias')].map(a => a.getAttribute('field'))]),
+      rel: [...x.querySelectorAll('qgis > relations > relation')].flatMap(e => [e.getAttribute('referencingLayer'), e.getAttribute('referencedLayer')]),
+      caja: ['xmin', 'ymin', 'xmax', 'ymax'].map(k => +x.querySelector('mapcanvas ' + k).textContent),
+    }
+  }, crudo.toString('utf8'))
+  assert.equal(r.mal, false)
+  assert.equal(r.titulo, d.proyecto.nombre)
+  assert.equal(r.usuario, '')
+  assert.ok(r.fuentes.length === 6 && r.fuentes.every(s => s.startsWith('./Sitio & ñ.gpkg|layername=')))
+  assert.ok(r.ids.every(i => i.length >= 10), 'QGIS cambia los identificadores de menos de 10 letras')
+  assert.ok(r.rel.length === 14 && r.rel.every(i => r.ids.includes(i)))
+  // el modelo conoce las columnas que exporta la app
+  for (const [id, campos] of r.campos) assert.deepEqual(campos, cols[id.replace('echm_tabla_', '')].filter(c => c !== 'geom'))
+  for (const s of d.secciones.filter(s => s.lat)) assert.ok(r.caja[0] < +s.lon && +s.lon < r.caja[2] && r.caja[1] < +s.lat && +s.lat < r.caja[3])
+  assert.doesNotMatch(crudo.toString('utf8').replaceAll('{{type}}', ''), /\{\{|undefined|NaN/)
+  // todas las marcas tienen texto en los dos idiomas
+  const marcas = [...fs.readFileSync(path.join(RAIZ, 'renderer/qgis/matriz.qgs'), 'utf8').matchAll(/\{\{([^@:}]+)\}\}/g)].map(m => m[1])
+  for (const l of ['es', 'en']) { const s = json(`lang/${l}.json`).strings; assert.deepEqual(marcas.filter(k => !s[k]), []) }
+  // sin elegir archivo no se escribe nada
+  await responder(null, null)
+  assert.equal(await win.evaluate(() => window.electronAPI.writeBinary(new Uint8Array(4))), false)
+})
 test('redibujar 300 unidades: menos de 1,5 s', async t => {
   const ms = await win.evaluate(() => { activeSecId = DB.secciones[2].id; switchTab('relmat'); const v = []; for (let i = 0; i < 7; i++) { const a = performance.now(); render(); document.body.offsetHeight; v.push(performance.now() - a) } return v.sort((a, b) => a - b)[3] })
   t.diagnostic(`${ms.toFixed(0)} ms`)
@@ -413,8 +465,8 @@ test('la app recuerda la última carpeta al abrir, guardar y exportar', async ()
   await responder(null, path.join(a, 'uno.harris.json'))
   await win.evaluate(() => exportProject())
   await responder(null, path.join(b, 'uno.gpkg'))
-  await win.evaluate(() => window.electronAPI.saveBinary(new Uint8Array(4), 'x.gpkg'))
-  assert.equal(await pedido(), path.join(a, 'x.gpkg'))
+  await win.evaluate(() => exportGPKG())
+  assert.equal(await pedido(), path.join(a, 'prueba.gpkg'))
   // El SVG se guarda como descarga. La respuesta al diálogo la pone la prueba
   await app.evaluate(({ session }, f) => session.defaultSession.once('will-download', (_, item) => {
     globalThis.__dlg.push(item.getSaveDialogOptions()); item.setSavePath(f)

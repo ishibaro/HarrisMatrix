@@ -192,7 +192,7 @@ function mapPopup(secs){
 function exportGeoJSON(){
   const features=DB.secciones.filter(s=>s.lat&&s.lon&&!isNaN(parseFloat(s.lat))&&!isNaN(parseFloat(s.lon))).map(s=>({type:"Feature",geometry:{type:"Point",coordinates:[parseFloat(s.lon),parseFloat(s.lat)]},properties:{id:s.id,nombre:s.nombre||'',proyecto:DB.proyecto.nombre,temporada:DB.proyecto.temporada||'',director:DB.proyecto.director||'',num_ues:DB.unidades.filter(u=>u.seccion_id===s.id).length,notes:s.notes||''}}));
   const gj={type:"FeatureCollection",name:DB.proyecto.nombre||"Harris Matrix",crs:{type:"name",properties:{name:"urn:ogc:def:crs:OGC:1.3:CRS84"}},features};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(gj,null,2)],{type:'application/geo+json'}));a.download=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'_secciones.geojson';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(gj,null,2)],{type:'application/geo+json'}));a.download=fileName('_secciones.geojson');a.click();
 }
 
 // ── Project persistence ────────────────────────────────────
@@ -207,7 +207,7 @@ function loadDB(){
 async function exportProject(){
   const out={format:'harris-matrix',version:DB.relaciones.some(r=>r.tipo==='Igual a')?SCHEMA_VERSION:6,exported:new Date().toISOString(),...DB};
   const data=JSON.stringify(out,null,2);
-  const name=(DB.proyecto.nombre||'proyecto').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.harris.json';
+  const name=fileName('.harris.json');
   if(window.electronAPI){
     try{await window.electronAPI.saveFile(data,name);}
     catch(e){customAlert(t('save_err')+': '+e.message);}

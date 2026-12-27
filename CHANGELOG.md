@@ -23,6 +23,12 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **GeoPackage exportado, preparado para QGIS**: cada tabla tiene `fid`, sin el que QGIS
   no podía editarla; se incluye la posición horizontal de las unidades, y una tabla
   indica la versión. Los nombres quedan fijos (`docs/GEOPACKAGE.md`).
+- **Proyecto de QGIS dentro del GeoPackage**: se abre desde QGIS con las secciones en el
+  mapa, formularios, y las unidades, muestras y relaciones ya unidas.
+
+### Corregido
+- El nombre propuesto al guardar o exportar conserva las letras con acento, sin el
+  acento: `monte_tlaloc` y no `monte_tl_loc`.
 
 ---
 
