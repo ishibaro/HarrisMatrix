@@ -66,7 +66,8 @@ internet para el fondo del mapa. Para subir de versión: cambiar el número en
 
 - [x] Puntos desde un CSV: como capa o como secciones. Grados decimales o UTM, en WGS 84.
 - [x] El proyecto recuerda las capas por su nombre y la ruta del archivo.
-- [ ] Capas propias: GeoJSON y KML; después, GPKG y SHP.
+- [x] Capas propias: GeoJSON, KML y KMZ.
+- [ ] Capas propias: GPKG y SHP.
 - [ ] GeoPackage con nombres fijos y una tabla con la versión del esquema.
 - [ ] Proyecto de QGIS dentro del GeoPackage, a partir de uno guardado por QGIS.
 

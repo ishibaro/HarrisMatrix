@@ -69,8 +69,9 @@ const CSV_NAMES={
   east:['este','easting','east','utme','utmeste','utmx','e','x','coordx','coordenadax','xcoord'],
   notes:['notas','notes','nota','descripcion','description','observaciones','comentarios','comments'],
 };
+const csvKey=s=>String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 function guessCSV(t){
-  const h=t.head.map(s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')),used=k=>CSV_NAMES[k].map(w=>h.indexOf(w)).find(i=>i>=0)??-1;
+  const h=t.head.map(csvKey),used=k=>CSV_NAMES[k].map(w=>h.indexOf(w)).find(i=>i>=0)??-1;
   const g={name:used('name'),notes:used('notes'),lat:used('lat'),lon:used('lon'),north:used('north'),east:used('east')};
   const big=i=>i>=0&&t.rows.some(r=>Math.abs(csvNum(r[i])??0)>180);
   g.utm=g.north>=0&&g.east>=0&&(g.lat<0||g.lon<0||big(g.north)||big(g.east));

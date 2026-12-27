@@ -1,8 +1,10 @@
 // ── Layers of the map, and the dialog for points from a CSV ──
 // The project keeps, in DB.capas, the name of each layer, the path of its file and how to
-// read it, never its data: {id, nombre, ruta, tipo:'csv', color, visible, columnas}.
-// "columnas" holds titles, not positions, so the file may gain or reorder columns.
-// What was read from the files is in layerData: id → {key, table, points} or {key, err}.
+// read it, never its data: {id, nombre, ruta, tipo, color, visible, columnas}. "tipo" is csv
+// or the id of a module of kind "layer". "columnas", only for csv, holds titles, not
+// positions, so the file may gain or reorder columns.
+// What was read from the files is in layerData: id → {key, feats, box} or {key, err}; a csv
+// also has its table. The features are described in layers/geojson.js.
 const layerData=new Map();let csvIn=null;
 const LAYER_COLORS=['#8a4fc4','#c26a00','#16805a','#b5306f'];
 const CSV_MAX_SECS=500; // each section is one more item in the list on the left
@@ -10,14 +12,14 @@ const CSV_MAX_SECS=500; // each section is one more item in the list on the left
 // Layers written in a project file, which may come from anyone
 function cleanLayers(list){
   const s=(v,n=300)=>typeof v==='string'?v.slice(0,n):'';
-  return(Array.isArray(list)?list:[]).filter(l=>l&&l.tipo==='csv').slice(0,50).map(l=>{
+  return(Array.isArray(list)?list:[]).filter(l=>l&&(l.tipo==='csv'||MODULES.layer.some(m=>m.id===l.tipo))).slice(0,50).map(l=>{
     const c=l.columnas||{},zona=Math.trunc(+c.zona);
-    return{id:/^[\w-]{1,64}$/.test(l.id)?l.id:uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:'csv',color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
-      columnas:{utm:c.utm===true,a:s(c.a),b:s(c.b),nombre:s(c.nombre),notas:s(c.notas),zona:zona>=1&&zona<=60?zona:0,sur:c.sur===true}};
+    return{id:/^[\w-]{1,64}$/.test(l.id)?l.id:uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:l.tipo,color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
+      ...l.tipo==='csv'&&{columnas:{utm:c.utm===true,a:s(c.a),b:s(c.b),nombre:s(c.nombre),notas:s(c.notas),zona:zona>=1&&zona<=60?zona:0,sur:c.sur===true}}};
   });
 }
-async function pickCSV(){
-  if(window.electronAPI){const f=await window.electronAPI.openFile('csv');return f&&f[0];}
+async function pickLayer(){
+  if(window.electronAPI){const f=await window.electronAPI.openFile('layer');return f&&f[0];}
   return new Promise(res=>{const el=document.getElementById('csv-input');el.value='';
     el.onchange=async()=>{const f=el.files[0];res(f&&{name:f.name,path:'',data:new Uint8Array(await f.arrayBuffer())});};el.click();});
 }
@@ -25,14 +27,30 @@ function tableOf(f){const t=parseCSV(csvText(f.data));return t.rows.length&&t.he
 const badCSV=()=>customAlert(t('csv_bad'));
 // Positions in this table of the titles kept with a layer
 function layerCols(c,head){
+  if(!c)return{utm:false,a:-1,b:-1,name:-1,notes:-1,zone:0,south:null};
   const at=x=>x?head.indexOf(x):-1;
   return{utm:c.utm,a:at(c.a),b:at(c.b),name:at(c.nombre),notes:at(c.notas),zone:c.zona,south:c.sur};
 }
-async function openCSV(){
-  const f=await pickCSV();if(!f)return;
+const layerReader=name=>{const x=(/\.([^.\\/]+)$/.exec(name)||['',''])[1].toLowerCase();return MODULES.layer.find(m=>m.exts.includes(x));};
+const layerWhy=e=>e.why?tParam('layer_e_'+e.why,e.arg||''):t('layer_e_bad');
+// → the features, or null after telling the user why not
+async function readFeatures(m,f){
+  try{const feats=await m.read(f.data);if(!feats.length)throw layerError('empty');return feats;}
+  catch(e){console.error('Layer',e);customAlert(`${f.name}: ${layerWhy(e)}`);return null;}
+}
+const newLayer=()=>({id:uuid(),color:LAYER_COLORS[DB.capas.length%LAYER_COLORS.length],visible:true});
+const baseName=n=>n.replace(/\.[^.]+$/,'');
+async function openLayer(){
+  const f=await pickLayer();if(!f)return;
+  const m=layerReader(f.name);
+  if(m){
+    const feats=await readFeatures(m,f);if(!feats)return;
+    const l=Object.assign(newLayer(),{nombre:baseName(f.name),ruta:f.path||'',tipo:m.id});
+    DB.capas.push(l);putFeatures(l,feats);saveSnapshot();save();renderMapa();return;
+  }
   const table=tableOf(f);if(!table)return badCSV();
   const g=guessCSV(table);
-  csvIn={file:f.name,path:f.path||'',table,g,utm:g.utm,name:g.name,notes:g.notes,zone:0,south:null,as:hasProject()?'layer':'sections',title:f.name.replace(/\.[^.]+$/,'')};
+  csvIn={file:f.name,path:f.path||'',table,g,utm:g.utm,name:g.name,notes:g.notes,zone:0,south:null,as:hasProject()?'layer':'sections',title:baseName(f.name)};
   csvCols();csvDialog();
 }
 function csvCols(){const c=csvIn;c.a=c.utm?c.g.north:c.g.lat;c.b=c.utm?c.g.east:c.g.lon;}
@@ -41,8 +59,21 @@ const csvReady=c=>c.a>=0&&c.b>=0&&c.a!==c.b&&(!c.utm||(c.zone&&c.south!==null));
 // Change the name, the columns or the file of a layer
 function editLayer(id){
   const l=DB.capas.find(x=>x.id===id),d=layerData.get(id);if(!l)return;
-  if(!d?.table)return locateLayer(id);
-  layerDialog(l,d.table,l.ruta);
+  if(d?.table)layerDialog(l,d.table,l.ruta);else nameDialog(l);
+}
+function nameDialog(l){
+  document.getElementById('modal-root').innerHTML=`<div class="modal-bg"><div class="modal csv">
+    <h2>${t('csv_edit')}<button class="icon sm" onclick="closeModal()" aria-label="${t('cancel')}"><i class="ti ti-x"></i></button></h2>
+    <p class="imp-note csv-file"><span><b>${esc(l.ruta.split(/[\\/]/).pop()||l.nombre)}</b>${l.ruta?`<small>${esc(l.ruta)}</small>`:''}</span><button class="sm" onclick="locateLayer('${l.id}')">${t('csv_change')}</button></p>
+    <label class="field csv-title"><span class="lbl">${t('csv_lname')}</span><input id="layer-name" maxlength="120" value="${esc(l.nombre)}" onkeydown="if(event.key==='Enter')saveLayerName('${l.id}')"></label>
+    <div class="modal-actions"><button onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick="saveLayerName('${l.id}')">${t('csv_ok_edit')}</button></div>
+  </div></div>`;
+  setTimeout(()=>document.getElementById('layer-name')?.focus(),30);
+}
+function saveLayerName(id){
+  const l=DB.capas.find(x=>x.id===id),n=document.getElementById('layer-name').value.trim();
+  if(l&&n){l.nombre=n;saveSnapshot();save();}
+  closeModal();renderMapTools();
 }
 function layerDialog(l,table,path){
   const c=layerCols(l.columnas,table.head);
@@ -53,14 +84,22 @@ function layerDialog(l,table,path){
 // The file was moved, or the project comes from another computer: choose it again. If its
 // columns are the ones the layer expects, nothing else is asked.
 async function locateLayer(id){
-  const f=await pickCSV(),l=DB.capas.find(x=>x.id===id);if(!f||!l)return;
-  const table=tableOf(f);if(!table)return badCSV();
-  if(!csvReady(layerCols(l.columnas,table.head)))return layerDialog(l,table,f.path||'');
-  l.ruta=f.path||'';putLayer(l,table);saveSnapshot();save();renderMapa();
+  const f=await pickLayer(),l=DB.capas.find(x=>x.id===id);if(!f||!l)return;
+  const m=layerReader(f.name);
+  if(m){
+    const feats=await readFeatures(m,f);if(!feats)return;
+    l.tipo=m.id;l.ruta=f.path||'';delete l.columnas;putFeatures(l,feats);
+  }else{
+    const table=tableOf(f);if(!table)return badCSV();
+    if(l.tipo!=='csv'||!csvReady(layerCols(l.columnas,table.head)))return layerDialog(l,table,f.path||'');
+    l.ruta=f.path||'';putLayer(l,table);
+  }
+  closeModal();saveSnapshot();save();renderMapa();
 }
 // Another file, from the dialog of a layer
 async function csvChange(){
-  const f=await pickCSV(),l=csvIn&&DB.capas.find(x=>x.id===csvIn.layer);if(!f||!l)return;
+  const f=await pickLayer(),l=csvIn&&DB.capas.find(x=>x.id===csvIn.layer);if(!f||!l)return;
+  if(layerReader(f.name))return customAlert(t('csv_bad'));
   const table=tableOf(f);if(!table)return badCSV();
   const title=csvIn.title;layerDialog(l,table,f.path||'');csvIn.title=title;csvDialog();
 }
@@ -110,8 +149,8 @@ function doCSV(){
   const c=csvIn;if(!c||!csvReady(c)||!c.res?.points.length)return;
   if(c.as==='layer'){
     const h=i=>i>=0?c.table.head[i]:'',old=DB.capas.find(l=>l.id===c.layer);
-    const l=old||{id:uuid(),tipo:'csv',color:LAYER_COLORS[DB.capas.length%LAYER_COLORS.length],visible:true};
-    Object.assign(l,{nombre:c.title.trim()||c.file,ruta:c.path,columnas:{utm:c.utm,a:h(c.a),b:h(c.b),nombre:h(c.name),notas:h(c.notes),zona:c.utm?c.zone:0,sur:c.utm&&c.south===true}});
+    const l=old||newLayer();
+    Object.assign(l,{tipo:'csv',nombre:c.title.trim()||c.file,ruta:c.path,columnas:{utm:c.utm,a:h(c.a),b:h(c.b),nombre:h(c.name),notas:h(c.notes),zona:c.utm?c.zone:0,sur:c.utm&&c.south===true}});
     if(!old)DB.capas.push(l);
     putLayer(l,c.table);saveSnapshot();save();
   }
@@ -130,20 +169,30 @@ function doCSV(){
 }
 
 // ── Layers ─────────────────────────────────────────────────
-const layerKey=l=>JSON.stringify([l.ruta,l.columnas]);
+const layerKey=l=>JSON.stringify([l.tipo,l.ruta,l.columnas]);
+function putFeatures(l,feats,table){
+  let s=90,w=360,n=-90,e=-360;
+  const see=p=>{s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1]);};
+  feats.forEach(f=>{f.pts.forEach(see);f.lines.forEach(x=>x.forEach(see));f.areas.forEach(a=>a[0].forEach(see));});
+  layerData.set(l.id,{key:layerKey(l),table,feats,box:s>n?[]:s===n&&w===e?[[s,w]]:[[s,w],[n,e]]});
+}
 function putLayer(l,table){
-  const c=layerCols(l.columnas,table.head),key=layerKey(l);
-  layerData.set(l.id,csvReady(c)?{key,table,points:csvPoints(table,c).points}:{key,table,err:'cols'});
+  const c=layerCols(l.columnas,table.head);
+  if(!csvReady(c)){layerData.set(l.id,{key:layerKey(l),table,err:t('map_nocols'),cols:true});return;}
+  putFeatures(l,csvPoints(table,c).points.map(p=>({name:p.name,props:table.head.map((h,i)=>[h,p.cells[i]]).filter(x=>x[1]),pts:[[p.lat,p.lon]],lines:[],areas:[]})),table);
 }
 // Files are read when the map opens, once for each project opened
 async function loadLayers(){
   const todo=DB.capas.filter(l=>layerData.get(l.id)?.key!==layerKey(l));if(!todo.length)return;
   await Promise.all(todo.map(async l=>{
-    const key=layerKey(l);layerData.set(l.id,{key,err:'wait'});
-    let table=null;
-    try{const data=l.ruta&&window.electronAPI?await window.electronAPI.readLayer(l.ruta):null;table=data&&tableOf({data});}catch(e){console.error('Layer',e);}
+    const key=layerKey(l),m=MODULES.layer.find(x=>x.id===l.tipo);layerData.set(l.id,{key,wait:true});
+    let got=null,err=t('map_nofile');
+    try{
+      const data=l.ruta&&window.electronAPI?await window.electronAPI.readLayer(l.ruta):null;
+      if(data){err=t('layer_e_bad');got=m?await m.read(data):tableOf({data});}
+    }catch(e){console.error('Layer',e);err=layerWhy(e);}
     if(layerKey(l)!==key)return; // changed meanwhile
-    if(table)putLayer(l,table);else layerData.set(l.id,{key,err:'file'});
+    if(!got)layerData.set(l.id,{key,err});else if(m)putFeatures(l,got);else putLayer(l,got);
   }));
   if(currentTab==='mapa'){renderMapTools();initOrRefreshMap();}
 }
@@ -153,28 +202,31 @@ function renderMapTools(){
   let b=document.getElementById('map-tools');
   if(!b){b=document.createElement('div');b.id='map-tools';document.getElementById('pane-mapa').appendChild(b);}
   const row=l=>{
-    const d=layerData.get(l.id)||{err:'wait'},bad=d.err==='file'||d.err==='cols',n=esc(l.nombre);
-    return `<li${bad?' class="bad"':''}><label><input type="checkbox"${l.visible?' checked':''}${bad?' disabled':''} onchange="layerShow('${l.id}',this.checked)"><i style="background:${l.color}"></i><span title="${n}">${n}</span>${d.points?`<small>${d.points.length}</small>`:''}</label>
+    const d=layerData.get(l.id)||{},bad=!!d.err,n=esc(l.nombre);
+    return `<li${bad?' class="bad"':''}><label><input type="checkbox"${l.visible?' checked':''}${bad?' disabled':''} onchange="layerShow('${l.id}',this.checked)"><i style="background:${l.color}"></i><span title="${n}">${n}</span>${d.feats?`<small>${d.feats.length}</small>`:''}</label>
       <button class="icon sm" onclick="editLayer('${l.id}')" title="${t('map_edit')}" aria-label="${t('map_edit')}: ${n}"><i class="ti ti-pencil"></i></button><button class="icon sm" onclick="layerRemove('${l.id}')" title="${t('map_remove')}" aria-label="${t('map_remove')}: ${n}"><i class="ti ti-x"></i></button>
-      ${bad?`<p>${t(d.err==='file'?'map_nofile':'map_nocols')}${l.ruta?`<small>${esc(l.ruta)}</small>`:''}<button class="sm" onclick="${d.err==='file'?'locateLayer':'editLayer'}('${l.id}')">${t(d.err==='file'?'map_find':'map_cols')}</button></p>`:''}</li>`;};
-  b.innerHTML=`<div class="map-bar"><button class="sm" onclick="openCSV()"><i class="ti ti-plus" aria-hidden="true"></i> ${t('csv_btn')}</button>${helpBtn('mapa')}</div>
+      ${bad?`<p>${esc(d.err[0].toUpperCase()+d.err.slice(1))}${l.ruta?`<small>${esc(l.ruta)}</small>`:''}<button class="sm" onclick="${d.cols?'editLayer':'locateLayer'}('${l.id}')">${t(d.cols?'map_cols':'map_find')}</button></p>`:''}</li>`;};
+  b.innerHTML=`<div class="map-bar"><button class="sm" onclick="openLayer()"><i class="ti ti-plus" aria-hidden="true"></i> ${t('map_add')}</button>${helpBtn('mapa')}</div>
     ${DB.capas.length?`<ul class="map-layers" aria-label="${t('map_layers')}">${DB.capas.map(row).join('')}</ul>`:''}`;
 }
 let layerGroup=null;
-// → the points on screen, to fit the map to them
+// → corners of what is on screen, to fit the map to them
 function drawLayers(){
   if(!leafletMap)return[];
   layerGroup?.remove();layerGroup=L.layerGroup();
   const all=[],renderer=drawLayers.canvas||(drawLayers.canvas=L.canvas({padding:.3})); // thousands of points
-  DB.capas.filter(l=>l.visible).forEach(l=>(layerData.get(l.id)?.points||[]).forEach(p=>{
-    all.push([p.lat,p.lon]);
-    L.circleMarker([p.lat,p.lon],{renderer,radius:6,weight:2,color:'#fff',fillColor:l.color,fillOpacity:1}).bindPopup(()=>layerPopup(l,p),{maxWidth:320,maxHeight:260}).addTo(layerGroup);
-  }));
+  const on=DB.capas.filter(l=>l.visible&&layerData.get(l.id)?.feats).map(l=>[l,layerData.get(l.id)]);
+  on.forEach(([,d])=>all.push(...d.box));
+  // areas first and points last, so that each one can be clicked
+  const each=(k,make)=>on.forEach(([l,d])=>d.feats.forEach(f=>f[k].forEach(g=>make(g,l).bindPopup(()=>featurePopup(l,f),{maxWidth:320,maxHeight:260}).addTo(layerGroup))));
+  each('areas',(g,l)=>L.polygon(g,{renderer,weight:2,color:l.color,fillOpacity:.18}));
+  each('lines',(g,l)=>L.polyline(g,{renderer,weight:3,color:l.color}));
+  each('pts',(g,l)=>L.circleMarker(g,{renderer,radius:6,weight:2,color:'#fff',fillColor:l.color,fillOpacity:1}));
   layerGroup.addTo(leafletMap);
   return all;
 }
-function layerPopup(l,p){
+function featurePopup(l,f){
   const d=document.createElement('div');d.className='map-attr';
-  d.innerHTML=`<b>${esc(p.name||l.nombre)}</b><dl>${layerData.get(l.id).table.head.map((h,i)=>p.cells[i]?`<dt>${esc(h)}</dt><dd>${esc(p.cells[i])}</dd>`:'').join('')}</dl>`;
+  d.innerHTML=`<b>${esc(f.name||l.nombre)}</b><dl>${f.props.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   return d;
 }

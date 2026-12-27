@@ -21,7 +21,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Datos, análisis y deshacer | `js/data.js` |
 | Dibujo | `js/matrix.js`, `js/routing.js`, `js/matrixview.js` |
 | Vistas y formularios | `js/views.js`, `unitsview.js`, `samples.js`, `modals.js`, `position.js`, `uepicker.js` |
-| Mapa | `js/csv.js` (lectura y coordenadas, sin pantalla), `js/maplayers.js` (cuadro y capas) |
+| Mapa | `js/csv.js` (lectura y coordenadas, sin pantalla), `js/maplayers.js` (cuadro y capas), `js/layers/` (un lector por formato) |
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
@@ -66,6 +66,7 @@ usan una carpeta temporal.
 | `lineas.test.mjs` | Ninguna línea pasa detrás de una unidad, y dos solo comparten trazo si están relacionadas. Ejemplos y 220 matrices al azar |
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `csv.test.mjs` | Separadores, acentos, números, columnas y filas con errores. La conversión de UTM se compara con valores de PROJ, la librería de QGIS |
+| `capas.test.mjs` | GeoJSON: geometrías, datos y sistemas de coordenadas. KML y KMZ se prueban con la app abierta |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
@@ -98,6 +99,11 @@ el archivo de nuevo.
 **Seguridad:** un proyecto puede venir de cualquiera, y una ruta escrita en él podría
 señalar un archivo ajeno o un servidor. Por eso `main.js` solo lee las rutas que el
 usuario eligió antes en ese equipo (`layer-files.json`, en la carpeta de datos de la app).
+
+Cada formato es un módulo `layer` en `js/layers/`: recibe los bytes y devuelve los
+elementos con su nombre, sus datos y su geometría en latitud y longitud. No toca la
+pantalla. El CSV va aparte, porque antes hay que preguntar las columnas. Un KML no
+descarga nada: sus enlaces e imágenes se ignoran.
 
 ## Rendimiento y memoria
 
@@ -171,7 +177,7 @@ registerModule('importer', { id:'arched', name:'ArchEd', exts:['hm','lst','txt']
 | `importer` | bytes → unidades y relaciones | ArchEd (0.8.0) |
 | `view` | una pestaña con su página de ayuda | Ayuda (0.9.0) |
 | `exporter` | proyecto → archivo | rcarbon y nimbleCarbon |
-| `layer` | archivo → capa del mapa | CSV |
+| `layer` | archivo → puntos, líneas y polígonos | GeoJSON y KML (0.10.0) |
 | `analysis` | proyecto → tabla, gráfica o avisos | SPD |
 
 Regla: la función que lee, exporta o calcula es **pura** (recibe datos y devuelve

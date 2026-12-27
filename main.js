@@ -165,21 +165,21 @@ ipcMain.handle('layer:read', (_, file) => {
 
 // ── IPC handlers ──────────────────────────────────────────
 ipcMain.handle('dialog:open', async (_, kind) => {
-  const csv = kind === 'csv'
+  const layer = kind === 'layer'
   if (!mainWindow) return null
   const result = await dialog.showOpenDialog(mainWindow, {
     defaultPath: startDir(),
-    properties: csv ? ['openFile'] : ['openFile', 'multiSelections'],
+    properties: layer ? ['openFile'] : ['openFile', 'multiSelections'],
     filters: [
-      csv ? { name: 'CSV', extensions: ['csv', 'txt', 'tsv'] } :
+      layer ? { name: 'CSV, GeoJSON, KML', extensions: ['csv', 'txt', 'tsv', 'geojson', 'json', 'kml', 'kmz'] } :
       { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })
   if (result.canceled || !result.filePaths.length) return null
   keepDir(result.filePaths[0])
-  if (csv) keepLayer(result.filePaths[0])
-  return result.filePaths.map(f => ({ name: path.basename(f), path: csv ? f : undefined, data: new Uint8Array(fs.readFileSync(f)) }))
+  if (layer) keepLayer(result.filePaths[0])
+  return result.filePaths.map(f => ({ name: path.basename(f), path: layer ? f : undefined, data: new Uint8Array(fs.readFileSync(f)) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {

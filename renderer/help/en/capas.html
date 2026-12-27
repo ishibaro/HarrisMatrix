@@ -1,0 +1,27 @@
+<p class="hp-lead">A layer shows on the map what is in a file of yours: trenches, survey tracks, site boundaries. It is for comparing and does not change the sections.</p>
+
+<h2>Add a layer</h2>
+<p>In the <b data-t="tl_map"></b> view, press <b data-t="map_add"></b> and choose the file.</p>
+<table>
+  <thead><tr><th>Format</th><th>What is shown</th></tr></thead>
+  <tbody>
+    <tr><td>GeoJSON (.geojson, .json)</td><td>Points, lines and polygons.</td></tr>
+    <tr><td>KML and KMZ (.kml, .kmz)</td><td>Points, lines, polygons and tracks. Images, and anything the file links to on the internet, are not shown.</td></tr>
+    <tr><td>CSV (.csv, .txt, .tsv)</td><td>Points. You choose the columns first: <a data-page="puntos"></a>.</td></tr>
+  </tbody>
+</table>
+<p>Click an element to see its name and its data. The colours in the file are not used: each layer has its own.</p>
+
+<h2>Show, change and remove</h2>
+<p>The list of layers appears over the map. The checkbox shows or hides the layer. The <i class="ti ti-pencil" aria-hidden="true"></i> button lets you change its name or its file, and the <i class="ti ti-x" aria-hidden="true"></i> button removes it, without touching the file.</p>
+
+<h2>If the file is not found</h2>
+<p>The project keeps the name of each layer and the path of its file, not its data. If you move the file, or open the project on another computer, the list warns you. Press <b data-t="map_find"></b> and choose it: the layer returns with its name.</p>
+<p>To share the project, send the files of the layers too. The path may include your user name on the computer.</p>
+<p>The file is read each time you open the project, so the changes you make to it will appear.</p>
+
+<h2>If the file uses another coordinate system</h2>
+<p>Layers must be in WGS 84. In GeoJSON, the UTM zones of WGS 84 are also accepted. For any other system, open the file in QGIS and save it in EPSG:4326.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="puntos"></a></li><li><a data-page="sig"></a></li></ul>

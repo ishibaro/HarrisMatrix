@@ -1,0 +1,27 @@
+<p class="hp-lead">Una capa muestra en el mapa lo que hay en un archivo tuyo: sondeos, recorridos, límites del sitio. Sirve para comparar y no cambia las secciones.</p>
+
+<h2>Añadir una capa</h2>
+<p>En la vista <b data-t="tl_map"></b>, pulsa <b data-t="map_add"></b> y elige el archivo.</p>
+<table>
+  <thead><tr><th>Formato</th><th>Qué se muestra</th></tr></thead>
+  <tbody>
+    <tr><td>GeoJSON (.geojson, .json)</td><td>Puntos, líneas y polígonos.</td></tr>
+    <tr><td>KML y KMZ (.kml, .kmz)</td><td>Puntos, líneas, polígonos y recorridos. No se muestran las imágenes ni lo que el archivo enlaza en internet.</td></tr>
+    <tr><td>CSV (.csv, .txt, .tsv)</td><td>Puntos. Antes hay que indicar las columnas: <a data-page="puntos"></a>.</td></tr>
+  </tbody>
+</table>
+<p>Haz clic en un elemento para ver su nombre y sus datos. Los colores del archivo no se usan: cada capa tiene el suyo.</p>
+
+<h2>Mostrar, cambiar y quitar</h2>
+<p>La lista de capas aparece sobre el mapa. La casilla muestra u oculta la capa. El botón <i class="ti ti-pencil" aria-hidden="true"></i> permite cambiar su nombre o su archivo, y el botón <i class="ti ti-x" aria-hidden="true"></i> la quita, sin tocar el archivo.</p>
+
+<h2>Si no se encuentra el archivo</h2>
+<p>El proyecto guarda el nombre de cada capa y la ruta de su archivo, no sus datos. Si mueves el archivo, o abres el proyecto en otro equipo, la lista avisa. Pulsa <b data-t="map_find"></b> y elígelo: la capa vuelve con su nombre.</p>
+<p>Para compartir el proyecto, envía también los archivos de las capas. La ruta puede incluir tu nombre de usuario en el equipo.</p>
+<p>El archivo se lee cada vez que abres el proyecto, así que los cambios que hagas en él aparecerán.</p>
+
+<h2>Si el archivo usa otro sistema de coordenadas</h2>
+<p>Las capas deben estar en WGS 84. En GeoJSON se aceptan también las zonas UTM de WGS 84. Para cualquier otro sistema, abre el archivo en QGIS y guárdalo en EPSG:4326.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="mapa"></a></li><li><a data-page="puntos"></a></li><li><a data-page="sig"></a></li></ul>

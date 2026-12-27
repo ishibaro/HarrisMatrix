@@ -55,7 +55,8 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Mapa de secciones, incluido en la app~~
 - [x] ~~Columna de la sección al hacer clic en su punto, con acceso a la matriz~~ (0.9.0)
 - [ ] Elegir el fondo: calles o ninguno
-- [ ] Capas propias, siempre locales: GeoJSON, KML, GPKG, SHP y GeoTIFF, en ese orden
+- [x] ~~Capas propias, siempre locales: GeoJSON, KML y KMZ~~ (0.10.0)
+- [ ] Capas propias: GPKG, SHP y GeoTIFF, en ese orden
 - [x] ~~Recordar las capas propias: el proyecto guarda su nombre y la ruta del archivo, que se
   corrige en otro equipo~~ (0.10.0)
 - [ ] Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios

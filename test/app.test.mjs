@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { deflateRawSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { _electron } from 'playwright-core'
 import { RAIZ, json, proyecto } from './util/cargar.mjs'
@@ -218,7 +219,7 @@ test('CSV: como capa se recuerda dónde está el archivo, y se corrige en otra m
   assert.equal(await win.evaluate(r => window.electronAPI.readLayer(r), ajeno), null)
   // al abrir de nuevo el proyecto se lee otra vez el archivo
   await poner(await win.evaluate(() => JSON.parse(JSON.stringify(DB)))); await win.evaluate(() => switchTab('mapa'))
-  await win.waitForFunction(() => layerData.get(DB.capas[0].id)?.points?.length === 3)
+  await win.waitForFunction(() => layerData.get(DB.capas[0].id)?.feats?.length === 3)
   await win.locator('.map-layers button').last().click()
   assert.equal(await win.locator('.map-layers').count(), 0)
   await win.evaluate(() => undo()); assert.equal(await win.locator('.map-layers li').count(), 1)
@@ -229,6 +230,54 @@ test('CSV: como capa se recuerda dónde está el archivo, y se corrige en otra m
   assert.deepEqual(await cuenta(), [3, 2, 1])
   await win.evaluate(() => undo())
   assert.equal(await win.evaluate(() => JSON.stringify(DB)), antes)
+  assert.equal(await win.evaluate(() => window.__xss), undefined)
+  assert.deepEqual(errores, [])
+})
+test('capas GeoJSON, KML y KMZ: se dibujan, se recuerdan y no ejecutan nada', async () => {
+  await poner(proyecto(['A sobre B']))
+  await win.evaluate(() => { layerData.clear(); switchTab('mapa') })
+  const malo = '<img src=x onerror=window.__xss=1>', cd = s => `<![CDATA[${s}]]>`
+  const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document>
+    <NetworkLink><Link><href>https://example.com/x.kml</href></Link></NetworkLink>
+    <Folder><Placemark><name>${cd('Cala ' + malo)}</name><description>${cd('<b>Nivel</b><br>dos' + malo)}</description><ExtendedData><Data name="tipo"><value>pozo</value></Data><SchemaData><SimpleData name="prof">1.2</SimpleData></SchemaData></ExtendedData><Point><coordinates>-98.71,19.41,0</coordinates></Point></Placemark>
+    <Placemark><MultiGeometry><LineString><coordinates>-98.71,19.41 -98.70,19.42</coordinates></LineString><Polygon><outerBoundaryIs><LinearRing><coordinates>-98.72,19.40 -98.71,19.40 -98.71,19.41 -98.72,19.40</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>-98.715,19.402 -98.712,19.402 -98.712,19.405 -98.715,19.402</coordinates></LinearRing></innerBoundaryIs></Polygon></MultiGeometry></Placemark>
+    <Placemark><gx:Track><gx:coord>-98.71 19.41 0</gx:coord><gx:coord>-98.72 19.42 0</gx:coord></gx:Track></Placemark></Folder></Document></kml>`
+  // un KMZ mínimo: cabecera, datos comprimidos e índice
+  const kmz = t => {
+    const d = Buffer.from(t), z = deflateRawSync(d), n = Buffer.from('doc.kml'), h = Buffer.alloc(30), c = Buffer.alloc(46), e = Buffer.alloc(22)
+    h.writeUInt32LE(0x04034b50); h.writeUInt16LE(8, 8); h.writeUInt16LE(n.length, 26)
+    c.writeUInt32LE(0x02014b50); c.writeUInt16LE(8, 10); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(d.length, 24); c.writeUInt16LE(n.length, 28)
+    e.writeUInt32LE(0x06054b50); e.writeUInt16LE(1, 10); e.writeUInt32LE(46 + n.length, 12); e.writeUInt32LE(30 + n.length + z.length, 16)
+    return Buffer.concat([h, n, z, c, n, e])
+  }
+  const archivos = { 'a.kml': kml, 'b.kmz': kmz(kml), 'c.geojson': JSON.stringify({ type: 'Feature', properties: { nombre: malo, dato: malo }, geometry: { type: 'Point', coordinates: [-98.7, 19.4] } }) }
+  let i = 0
+  for (const [n, d] of Object.entries(archivos)) {
+    fs.writeFileSync(path.join(tmp, n), d); await responder([path.join(tmp, n)])
+    await win.locator('.map-bar button').first().click()
+    await win.waitForFunction(k => DB.capas.length === k && layerData.get(DB.capas[k - 1].id)?.feats, ++i)
+  }
+  assert.deepEqual(await win.evaluate(() => DB.capas.map(c => [c.nombre, c.tipo, layerData.get(c.id).feats.length])), [['a', 'kml', 3], ['b', 'kml', 3], ['c', 'geojson', 1]])
+  const [uno, dos] = await win.evaluate(() => DB.capas.slice(0, 2).map(c => layerData.get(c.id).feats))
+  assert.deepEqual(uno, dos)
+  assert.deepEqual(uno[0].props, [['Descripción', 'Nivel dos'], ['tipo', 'pozo'], ['prof', '1.2']])
+  assert.deepEqual(uno.map(f => [f.pts.length, f.lines.length, f.areas.map(a => a.length)]), [[1, 0, []], [0, 1, [2]], [0, 1, []]])
+  await win.waitForFunction(() => layerGroup?.getLayers().length === 9)
+  for (const k of [6, 7, 8]) { await win.evaluate(k => layerGroup.getLayers()[k].openPopup(), k); await win.locator('.map-attr b').first().waitFor() }
+
+  // uno dañado no se añade; uno que se daña después, avisa
+  fs.writeFileSync(path.join(tmp, 'd.kml'), '<kml><Placemark>'); await responder([path.join(tmp, 'd.kml')])
+  await win.locator('.map-bar button').first().click()
+  await win.locator('.modal').waitFor(); await win.keyboard.press('Escape')
+  assert.equal(await win.evaluate(() => DB.capas.length), 3)
+  fs.writeFileSync(path.join(tmp, 'a.kml'), 'nada')
+  await poner(await win.evaluate(() => JSON.parse(JSON.stringify(DB)))); await win.evaluate(() => switchTab('mapa'))
+  await win.waitForFunction(() => layerData.get(DB.capas[2].id)?.feats && layerData.get(DB.capas[0].id)?.err)
+  assert.equal(await win.locator('.map-layers .bad').count(), 1)
+  // cambiar el nombre
+  await win.locator('.map-layers li').nth(2).locator('button').first().click()
+  await win.fill('#layer-name', 'Límite'); await win.keyboard.press('Enter')
+  assert.equal(await win.evaluate(() => DB.capas[2].nombre), 'Límite')
   assert.equal(await win.evaluate(() => window.__xss), undefined)
   assert.deepEqual(errores, [])
 })

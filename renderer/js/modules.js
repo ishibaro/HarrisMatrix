@@ -2,7 +2,8 @@
 // Each part of the program adds itself here, so a new one needs no changes in
 // the others. Kinds so far:
 //   importer  {id, name, exts:['hm'], read(bytes, ext) → see importers/arched.js}
-const MODULES={importer:[]};
+//   layer     {id, exts:['kml'], read(bytes) → see layers/geojson.js}
+const MODULES={importer:[],layer:[]};
 function registerModule(kind,def){
   if(!MODULES[kind])throw new Error('Unknown kind of module: '+kind);
   MODULES[kind]=MODULES[kind].filter(m=>m.id!==def.id).concat(def);
