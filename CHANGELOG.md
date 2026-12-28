@@ -5,7 +5,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.10.0] — en desarrollo
+## [0.10.0] — 2026-12-28
 
 ### Nuevo
 - **Puntos desde un CSV**, en la vista Mapa: se ven como una capa o crean una sección

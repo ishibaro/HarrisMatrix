@@ -1,13 +1,13 @@
 # Estado del programa
 
-Actualizado: 27 de diciembre de 2026. El detalle de cada versión está en
+Actualizado: 28 de diciembre de 2026. El detalle de cada versión está en
 [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| En desarrollo | 0.10.0, en la rama `v0.10.0` |
-| Terminada, sin publicar | 0.9.0, en `main` (incluye la 0.7.0 y la 0.8.0) |
+| En desarrollo | 0.11.0, en la rama `v0.11.0` |
+| Terminada, sin publicar | 0.10.0, en `main` (incluye desde la 0.7.0) |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; para macOS 11, la última publicada es la 0.6.2 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -25,15 +25,17 @@ Actualizado: 27 de diciembre de 2026. El detalle de cada versión está en
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Mapa de secciones; cada punto muestra su columna y abre su matriz.
+- Capas propias en el mapa (GeoJSON, KML, KMZ, GeoPackage, Shapefile y CSV).
+- GeoPackage con un proyecto de QGIS dentro.
 - Ayuda por temas, con buscador y ejemplos, en español e inglés.
 - Copia automática y deshacer, también al crear secciones.
 - Todo funciona sin internet, salvo el fondo del mapa. Cualquier otra conexión está
   bloqueada.
 
-## Falta para publicar la 0.9.0
+## Falta para publicar
 
-**Objetivo: antes del 6 de enero de 2027.** `main` se queda en la 0.9.0 hasta entonces;
-lo nuevo va en la rama `v0.10.0`.
+**Objetivo: antes del 6 de enero de 2027.** Se publica lo que esté en `main`:
+ahora la 0.10.0, o una posterior si se termina a tiempo. La 0.9.0 sigue en su rama.
 
 - [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
       arranca con el aislamiento activado en Windows y Mac.
@@ -70,6 +72,7 @@ internet para el fondo del mapa. Para subir de versión: cambiar el número en
 - [x] GeoPackage con nombres fijos y una tabla con la versión del esquema
       (`docs/GEOPACKAGE.md`).
 - [x] Proyecto de QGIS dentro del GeoPackage. Probado por el usuario.
+- [x] En `main`.
 
 GeoTIFF queda para una versión posterior.
 
@@ -82,7 +85,7 @@ Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está 
 | Versión | Contenido |
 |---|---|
 | **0.9.0** | Electron 43 y pruebas en el repositorio, y ayuda por temas, con buscador, ejemplos y "?" en cada vista (hecho) |
-| **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro |
+| **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro (hecho) |
 | **0.11.0** | Plugin de QGIS, y lectura del GeoPackage en la app |
 | **0.12.0** | Captura en campo |
 | **0.13.0** | Cronología: rcarbon, nimbleCarbon, OxCal, calibración y SPD |
