@@ -20,17 +20,24 @@
   <li>Prepare maps to print.</li>
 </ul>
 
+<h2>Bring the changes back</h2>
+<ol>
+  <li>In QGIS, save the edits and close the project.</li>
+  <li>In this program, with your project open, press <b data-t="open_file"></b> and choose the GeoPackage.</li>
+  <li>Check the list: what is new, changed and deleted in QGIS. Untick what you do not want and press <b>Bring the changes</b>.</li>
+</ol>
+<p>You can go on working here while you edit in QGIS. If something changed on both sides, it is at the top, in <b data-t="bk_g_both"></b>, not ticked: if you do not tick it, it stays as it is here. Everything can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+<p>If you move the point of a section, its new coordinates are brought. The points you add on the map do not create sections.</p>
+
 <h2>What you cannot do</h2>
 <ul>
-  <li><b>Bring the changes back.</b> What you edit in QGIS stays in that file. If you want to keep the data here, change it here and export again.</li>
   <li><b>See or draw the matrix.</b> QGIS shows the relationships as a table and does not check if they contradict each other.</li>
   <li><b>Rename the file.</b> The project finds the tables by that name and would no longer find them. Moving it to another folder does work. If you need another name, export again.</li>
   <li><b>Delete a unit that has samples or relationships.</b> These have to be deleted first.</li>
-  <li><b>Correct the coordinates by moving the point.</b> The latitude and longitude in the table do not change with it.</li>
 </ul>
 
 <h2>Good to know</h2>
-<p>Exporting again with the same name replaces the whole file, with the styles, layers and changes you saved in it from QGIS. To keep them, export with another name. A section without coordinates is not on the map, but it is in the table of sections.</p>
+<p>Exporting again with the same name replaces the whole file, with the styles, layers and changes you saved in it from QGIS. Bring the changes first and, to keep the styles, export with another name. A section without coordinates is not on the map, but it is in the table of sections.</p>
 
 <h2>Related pages</h2>
 <ul class="hp-see"><li><a data-page="sig"></a></li><li><a data-page="secciones"></a></li><li><a data-page="guardar"></a></li></ul>

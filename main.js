@@ -160,6 +160,10 @@ function keepLayer(file) {
 }
 const LAYER_MAX = 300 * 1024 * 1024
 // → {data, side}, or {big: true}. "side" has the files that go with a .shp
+// While QGIS has a GeoPackage open, its last changes are in another file, next to it
+function hasWal(file) {
+  try { return /\.gpkg$/i.test(file) && fs.statSync(file + '-wal').size > 0 } catch { return false }
+}
 function readLayerFile(file) {
   if (fs.statSync(file).size > LAYER_MAX) return { big: true }
   const out = { data: new Uint8Array(fs.readFileSync(file)), side: {} }
@@ -185,7 +189,7 @@ ipcMain.handle('dialog:open', async (_, kind) => {
     properties: layer ? ['openFile'] : ['openFile', 'multiSelections'],
     filters: [
       layer ? { name: 'CSV, GeoJSON, KML, GeoPackage, Shapefile', extensions: ['csv', 'txt', 'tsv', 'geojson', 'json', 'kml', 'kmz', 'gpkg', 'shp'] } :
-      { name: 'Harris Matrix, ArchEd', extensions: ['harris', 'json', 'hm', 'lst', 'txt'] },
+      { name: 'Harris Matrix, ArchEd, GeoPackage', extensions: ['harris', 'json', 'hm', 'lst', 'txt', 'gpkg'] },
       { name: 'All Files',     extensions: ['*'] },
     ]
   })
@@ -196,7 +200,7 @@ ipcMain.handle('dialog:open', async (_, kind) => {
     keepLayer(f)
     return [{ name: path.basename(f), path: f, ...readLayerFile(f) }]
   }
-  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)) }))
+  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)), wal: hasWal(f) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {
@@ -235,6 +239,7 @@ ipcMain.handle('file:writeBinary', (_, bytes) => {
   const f = binaryPath
   binaryPath = null
   if (!f) return false
+  if (hasWal(f)) throw new Error('IN_USE') // writing now could damage it
   fs.writeFileSync(f, Buffer.from(bytes))
   keepDir(f)
   return true

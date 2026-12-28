@@ -20,17 +20,24 @@
   <li>Preparar mapas para imprimir.</li>
 </ul>
 
+<h2>Traer los cambios de vuelta</h2>
+<ol>
+  <li>En QGIS, guarda la edición y cierra el proyecto.</li>
+  <li>En este programa, con tu proyecto abierto, pulsa <b data-t="open_file"></b> y elige el GeoPackage.</li>
+  <li>Revisa la lista: lo nuevo, lo modificado y lo borrado en QGIS. Desmarca lo que no quieras y pulsa <b>Traer los cambios</b>.</li>
+</ol>
+<p>Puedes seguir trabajando aquí mientras editas en QGIS. Si algo cambió en los dos lados, sale arriba, en <b data-t="bk_g_both"></b>, sin marcar: si no lo marcas, se queda como está aquí. Todo se deshace con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+<p>Si mueves el punto de una sección, se traen sus coordenadas nuevas. Los puntos que añadas en el mapa no crean secciones.</p>
+
 <h2>Qué no se puede hacer</h2>
 <ul>
-  <li><b>Traer los cambios de vuelta.</b> Lo que edites en QGIS se queda en ese archivo. Los datos que quieras conservar aquí, cámbialos aquí y exporta de nuevo.</li>
   <li><b>Ver o dibujar la matriz.</b> QGIS muestra las relaciones como una tabla y no revisa si se contradicen.</li>
   <li><b>Cambiar el nombre del archivo.</b> El proyecto busca las tablas por ese nombre y dejaría de encontrarlas. Moverlo a otra carpeta sí funciona. Si necesitas otro nombre, exporta de nuevo.</li>
   <li><b>Borrar una unidad que tiene muestras o relaciones.</b> Primero hay que borrar estas.</li>
-  <li><b>Corregir las coordenadas moviendo el punto.</b> La latitud y la longitud de la tabla no cambian con él.</li>
 </ul>
 
 <h2>Qué debes saber</h2>
-<p>Exportar otra vez con el mismo nombre reemplaza el archivo entero, con los estilos, las capas y los cambios que hayas guardado en él desde QGIS. Para conservarlos, exporta con otro nombre. Una sección sin coordenadas no sale en el mapa, pero sí en la tabla de secciones.</p>
+<p>Exportar otra vez con el mismo nombre reemplaza el archivo entero, con los estilos, las capas y los cambios que hayas guardado en él desde QGIS. Trae antes los cambios y, para conservar los estilos, exporta con otro nombre. Una sección sin coordenadas no sale en el mapa, pero sí en la tabla de secciones.</p>
 
 <h2>Páginas relacionadas</h2>
 <ul class="hp-see"><li><a data-page="sig"></a></li><li><a data-page="secciones"></a></li><li><a data-page="guardar"></a></li></ul>

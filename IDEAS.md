@@ -45,7 +45,7 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
   Latitud y longitud solo en grados decimales; UTM con la zona obligatoria, siempre en
   WGS 84. Sin grados, minutos y segundos: eso se hace en QGIS~~ (0.10.0)
 - [ ] Importar un CSV de unidades y relaciones
-- [ ] Leer de vuelta un GeoPackage, con revisión de conflictos
+- [x] ~~Leer de vuelta un GeoPackage, con revisión de conflictos~~ (0.11.0)
 - [ ] Importar de Harris Matrix Composer y Stratify (hacen falta archivos reales)
 - [ ] Exportar a `.lst`, para que los datos nunca queden atrapados en EchM
 - [ ] Harris Matrix Data Package: formato abierto en CSV y JSON
@@ -60,17 +60,18 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Recordar las capas propias: el proyecto guarda su nombre y la ruta del archivo, que se
   corrige en otro equipo~~ (0.10.0)
 - [x] ~~Proyecto de QGIS dentro del GeoPackage: estilos, relaciones y formularios~~ (0.10.0)
-- [ ] Plugin de QGIS que edita ese GeoPackage con las reglas de EchM
+- [ ] Plugin de QGIS que muestra la matriz junto al mapa y, después, edita con las reglas
+  de EchM. Después de la 1.0, si se venden al menos 10 copias
 - [-] Satélite y relieve en la app: de eso se encarga QGIS
 
 ## Cronología
 
 - [x] ~~Muestras de C14 por unidad, con fecha nominal~~ (0.6)
-- [ ] CSV de fechas para rcarbon y nimbleCarbon, con el contexto de cada muestra
+- [ ] CSV de fechas para rcarbon y nimbleCarbon, con el contexto de cada muestra (0.12.0)
 - [ ] Tabla de restricciones: qué fecha debe ser anterior a cuál, según la matriz
 - [ ] Script de OxCal a partir de la matriz
-- [ ] Calibrar en la app (IntCal20, SHCal20 y Marine20)
-- [ ] SPD por sección, sitio o conjunto, con aviso si hay pocas fechas. Hay un
+- [ ] Calibrar en la app (IntCal20, SHCal20 y Marine20) (0.13.0)
+- [ ] SPD por sección (0.13.0); después, por sitio o conjunto, con aviso si hay pocas fechas. Hay un
   script del autor que puede servir de base
 - [ ] Avisar de fechas que contradicen la estratigrafía (residuales o intrusivas)
 - [ ] Leer los resultados de OxCal y nimbleCarbon
@@ -122,8 +123,8 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 
 ## Hacia la 1.0
 
-- [ ] Nombre EchM y logo HM en todo el programa
+- [ ] Nombre EchM y logo HM en todo el programa (0.14.0)
 - [ ] Artículo de lanzamiento, con ArchEd y Harris Matrix Composer como antecedentes
-- [ ] Revisar las licencias de lo incluido y los datos personales del repositorio
+- [ ] Revisar las licencias de lo incluido y los datos personales del repositorio (0.15.0)
 - [ ] Reservar usuarios y dominio
 - [ ] Versión para Linux

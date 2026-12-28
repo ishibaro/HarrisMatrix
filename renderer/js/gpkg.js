@@ -1,5 +1,5 @@
 // ── GeoPackage export (JSON model → .gpkg) ─────────────────
-// One-way export. The native, permanent format stays the .harris.json file.
+// What is edited there comes back through js/gpkgback.js. The native, permanent format stays the .harris.json file.
 // Tables: proyecto, unidades_excavacion, ue, muestras, relaciones (plain
 // attribute tables) and puntos (the only one with geometry, EPSG:4326).
 // Sample x/y/z are free-form local coordinates and are NOT mapped.
@@ -121,6 +121,10 @@ async function buildGPKG(data,file){
     hasPts?[minx,miny,maxx,maxy]:[null,null,null,null]);
   run(`INSERT INTO gpkg_geometry_columns VALUES('puntos','geom','POINT',4326,0,0)`);
 
+  // the project as it is now, to know later what was changed in QGIS
+  run('CREATE TABLE echm_original(datos TEXT NOT NULL)');
+  run('INSERT INTO echm_original VALUES(?)',[JSON.stringify({proyecto:P,secciones:data.secciones||[],unidades:data.unidades||[],muestras:data.muestras||[],relaciones:data.relaciones||[]})]);
+
   await addQgisProject(run,P.nombre||t('app_title'),file||fileName('.gpkg'),hasPts?[minx,miny,maxx,maxy]:null);
 
   const out=db.export();
@@ -135,5 +139,5 @@ async function exportGPKG(){
     const bytes=await buildGPKG(DB,name);
     if(api)await api.writeBinary(bytes);
     else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/geopackage+sqlite3'}));a.download=name;a.click();}
-  }catch(e){customAlert(t('gpkg_err')+': '+e.message)}
+  }catch(e){customAlert(/IN_USE/.test(e.message)?t('bk_inuse'):t('gpkg_err')+': '+e.message)}
 }

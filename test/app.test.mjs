@@ -48,6 +48,127 @@ test('la ventana está aislada del sistema', async () => {
   assert.deepEqual(await win.evaluate(() => [typeof require, typeof process, typeof window.electronAPI]), ['undefined', 'undefined', 'object'])
 })
 
+// Un GeoPackage exportado y después cambiado con SQL, como lo haría QGIS
+const editado = async (nombre, sql) => {
+  const f = path.join(tmp, nombre)
+  await responder(null, f)
+  await win.evaluate(() => exportGPKG())
+  const out = await win.evaluate(async ([b, sql]) => {
+    const db = new (await getSQL()).Database(new Uint8Array(b)); db.run('PRAGMA foreign_keys=ON')
+    for (const q of sql) db.run(q)
+    const o = [...db.export()]; db.close(); return o
+  }, [[...fs.readFileSync(f)], sql])
+  fs.writeFileSync(f, Buffer.from(out))
+  await responder([f], null)
+  return f
+}
+const lista = () => win.evaluate(() => [...document.querySelectorAll('.back li')].map(l => [l.closest('section').querySelector('h3').innerText.replace(/\s*\d+$/, '').trim(), l.querySelector('b').innerText, l.querySelector('input').checked]))
+const aviso = async () => { const x = await win.locator('#ca-msg').innerText(); await win.locator('#ca-ok').click(); return x }
+const base = () => {
+  const d = proyecto(['A sobre B', 'B sobre C', 'C sobre D'])
+  Object.assign(d.secciones[0], { lat: '19.40', lon: '-99.10', notes: 'uno\ndos' })
+  d.muestras = [{ id: 'm1', ue_id: 'u-B', codigo: '1', bp: 3780, error: 35, cal: '', fecha_rel: '', material: '', x: null, y: 1.5, z: null }]
+  return d
+}
+
+test('traer de QGIS: un archivo sin cambios no propone nada, aunque se siga trabajando aquí', async () => {
+  for (const d of [base(), json('data/ejemplo-monte-tlaloc.harris.json')]) {
+    await poner(d)
+    await editado('igual.gpkg', [])
+    await win.evaluate(() => { DB.unidades[0].etiqueta = 'cambio de aquí'; deleteRel(DB.relaciones[0].id) })
+    await win.evaluate(() => importProject())
+    assert.match(await aviso(), /QGIS no cambió nada/)
+  }
+})
+test('traer de QGIS: nuevos, modificados y borrados; se deshace de una vez', async () => {
+  await poner(base())
+  await editado('cambios.gpkg', [
+    "UPDATE ue SET tipo='Muro', munsell='10YR 5/4' WHERE id='u-A'", "UPDATE muestras SET c14_bp=3800, x=2 WHERE id='m1'",
+    "UPDATE unidades_excavacion SET lat=19.5", "UPDATE proyecto SET director='Ana'",
+    "INSERT INTO ue(id,unidad_excavacion_id,nombre) VALUES('u-E','s1','E')", "INSERT INTO relaciones(id,ue1_id,tipo,ue2_id) VALUES('rE','u-C','Corta','u-E')",
+    "DELETE FROM relaciones WHERE ue2_id='u-D'", "DELETE FROM ue WHERE id='u-D'",
+  ])
+  await win.evaluate(() => importProject())
+  assert.deepEqual((await lista()).map(x => x.join('|')), ['Nuevos|E|true', 'Nuevos|C · Corta · E|true', 'Modificados|Prueba|true', 'Modificados|S1|true', 'Modificados|A|true', 'Modificados|B:1|true', 'Borrados|D|true', 'Borrados|C · Sobre · D|true'])
+  assert.equal(await win.locator('#bk-ok').innerText(), 'Traer los cambios (8)')
+  const antes = await win.evaluate(() => JSON.stringify(DB))
+  await win.locator('#bk-ok').click()
+  const db = await win.evaluate(() => DB), u = n => db.unidades.find(x => x.nombre === n)
+  assert.equal(u('A').tipo, 'Muro'); assert.match(u('A').color, /^#[0-9a-f]{6}$/); assert.equal(u('A').munsell_nombre, 'yellowish brown')
+  assert.deepEqual([db.muestras[0].bp, db.muestras[0].x, db.muestras[0].y, db.muestras[0].error], [3800, 2, 1.5, 35])
+  assert.deepEqual([db.secciones[0].lat, db.secciones[0].lon, db.secciones[0].notes, db.proyecto.director], ['19.5', '-99.10', 'uno\ndos', 'Ana'])
+  assert.deepEqual([u('E').tipo, u('E').seccion_id, u('D')], ['Estrato', 's1', undefined])
+  assert.deepEqual(db.relaciones.map(r => r.id), ['r0', 'r1', 'rE'])
+  await win.evaluate(() => undo()); assert.equal(await win.evaluate(() => JSON.stringify(DB)), antes)
+  await win.evaluate(() => redo())
+  await win.evaluate(() => importProject()); assert.match(await aviso(), /ya tiene esos cambios/)
+  assert.deepEqual(errores, [])
+})
+test('traer de QGIS: lo que cambió en los dos lados se pregunta, y no viene marcado', async () => {
+  await poner(base())
+  await editado('dos.gpkg', [
+    "UPDATE ue SET tipo='Muro', etiqueta='de QGIS' WHERE id='u-A'", "UPDATE ue SET etiqueta='editada' WHERE id='u-C'",
+    "DELETE FROM relaciones WHERE id='r2'", "DELETE FROM ue WHERE id='u-D'", "INSERT INTO ue(id,unidad_excavacion_id,nombre,tipo) VALUES('u-X',NULL,'X','Muro')",
+    "INSERT INTO relaciones(id,ue1_id,tipo,ue2_id) VALUES('rX','u-A','cualquiera','u-B')",
+  ])
+  await win.evaluate(() => {
+    ueById('u-A').etiqueta = 'de aquí'; DB.unidades = DB.unidades.filter(u => u.id !== 'u-C'); DB.relaciones = DB.relaciones.filter(r => r.id === 'r0')
+    DB.muestras.push({ id: 'm2', ue_id: 'u-D', codigo: '9', bp: null }); saveSnapshot()
+  })
+  await win.evaluate(() => importProject())
+  assert.deepEqual((await lista()).map(x => x.join('|')), ['Por decidir|A|false', 'Por decidir|C|false', 'Por decidir|D|false', 'Modificados|A|true', 'No se pueden traer|X|false', 'No se pueden traer|A · cualquiera · B|false'])
+  assert.match(await win.locator('.back section').first().innerText(), /aquí de aquí, en QGIS de QGIS/)
+  await win.locator('#bk-ok').click()
+  assert.deepEqual(await win.evaluate(() => [ueById('u-A').tipo, ueById('u-A').etiqueta, DB.unidades.length, DB.muestras.length]), ['Muro', 'de aquí', 3, 2])
+  await win.evaluate(() => importProject())
+  await win.locator('.back section').first().locator('h3 input').check()
+  await win.locator('#bk-ok').click()
+  assert.deepEqual(await win.evaluate(() => [ueById('u-A').etiqueta, ueById('u-C').etiqueta, !!ueById('u-D'), DB.muestras.map(m => m.id)]), ['de QGIS', 'editada', false, ['m1']])
+})
+test('traer de QGIS: un punto movido cambia las coordenadas; lo que depende de algo sin marcar se omite', async () => {
+  await poner(base())
+  await win.evaluate(() => Object.assign(ueById('u-C'), { munsell: '10YR 5/4', munsell_nombre: 'yellowish brown', color: '#94764f' }))
+  await editado('punto.gpkg', ["UPDATE ue SET munsell='10YR 4/3' WHERE id='u-C'", "UPDATE puntos SET geom=x'" + Buffer.from(await win.evaluate(() => [...gpkgPoint(-99.2, 19.6, 4326)])).toString('hex') + "'",
+    "INSERT INTO ue(id,unidad_excavacion_id,nombre,tipo) VALUES('u-E','s1','<img src=x onerror=alert(1)>','Muro')", "INSERT INTO relaciones(id,ue1_id,tipo,ue2_id) VALUES('rE','u-D','Sobre','u-E')",
+    "INSERT INTO puntos(geom,tipo) SELECT geom,'otro' FROM puntos"])
+  await win.evaluate(() => importProject())
+  assert.match(await win.locator('.back').innerText(), /sin sección, que no se traen: 1/)
+  assert.equal(await win.locator('.back img').count(), 0)
+  await win.locator('.back li input').first().uncheck()
+  await win.locator('#bk-ok').click()
+  assert.match(await aviso(), /No se trajeron 1/)
+  assert.deepEqual(await win.evaluate(() => [DB.secciones[0].lat, DB.secciones[0].lon, DB.unidades.length, DB.relaciones.length]), ['19.6', '-99.2', 4, 3])
+  // un código que no está en la tabla no conserva el color del anterior
+  assert.deepEqual(await win.evaluate(() => { const u = ueById('u-C'); return [u.munsell, u.munsell_nombre, u.color] }), ['10YR 4/3', '', ''])
+})
+test('traer de QGIS: archivos de la 0.10.0, de otro proyecto, ajenos o abiertos en QGIS', async () => {
+  await poner(base())
+  const f = await editado('viejo.gpkg', ['DROP TABLE echm_original', "UPDATE ue SET tipo='Piso' WHERE id='u-B'"])
+  await win.evaluate(() => { DB.unidades.push({ ...ueById('u-A'), id: 'u-N', nombre: 'N' }) })
+  await win.evaluate(() => importProject())
+  assert.match(await win.locator('.back').innerText(), /versión anterior/)
+  assert.deepEqual((await lista()).map(x => x.join('|')), ['Por decidir|N|false', 'Modificados|B|true'])
+  await win.keyboard.press('Escape')
+  // de otro proyecto: se abre como proyecto, y se pregunta antes
+  const o = proyecto(['X sobre Y']); o.proyecto.id = 'otro'; o.secciones[0].id = 's9'; o.unidades.forEach(u => { u.seccion_id = 's9' })
+  await poner(o)
+  await win.evaluate(() => { importProject() })
+  await win.locator('#cc-ok').click()
+  await win.waitForFunction(() => DB.unidades.length === 4)
+  assert.deepEqual(await win.evaluate(() => [DB.proyecto.nombre, DB.secciones[0].lat, DB.muestras[0].bp, ueById('u-B').tipo, DB.relaciones.length]), ['Prueba', '19.4', 3780, 'Piso', 3])
+  // abierto en QGIS: ni se lee ni se reemplaza
+  fs.writeFileSync(f + '-wal', 'x')
+  await win.evaluate(() => importProject()); assert.match(await aviso(), /tiene abierto este archivo/)
+  const antes = fs.readFileSync(f)
+  await responder([f], f); await win.evaluate(() => exportGPKG()); assert.match(await aviso(), /tiene abierto ese archivo/)
+  assert.ok(antes.equals(fs.readFileSync(f)))
+  fs.rmSync(f + '-wal')
+  // ajeno o dañado
+  await editado('ajeno.gpkg', ['DROP TABLE relaciones']); await win.evaluate(() => importProject()); assert.match(await aviso(), /no se exportó desde este programa/)
+  fs.writeFileSync(f, 'nada'); await responder([f], null); await win.evaluate(() => importProject()); assert.match(await aviso(), /No se pudo leer/)
+  assert.deepEqual(errores, [])
+})
+
 test('todas las vistas, en los tres estilos, dos temas y dos idiomas, sin errores ni textos sin traducir', { timeout: 180000 }, async () => {
   await poner(json('data/ejemplo.harris.json'))
   for (const lang of ['es', 'en']) {

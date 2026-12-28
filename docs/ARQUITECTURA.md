@@ -25,7 +25,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
-| Exportar | `js/gpkg.js`, `js/qgis.js` (proyecto de QGIS dentro); SVG, PNG y GeoJSON en `js/main.js` |
+| Exportar | `js/gpkg.js`, `js/qgis.js` (proyecto de QGIS dentro), `js/gpkgback.js` (traer lo editado en QGIS); SVG, PNG y GeoJSON en `js/main.js` |
 
 Unas 3.300 líneas propias. Sin framework y sin paso de compilación: lo que está en
 el repositorio es lo que se ejecuta.
@@ -188,7 +188,7 @@ datos, sin tocar la pantalla ni `DB`). Así se puede probar sola y mover a otro 
 **2. Plugins de datos.** Una carpeta del usuario con idiomas, temas y ejemplos en
 JSON. No ejecutan código, así que no hay riesgo.
 
-**3. Plugins con código, de terceros** (1.0). Condiciones antes de permitirlos:
+**3. Plugins con código, de terceros** (después de la 1.0). Condiciones antes de permitirlos:
 
 - Se ejecutan aislados (un *worker* o un marco sin acceso a la app).
 - Reciben una **copia** del proyecto y devuelven un resultado; la app lo revisa y pide
@@ -217,10 +217,16 @@ El GeoPackage es el punto de encuentro: EchM lo escribe y QGIS lo abre.
      luego, el proyecto no encuentra las tablas.
    - El identificador de una capa necesita al menos 10 letras: QGIS cambia los más
      cortos y se pierden las relaciones.
-3. **Plugin** (0.11.0), en Python. Primero, ver: la matriz junto al mapa, y al elegir
-   un polígono se marca su unidad. Después, editar con las reglas de EchM. Debe servir
-   en QGIS 3 y 4: importar desde `qgis.PyQt` y declarar `qgisMaximumVersion=4.99`.
-4. **De vuelta a EchM:** leer el GeoPackage y mostrar qué cambió antes de aceptarlo.
+3. **Hecho: de vuelta a la app** (0.11.0), en `js/gpkgback.js`. Se comparan tres cosas: el
+   archivo, el proyecto como estaba al exportarlo (tabla `echm_original`) y el proyecto
+   abierto. Solo es un cambio de QGIS lo que difiere del original; si también cambió
+   aquí, se pregunta. Nada se escribe hasta que el usuario acepta la lista.
+   - Con el archivo abierto en QGIS, los últimos cambios están en otro archivo
+     (`-wal`). `main.js` lo detecta: ni se lee ni se reemplaza.
+4. **Plugin**, sin fecha: después de la 1.0 y según las ventas. Primero, ver: la matriz
+   junto al mapa, y al elegir un polígono se marca su unidad. La app calcula el dibujo y
+   el plugin solo lo muestra. Debe servir en QGIS 3 y 4: importar desde `qgis.PyQt` y
+   declarar `qgisMaximumVersion=4.99`.
 
 ## Cronología
 

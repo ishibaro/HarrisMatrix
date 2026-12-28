@@ -37,6 +37,19 @@
 .map-layers p{flex-basis:100%;margin:0 6px 8px 0;font-size:12.5px;line-height:1.4;color:var(--warn)}
 .map-layers p small{display:block;margin:2px 0 6px;color:var(--text2);overflow-wrap:anywhere}
 .map-layers p button{border:1px solid var(--border2);color:var(--text)}
+.back section{margin-top:14px}
+.back h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.back h3 small{font-weight:400;color:var(--text2)}
+.back ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.back li{border-bottom:1px solid var(--border);content-visibility:auto;contain-intrinsic-size:auto 40px}
+.back label{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.back li label{padding:7px 0;font-size:13px;line-height:1.45}
+.back li label>span{min-width:0;overflow-wrap:anywhere}
+.back li input{margin-top:3px}
+.back em{font-style:normal;font-size:12px;color:var(--text2)}
+.bk-f{display:block;font-size:12.5px;color:var(--text2)}
+.bk-f b{font-weight:600;color:var(--text)}
+.bk-why{color:var(--warn)}
 .csv-file{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .csv-file small{display:block;overflow-wrap:anywhere}
 .csv-file button{flex:none}

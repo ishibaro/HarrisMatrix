@@ -26,7 +26,7 @@ Actualizado: 28 de diciembre de 2026. El detalle de cada versión está en
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Mapa de secciones; cada punto muestra su columna y abre su matriz.
 - Capas propias en el mapa (GeoJSON, KML, KMZ, GeoPackage, Shapefile y CSV).
-- GeoPackage con un proyecto de QGIS dentro.
+- GeoPackage con un proyecto de QGIS dentro; lo editado allí se puede traer de vuelta.
 - Ayuda por temas, con buscador y ejemplos, en español e inglés.
 - Copia automática y deshacer, también al crear secciones.
 - Todo funciona sin internet, salvo el fondo del mapa. Cualquier otra conexión está
@@ -76,20 +76,31 @@ internet para el fondo del mapa. Para subir de versión: cambiar el número en
 
 GeoTIFF queda para una versión posterior.
 
-## Plan
+## 0.11.0
 
-Primero lo práctico (QGIS) y después lo analítico. El detalle técnico está en
-[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y la lista completa, en
-[IDEAS.md](IDEAS.md).
+- [x] Traer de vuelta lo editado en QGIS, con revisión de lo que cambió en los dos lados.
+- [ ] Probarlo con el QGIS del autor.
+
+## Hoja de ruta hasta la 1.0
+
+La 1.0 es la aplicación como es ahora, terminada y sin plugins. Decisión del autor
+(28 de diciembre de 2026): cerrar aquí lo principal, venderla unas semanas o meses y
+dedicarse a darla a conocer. El detalle técnico está en
+[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 | Versión | Contenido |
 |---|---|
-| **0.9.0** | Electron 43 y pruebas en el repositorio, y ayuda por temas, con buscador, ejemplos y "?" en cada vista (hecho) |
-| **0.10.0** | Mapa: CSV con coordenadas y capas propias. GeoPackage con un proyecto de QGIS dentro (hecho) |
-| **0.11.0** | Plugin de QGIS, y lectura del GeoPackage en la app |
-| **0.12.0** | Captura en campo |
-| **0.13.0** | Cronología: rcarbon, nimbleCarbon, OxCal, calibración y SPD |
-| **1.0** | Nombre EchM, logo, plugins de terceros y artículo |
+| **0.11.0** | Traer de vuelta lo editado en QGIS |
+| **0.12.0** | CSV de fechas para rcarbon y nimbleCarbon |
+| **0.13.0** | Fechas calibradas y SPD por sección, dentro de la app |
+| **0.14.0** | Nombre EchM y logo, y correcciones de lo que salga al probar |
+| **0.15.0** | Revisión de seguridad, licencias y datos personales. Sin funciones nuevas |
+| **1.0** | La 0.15.0, probada |
+
+**Después de la 1.0**, lo nuevo entra como una función aparte, integrada con módulos o
+plugins, sin cambiar la aplicación principal. Son ideas, sin fecha: plugin de QGIS (si se
+venden al menos 10 copias), OxCal, captura en campo y plugins de terceros. La lista
+completa está en [IDEAS.md](IDEAS.md).
 
 ## Problemas conocidos
 

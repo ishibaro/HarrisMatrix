@@ -25,8 +25,9 @@ por `id`, el identificador de la app, que es un texto único y no cambia.
 | `relaciones` | `id`, `ue1_id` → `ue.id`, `tipo`, `ue2_id` → `ue.id` |
 | `puntos` | `geom` (punto, EPSG:4326), `tipo`, `ref_id` → `unidades_excavacion.id`, `nombre` |
 
-La app añade además `qgis_projects`, la tabla donde QGIS guarda sus proyectos. No es parte
-de este contrato: QGIS puede cambiarla y su contenido cambia con la app.
+La app añade además dos tablas que no son parte de este contrato y no hay que editar:
+`qgis_projects`, donde QGIS guarda sus proyectos, y `echm_original` (desde la 0.11.0), con
+el proyecto como estaba al exportarlo, para saber después qué cambió QGIS.
 
 Valores fijos:
 

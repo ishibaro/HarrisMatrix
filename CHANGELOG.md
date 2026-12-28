@@ -7,6 +7,15 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ## [0.11.0] — en desarrollo
 
+### Nuevo
+- **Traer de vuelta lo editado en QGIS**: al abrir un GeoPackage exportado, la app lista
+  lo nuevo, lo modificado y lo borrado, y se elige qué aceptar. Distingue lo que cambió
+  QGIS de lo que cambió aquí después de exportar; si cambió en los dos lados, pregunta.
+  Mover el punto de una sección cambia sus coordenadas. Se puede deshacer.
+- Un GeoPackage de otro proyecto se abre como proyecto.
+- Si QGIS tiene abierto el archivo, la app avisa en vez de leerlo a medias o de
+  reemplazarlo.
+
 ---
 
 ## [0.10.0] — 2026-12-28

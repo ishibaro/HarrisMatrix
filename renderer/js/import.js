@@ -6,6 +6,7 @@ let impFiles=[];
 async function openFiles(files){
   if(!files||!files.length)return;
   const ext=f=>(/\.([^.]+)$/.exec(f.name)||['',''])[1].toLowerCase();
+  if(files.length===1&&ext(files[0])==='gpkg'){await openBack(files[0]);return;}
   if(files.length===1&&!importerFor(ext(files[0]))){await openProjectText(new TextDecoder().decode(files[0].data));return;}
   impFiles=files.map(f=>{
     const out={name:f.name.replace(/\.[^.]+$/,''),file:f.name,ext:ext(f)},m=importerFor(out.ext);
