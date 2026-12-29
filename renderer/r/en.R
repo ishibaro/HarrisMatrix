@@ -7,6 +7,8 @@
 #
 # In RStudio: open this file and press "Source".
 # If rcarbon is missing, install it once with: install.packages("rcarbon")
+# If on Windows or Mac that fails at "spatstat", your R is not the latest version.
+# Try: install.packages(c("spatstat", "rcarbon"), type = "binary")
 
 # ── What you can change ─────────────────────────────────────────────────────────
 calendario   <- "BCAD"  # Calendar. "BCAD": years BC and AD. "BP": years before 1950
@@ -18,7 +20,7 @@ delta_r_err  <- 0
 
 # ── Read the files ──────────────────────────────────────────────────────────────
 if (!requireNamespace("rcarbon", quietly = TRUE))
-  stop("rcarbon is missing. Install it with: install.packages(\"rcarbon\")")
+  stop("rcarbon is missing. Install it with: install.packages(\"rcarbon\")\nIf it fails, see the top of this file.")
 suppressPackageStartupMessages(library(rcarbon))
 
 # The folder of this file, depending on how it is run
@@ -125,7 +127,9 @@ dibujar <- function() {
                    if (length(paginas) > 1) paste0(", page ", p, " of ", length(paginas))))
     }
     par(mar = c(4, 4, 4, 1))
-    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario)
+    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario,
+         ylab = "Summed probability",
+         xlab = if (calendario == "BP") "Years cal BP" else "Years BC and AD")
     title(paste0(s, ": SPD"), line = 2)
     mtext(paste0("Dates: ", length(i), ". Groups: ", length(unique(grupos[i])),
                  ". With few dates, the shape of the curve is not reliable."), line = 0.5, cex = 0.8)

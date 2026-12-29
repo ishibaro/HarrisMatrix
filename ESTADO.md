@@ -99,7 +99,7 @@ sección o todo el proyecto.
 - [x] Las fechas sin edad o sin error no se exportan, y se dice cuáles son.
 - [x] Script probado en R 4.5 con rcarbon 1.5.2, y sus datos en un modelo de nimbleCarbon
       0.2.6. Pruebas en el repositorio y página de ayuda.
-- [ ] Probado por el autor en Windows, con su R.
+- [x] Probado por el autor en Windows, con su R (4.4).
 - [ ] En `main`.
 
 ## Hoja de ruta hasta la 1.0

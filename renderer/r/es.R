@@ -6,6 +6,8 @@
 #
 # En RStudio: abre este archivo y pulsa "Source".
 # Si falta rcarbon, instálalo una vez con: install.packages("rcarbon")
+# Si en Windows o Mac esa instalación falla en "spatstat", tu R no es la última versión.
+# Prueba con: install.packages(c("spatstat", "rcarbon"), type = "binary")
 
 # ── Lo que puedes cambiar ──────────────────────────────────────────────────────
 calendario   <- "BCAD"  # "BCAD": años a. C. y d. C. "BP": años antes de 1950
@@ -17,7 +19,7 @@ delta_r_err  <- 0
 
 # ── Leer los archivos ──────────────────────────────────────────────────────────
 if (!requireNamespace("rcarbon", quietly = TRUE))
-  stop("Falta rcarbon. Instálalo con: install.packages(\"rcarbon\")")
+  stop("Falta rcarbon. Instálalo con: install.packages(\"rcarbon\")\nSi falla, mira el principio de este archivo.")
 suppressPackageStartupMessages(library(rcarbon))
 
 # La carpeta de este archivo, según cómo se ejecute
@@ -124,7 +126,9 @@ dibujar <- function() {
                    if (length(paginas) > 1) paste0(", página ", p, " de ", length(paginas))))
     }
     par(mar = c(4, 4, 4, 1))
-    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario)
+    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario,
+         ylab = "Probabilidad sumada",
+         xlab = if (calendario == "BP") "Años cal BP" else "Años a. C. y d. C.")
     title(paste0(s, ": SPD"), line = 2)
     mtext(paste0("Fechas: ", length(i), ". Grupos: ", length(unique(grupos[i])),
                  ". Con pocas fechas, la forma de la curva no es fiable."), line = 0.5, cex = 0.8)
