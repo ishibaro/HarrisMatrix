@@ -127,9 +127,11 @@ dibujar <- function() {
                    if (length(paginas) > 1) paste0(", page ", p, " of ", length(paginas))))
     }
     par(mar = c(4, 4, 4, 1))
-    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario,
-         ylab = "Summed probability",
-         xlab = if (calendario == "BP") "Years cal BP" else "Years BC and AD")
+    par(ann = FALSE)
+    plot(spd(calibradas[i], timeRange = limites, bins = grupos[i], verbose = FALSE), calendar = calendario)
+    par(ann = TRUE)
+    title(ylab = "Summed probability",
+          xlab = if (calendario == "BP") "Years cal BP" else "Years BC and AD")
     title(paste0(s, ": SPD"), line = 2)
     mtext(paste0("Dates: ", length(i), ". Groups: ", length(unique(grupos[i])),
                  ". With few dates, the shape of the curve is not reliable."), line = 0.5, cex = 0.8)
