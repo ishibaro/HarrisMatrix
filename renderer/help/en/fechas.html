@@ -1,15 +1,15 @@
-<p class="hp-lead">Take the radiocarbon dates to R, with the order the matrix gives them, to calibrate them with rcarbon or use them in a nimbleCarbon model.</p>
+<p class="hp-lead">Take the radiocarbon dates to R, with the order the matrix gives them, to analyse them with rcarbon or use them in a nimbleCarbon model.</p>
 
 <h2>Export</h2>
 <ol>
   <li>In the <b data-t="tl_samples"></b> view, press <b data-t="dx_title"></b>.</li>
-  <li>Choose this section or the whole project, and the curve. The program proposes one from the latitude.</li>
+  <li>Choose this section or the whole project. Each date goes with the curve it already has in the program: <a data-page="calibrar"></a>.</li>
   <li>Press <b data-t="dx_ok"></b>. The files go in a new folder, inside the one you choose; if you export again, another is created and the earlier one does not change.</li>
 </ol>
 <table>
   <thead><tr><th>File</th><th>Contents</th></tr></thead>
   <tbody>
-    <tr><td>fechas.csv</td><td>One row per date: id, muestra (sample), sitio (site), seccion (section), ue (unit), edad (age), error, material and curva (curve). The site is the name of the project.</td></tr>
+    <tr><td>fechas.csv</td><td>One row per date: id, muestra (sample), sitio (site), seccion (section), ue (unit), edad (age), error, material, curva (curve), delta_r and delta_r_err. The site is the name of the project.</td></tr>
     <tr><td>orden.csv</td><td>Which sample must be later (mas_reciente) than which (mas_antigua). Only the necessary pairs: if A is above B and B above C, A above C is not repeated.</td></tr>
     <tr><td>analisis.R</td><td>The script that reads the other two.</td></tr>
   </tbody>
@@ -23,18 +23,7 @@
 </ol>
 <p>If the installation fails at <b>spatstat</b>, your R is not the latest version. Update it or, on Windows and Mac, type <b>install.packages(c("spatstat", "rcarbon"), type = "binary")</b>.</p>
 <p>Three files appear in the same folder: fechas_calibradas.csv, with the median and the 95% ranges; graficas.pdf, with the dates and the SPD of each section, and nimbleCarbon.rds, with the data ready for a model. The model is for you to choose.</p>
-<p>At the top of the script you can change the calendar, the grouping of dates of the same unit and the local correction.</p>
-
-<h2>The curve</h2>
-<table>
-  <thead><tr><th>Curve</th><th>For</th></tr></thead>
-  <tbody>
-    <tr><td>IntCal20</td><td>Terrestrial samples from the Northern Hemisphere.</td></tr>
-    <tr><td>SHCal20</td><td>Terrestrial samples from the Southern Hemisphere.</td></tr>
-    <tr><td>Marine20</td><td>Shells and other marine samples. It needs the local correction (ΔR), which is typed in the script.</td></tr>
-  </tbody>
-</table>
-<p>Near the equator, the limit between the first two is not exact: decide according to your region. If some samples use another curve, change it in the curva column of fechas.csv.</p>
+<p>At the top of the script you can change the calendar and the grouping of dates of the same unit.</p>
 
 <h2>What you should know</h2>
 <p>The order is that of the deposits. A residual or intrusive sample may contradict it without there being an error in the matrix. With few dates, the shape of an SPD is not reliable; the chart says how many there are.</p>

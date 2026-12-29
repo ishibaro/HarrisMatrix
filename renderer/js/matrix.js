@@ -305,6 +305,8 @@ function openUEPopup(id){
         ${rows.map(([k,v])=>`<tr><td style="padding:5px 8px;color:var(--text2);white-space:nowrap;width:100px">${esc(k)}</td><td style="padding:5px 8px">${esc(v)}</td></tr>`).join('')}
         ${rels.length?`<tr><td style="padding:5px 8px;color:var(--text2);vertical-align:top">${LANG==='es'?'Relaciones':'Relations'}</td><td style="padding:5px 8px">${rels.map(r=>{const other=r.ue1_id===id?ueName(r.ue2_id):ueName(r.ue1_id);const lbl=r.ue1_id===id||['contemp','equal','nocontact'].includes(REL_MAP[nrm(r.tipo)])?relLabel(r.tipo):REL_MAP[nrm(r.tipo)]==='sobre_inv'?relLabel('Sobre'):(LANG==='es'?'bajo':'below');return `<span style="display:inline-block;margin:1px 3px 1px 0;background:var(--bg2);border-radius:4px;padding:1px 7px;font-size:11px">${esc(lbl)} ${esc(other)}</span>`;}).join('')}</td></tr>`:''}
       </table>
+      ${ms.map(m=>`<div data-cal="${m.id}" data-name="1"></div>`).join('')}
       <div class="modal-actions"><button onclick="closeModal()">OK</button></div>
     </div></div>`;
+  fillCals(root);
 }

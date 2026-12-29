@@ -1,0 +1,41 @@
+<p class="hp-lead">El programa calibra cada fecha de carbono 14 y la dibuja con su curva. Solo necesita la edad y su error.</p>
+
+<h2>Dónde se ven</h2>
+<ul>
+  <li>En los datos de una muestra: la gráfica completa aparece al escribir la edad y el error.</li>
+  <li>En la vista <b data-t="tl_samples"></b>, pulsa <b data-t="cal_chart"></b>: todas las fechas de la sección, con el mismo eje. Pulsa una para abrir su muestra.</li>
+  <li>En la matriz, al elegir una unidad: sus fechas, en pequeño.</li>
+</ul>
+
+<h2>Leer la gráfica</h2>
+<table>
+  <thead><tr><th>Parte</th><th>Qué es</th></tr></thead>
+  <tbody>
+    <tr><td>Izquierda, en gris</td><td>La edad C14 y su error, en años BP.</td></tr>
+    <tr><td>Banda que cruza</td><td>La curva de calibración y su error.</td></tr>
+    <tr><td>Abajo</td><td>La fecha calibrada. Cuanto más alta, más probable es ese año.</td></tr>
+    <tr><td>Tono oscuro</td><td>Los años más probables que suman el 68,3 %.</td></tr>
+    <tr><td>Tono medio</td><td>Los que suman el 95,4 %.</td></tr>
+  </tbody>
+</table>
+<p>Un rango puede tener varias partes, cada una con su probabilidad. La mediana es solo un punto de referencia: para citar una fecha, usa el rango.</p>
+
+<h2>Ordenar por la matriz</h2>
+<p>En la gráfica de la sección, <b data-t="cal_o_matrix"></b> pone arriba las muestras de las unidades más recientes. Una fecha fuera de lugar puede ser de una muestra residual o intrusiva.</p>
+
+<h2>La curva</h2>
+<table>
+  <thead><tr><th>Curva</th><th>Para</th></tr></thead>
+  <tbody>
+    <tr><td>IntCal20</td><td>Muestras terrestres del hemisferio norte.</td></tr>
+    <tr><td>SHCal20</td><td>Muestras terrestres del hemisferio sur.</td></tr>
+    <tr><td>Marine20</td><td>Conchas y otras muestras marinas. Necesita la corrección local (ΔR) y su error.</td></tr>
+  </tbody>
+</table>
+<p>El programa propone una por la latitud de la sección. Puedes elegir otra en los datos de la sección, y otra distinta en una muestra. Cerca del ecuador, el límite entre las dos primeras no es exacto: decide según tu región.</p>
+
+<h2>Qué debes saber</h2>
+<p>El campo <b data-t="cal"></b> no cambia: guarda lo que tú escribas, como la fecha que dio el laboratorio. El cálculo da los mismos resultados que rcarbon. Para analizar las fechas en conjunto, llévalas a R: <a data-page="fechas"></a>.</p>
+
+<h2>Páginas relacionadas</h2>
+<ul class="hp-see"><li><a data-page="muestras"></a></li><li><a data-page="fechas"></a></li><li><a data-page="secciones"></a></li></ul>

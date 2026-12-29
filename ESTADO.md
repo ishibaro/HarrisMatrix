@@ -111,13 +111,18 @@ esta versión se cierran las funciones: la SPD y lo aorístico quedan para despu
       licencia CC BY 4.0, que permite el uso comercial si se citan.
 - [x] Cálculo igual al de rcarbon: 120 fechas, con las mismas medianas y rangos.
 - [x] Gráfica en la ficha de la muestra.
-- [ ] El autor da el visto bueno a la gráfica.
-- [ ] Vista Muestras: las fechas de la sección, una debajo de otra y con el mismo eje.
-- [ ] Ficha de la unidad, desde la matriz: su fecha calibrada en pequeño.
-- [ ] Curva por sección, que se puede cambiar en cada muestra, y ΔR. La usa también la
-      exportación a R.
-- [ ] El campo "Cal." no se toca.
-- [ ] Ayuda: leer la gráfica, y que las fechas se pueden analizar con rcarbon.
+- [x] El autor da el visto bueno a la gráfica.
+- [x] Vista Muestras, "Gráfica": las fechas de la sección, con el mismo eje, por fecha o por
+      la matriz.
+- [x] Ficha de la unidad, desde la matriz: sus fechas calibradas en pequeño.
+- [x] Curva por sección, que se puede cambiar en cada muestra, y ΔR en las marinas. La usa
+      también la exportación a R.
+- [x] El campo "Cal." no se toca.
+- [x] Ayuda: "Fechas calibradas", con cómo leer la gráfica y el paso a rcarbon.
+- [ ] Probado por el autor en Windows.
+- [ ] En `main`, junto con la 0.12.0.
+
+La curva y ΔR se guardan en el proyecto, pero todavía no salen como columnas del GeoPackage.
 
 ## Hoja de ruta hasta la 1.0
 

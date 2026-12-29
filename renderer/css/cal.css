@@ -20,3 +20,25 @@
 .cal-fig small{font-size:11px;color:var(--text2)}
 .cal-key{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--coral);opacity:.85}
 .cal-key.k95{opacity:.45}
+.cal-fig .csv-bad{margin:6px 0 0}
+.sm-dr[hidden]{display:none}
+/* Beside the matrix */
+.cal-mini{margin:4px 0 12px;font-size:12px;color:var(--text2)}
+.cal-mini svg{max-width:300px;margin-bottom:2px}
+/* All the dates of a section */
+.cal-view{padding:14px 16px}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);margin-bottom:12px}
+.cal-tools,.cal-bar-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cal-bar-top{font-size:13px;color:var(--text2);margin-bottom:8px}
+.cal-seg{display:inline-flex}
+.cal-seg button{padding:6px 14px;font-size:13px}
+.cal-seg button.on{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.cal-many{max-width:1100px}
+.cal-many text{font-size:12.5px}
+.cal-many .cal-name{fill:var(--text);font-weight:600}
+.cal-many .cal-base{stroke:var(--border);stroke-width:.7}
+.cal-many .cal-med{stroke:var(--text);stroke-width:1.2}
+.cal-hit{fill:transparent}
+.cal-row{cursor:pointer;outline:0}
+.cal-row:hover .cal-hit,.cal-row:focus-visible .cal-hit{fill:var(--blue-bg)}
+.cal-foot{font-size:12px;color:var(--text2);margin-top:8px;max-width:75ch;line-height:1.5}

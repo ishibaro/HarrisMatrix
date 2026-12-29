@@ -17,7 +17,7 @@ const exportar = (d, op = {}) => {
   app.abrir(d)
   app.run('DB.proyecto=__a[0]', d.proyecto)
   return app.datos(`(()=>{const g={};DB.secciones.forEach(s=>{activeSecId=s.id;const a=analyze();g[s.id]={edges:a.edges,cycle:!!a.cycle};});
-    return exportDates(DB,{secs:DB.secciones.map(s=>s.id),graphs:g,curve:'IntCal20',...__a[0]})})()`, op)
+    return exportDates(DB,{secs:DB.secciones.map(s=>s.id),graphs:g,...__a[0]})})()`, op)
 }
 const archivo = (r, n) => r.files.find(f => f.name === n)?.text
 const filas = x => app.datos('parseCSV(__a[0]).rows', x)
@@ -73,9 +73,9 @@ test('fechas.csv: columnas, comillas, coma decimal y sin id repetidos', () => {
   d.muestras[2].codigo = '1'
   Object.assign(d.muestras[3], { bp: null }); Object.assign(d.muestras[4], { error: 0 })
   const r = exportar(d), t = app.datos('parseCSV(__a[0])', archivo(r, 'fechas.csv'))
-  assert.deepEqual(t.head, ['id', 'muestra', 'sitio', 'seccion', 'ue', 'edad', 'error', 'material', 'curva'])
+  assert.deepEqual(t.head, ['id', 'muestra', 'sitio', 'seccion', 'ue', 'edad', 'error', 'material', 'curva', 'delta_r', 'delta_r_err'])
   assert.deepEqual(t.rows.map(x => x[0]), ['S1:A:1', 'S1:B:1', 'S1:B:1 (2)'])
-  assert.deepEqual(t.rows[0].slice(1), ['1', 'Sitio, "uno" 2', 'S1', 'A', '1565.5', '35', 'Carbón', 'IntCal20'])
+  assert.deepEqual(t.rows[0].slice(1), ['1', 'Sitio, "uno" 2', 'S1', 'A', '1565.5', '35', 'Carbón', 'IntCal20', '', ''])
   assert.deepEqual(r.skipped.map(x => x.why), ['age', 'error'])
 })
 test('Monte Tláloc: salen las 65 fechas, con su orden', () => {
@@ -83,12 +83,22 @@ test('Monte Tláloc: salen las 65 fechas, con su orden', () => {
   assert.deepEqual([r.count, r.skipped, r.cycles], [65, [], []])
   assert.ok(r.pairs > 40)
 })
-test('la curva se propone por la latitud', () => {
-  const c = (...lat) => app.datos('proposeCurve(__a[0])', lat.map(l => ({ lat: l })))
-  assert.deepEqual(c('19.4', ''), { curve: 'IntCal20', known: true, mixed: false })
-  assert.deepEqual(c('-13.16'), { curve: 'SHCal20', known: true, mixed: false })
-  assert.deepEqual(c('-13', '-12', '5'), { curve: 'SHCal20', known: true, mixed: true })
-  assert.deepEqual(c('', undefined, 'x'), { curve: 'IntCal20', known: false, mixed: false })
+test('la curva: la de la muestra, la de la sección o, si no, por la latitud', () => {
+  const c = (m, sec) => app.datos('dateCurve(...__a)', m, sec)
+  assert.equal(c({}, { lat: '19.4' }), 'IntCal20'); assert.equal(c({}, { lat: '-13.16' }), 'SHCal20'); assert.equal(c({}, {}), 'IntCal20')
+  assert.equal(c({}, { lat: '19', curva: 'SHCal20' }), 'SHCal20')
+  assert.equal(c({ curva: 'Marine20' }, { lat: '19', curva: 'SHCal20' }), 'Marine20')
+  assert.equal(c({ curva: '../x' }, { lat: '19', curva: '<b>' }), 'IntCal20') // un archivo puede traer cualquier cosa
+})
+test('cada fecha sale con su curva, y ΔR solo en las marinas', () => {
+  const d = conFechas(proyecto(['A sobre B']), ['A', 'B', 'B'])
+  Object.assign(d.muestras[0], { curva: 'Marine20', dr: -120, dr_err: 45 })
+  Object.assign(d.muestras[1], { curva: 'Marine20' })
+  Object.assign(d.muestras[2], { curva: 'SHCal20', dr: 50, dr_err: 5 })
+  const r = exportar(d)
+  assert.deepEqual(filas(archivo(r, 'fechas.csv')).map(x => x.slice(8)), [['Marine20', '-120', '45'], ['Marine20', '', ''], ['SHCal20', '', '']])
+  assert.deepEqual([r.curves, r.noDR, r.guess], [{ Marine20: 2, SHCal20: 1 }, 1, []])
+  assert.deepEqual(exportar(conFechas(proyecto(['A sobre B']), ['A'])).guess, ['S1'])
 })
 test('el script de R es el mismo en los dos idiomas, salvo los textos', () => {
   const codigo = l => fs.readFileSync(path.join(RAIZ, 'renderer/r', l + '.R'), 'utf8')

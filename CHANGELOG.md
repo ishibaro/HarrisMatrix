@@ -11,6 +11,14 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 - **Fecha calibrada con su curva**, en la ficha de cada muestra: aparece al escribir la edad y
   el error, con los rangos del 68,3 y del 95,4 % y la mediana. La curva se propone por la
   latitud de la sección. El cálculo da lo mismo que rcarbon.
+- **Gráfica de la sección**, en Muestras: todas las fechas con el mismo eje, ordenadas por
+  fecha o por la matriz. Una fecha fuera de lugar se ve enseguida.
+- La ficha de la unidad, junto a la matriz, muestra sus fechas calibradas en pequeño.
+- La curva se puede elegir en la sección y en cada muestra; las marinas llevan su corrección
+  local (ΔR). El campo "Cal." no cambia: guarda lo que escriba el usuario.
+- Exportar fechas usa la curva de cada muestra. `fechas.csv` tiene dos columnas más,
+  `delta_r` y `delta_r_err`, que lee `analisis.R`.
+- Página de ayuda nueva: "Fechas calibradas".
 - IntCal20, SHCal20 y Marine20 van dentro de la app y se citan en los créditos.
 
 ---

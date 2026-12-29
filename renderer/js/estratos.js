@@ -81,8 +81,9 @@ function renderFicha(){
     ${equal.length?`<p class="fi-eq">${esc(relLabel('Igual a'))} ${equal.map(n=>`<button type="button" onclick="selectUE('${n}')">${esc(ueName(n))}</button>`).join(' ')}</p>`:''}
     <dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${u.descripcion?`<p class="fi-desc">${esc(u.descripcion)}</p>`:''}
-    ${ms.length?`<h3>${t('samples')}</h3>${ms.map(m=>`<div class="fi-sam"><b>${esc([m.codigo,fmtBP(m)].filter(Boolean).join(', '))}</b><span>${esc([m.material,m.fecha_rel].filter(Boolean).join(', '))}</span></div>`).join('')}`:''}
+    ${ms.length?`<h3>${t('samples')}</h3>${ms.map(m=>`<div class="fi-sam"><b>${esc([m.codigo,fmtBP(m)].filter(Boolean).join(', '))}</b><span>${esc([m.material,m.fecha_rel].filter(Boolean).join(', '))}</span></div><div data-cal="${m.id}"></div>`).join('')}`:''}
     <button class="primary" onclick="openUEForm('${u.id}')"><i class="ti ti-pencil"></i> ${t('edit_unit')}</button>`;
+  fillCals(box);
 }
 
 // ── Sidebar: sections, each with its column of layers ──────

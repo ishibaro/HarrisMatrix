@@ -164,6 +164,8 @@ function openSecForm(id,flowMode){
         <label class="field"><span class="lbl">${t('lon')} <span class="opt">(${t('opt')})</span></span>
           <input id="s-lon" value="${esc(v.lon||'')}" inputmode="decimal" placeholder="-99.1332" oninput="markDirty()"></label>
       </div>
+      <label class="field"><span class="lbl">${t('dx_curve')}</span>
+        <select id="s-cur" onchange="markDirty()">${curveOptions(v.curva,t('cal_bylat'))}</select></label>
       <label class="field"><span class="lbl">${t('notes')} <span class="opt">(${t('opt')})</span></span>
         <input id="s-not" value="${esc(v.notes||'')}" oninput="markDirty()"></label>
       <div style="font-size:11px;color:var(--text3);margin-top:-4px;margin-bottom:10px">CRS: EPSG:4326 (WGS 84)</div>
@@ -178,7 +180,7 @@ function openSecForm(id,flowMode){
 function saveSec(id){
   const nombre=(document.getElementById('s-nom').value||'').trim();
   if(!nombre){document.getElementById('s-nom').style.borderColor='var(--danger)';return;}
-  const data={proyecto_id:DB.proyecto.id,nombre,lat:(document.getElementById('s-lat').value||'').trim(),lon:(document.getElementById('s-lon').value||'').trim(),notes:(document.getElementById('s-not').value||'').trim()};
+  const data={proyecto_id:DB.proyecto.id,nombre,lat:(document.getElementById('s-lat').value||'').trim(),lon:(document.getElementById('s-lon').value||'').trim(),notes:(document.getElementById('s-not').value||'').trim(),curva:document.getElementById('s-cur').value};
   if(id)Object.assign(secById(id),data);
   else{const nid=uuid();DB.secciones.push({id:nid,...data});if(!activeSecId)setActiveSec(nid);}
   saveSnapshot();

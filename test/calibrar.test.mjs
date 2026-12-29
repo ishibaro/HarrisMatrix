@@ -26,6 +26,10 @@ test('fuera de la curva no hay fecha; en el borde se avisa', () => {
   assert.equal(cal('IntCal20', 120, 30).edge, true)
   assert.equal(cal('IntCal20', 1565, 35).edge, false)
 })
+test('la parte dibujada deja fuera las colas y conserva el rango del 95 %', () => {
+  const r = app.datos('(()=>{const r=calibrateDate(460,30,C.IntCal20);return{s:calSpan(r),r95:r.r95}})()')
+  assert.ok(r.s[0] >= r.r95[0][0] && r.s[1] <= r.r95.at(-1)[1] && r.s[1] > 1950 - 1560) // sin la cola hacia 1600
+})
 test('años de calendario: no hay año 0', () => {
   const y = (...a) => app.datos('__a.map(calYear)', ...a)
   assert.deepEqual(y(1949, 1950, 0, 2449), ['1 d. C.', '1 a. C.', '1950 d. C.', '500 a. C.'])

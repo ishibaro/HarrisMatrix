@@ -4,6 +4,7 @@
 // una vista extra de la sección activa. Una muestra pertenece a una sola UdE
 // (ue_id). Su ID completo "sección:UdE:código" se calcula; el vínculo real es el UUID.
 
+let samplesView='table'; // or 'chart' (js/calplot.js)
 let sampleDirty=false,lastSampleUE='';
 
 function markSampleDirty(){sampleDirty=true;}
@@ -23,12 +24,13 @@ function renderMuestras(){
   const pane=document.getElementById('pane-muestras');
   if(!activeSecId){noSecPane(pane);return;}
   const list=sortSamples(activeSecMuestras());
+  if(samplesView==='chart'){renderDatesChart(pane,list);return;}
   const lbl=s=>`<div style="font-size:11px;color:var(--text2);margin-bottom:3px">${s}</div>`;
   const cell=(m,f,w)=>`<td style="padding:4px 6px"><input value="${esc(m[f]==null?'':String(m[f]))}" style="min-width:${w}px" onchange="updateMuestra('${m.id}','${f}',this.value,this)"></td>`;
   const enter='onkeydown="if(event.key===\'Enter\')addMuestraQuick()"';
   let h=`<div style="padding:14px 16px">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);margin-bottom:12px"><span>${t('samp_intro')} ${helpBtn('muestras')}</span>
-      <button id="btn-dates" onclick="openDates()"${DB.muestras.length?'':' disabled'}><i class="ti ti-file-export"></i> ${t('dx_title')}</button></div>
+      ${samplesTools()}</div>
     <div style="background:var(--bg2);border-radius:var(--r-lg);padding:12px;margin-bottom:14px">
       <div style="display:grid;grid-template-columns:1fr 1fr 110px 110px auto;gap:8px;align-items:end">
         <div>${lbl(t('ue_col'))}<select id="ns-ue">${secUESelect(lastSampleUE)}</select></div>
@@ -148,6 +150,14 @@ function openSampleForm(ueId,id){
       </div>
       <div class="munsell-preview" style="margin:-2px 0 10px"><span id="sm-nom-t">${esc(nominalText(v.bp))}</span></div>
       <div style="font-size:11px;color:var(--text3);margin:-6px 0 10px">${t('nominal_note')}</div>
+      <div class="grid3">
+        <label class="field"><span class="lbl">${t('dx_curve')}</span>
+          <select id="sm-cur" onchange="onSampleCurve('${ueId}','${id||''}')">${curveOptions(v.curva,`${t('cal_bysec')} (${secCurve(secById(u.seccion_id))})`)}</select></label>
+        <label class="field sm-dr"><span class="lbl">${t('cal_dr')}</span>
+          <input id="sm-dr" value="${val(v.dr)}" inputmode="decimal" oninput="markSampleDirty();drawSampleCal('${ueId}')"></label>
+        <label class="field sm-dr"><span class="lbl">${t('cal_drerr')}</span>
+          <input id="sm-dre" value="${val(v.dr_err)}" inputmode="decimal" oninput="markSampleDirty();drawSampleCal('${ueId}')"></label>
+      </div>
       <div id="sm-plot"></div>
       <label class="field"><span class="lbl">${t('rel_date')} <span class="opt">(${t('opt')})</span></span>
         <input id="sm-rel" value="${val(v.fecha_rel)}" maxlength="30" placeholder="${t('rel_ph')}" oninput="markSampleDirty()"></label>
@@ -164,17 +174,27 @@ function openSampleForm(ueId,id){
         <button class="primary" onclick="saveSample('${ueId}',${editing?`'${m.id}'`:'null'})">${editing?t('save_'):t('create')}</button>
       </div>
     </div></div>`;
+  if(!editing)fillDR(ueId,'');
   focusField('sm-cod');drawSampleCal(ueId);
 }
+// Marine samples of a section share the local correction: the last one typed is proposed
+function fillDR(ueId,id){
+  const g=i=>document.getElementById(i),s=secById(ueById(ueId).seccion_id);
+  if(dateCurve({curva:g('sm-cur').value},s)!=='Marine20'||g('sm-dr').value||g('sm-dre').value)return;
+  const m=DB.muestras.filter(x=>x.id!==id&&ueById(x.ue_id)?.seccion_id===s.id&&dateCurve(x,s)==='Marine20'&&typeof x.dr==='number').pop();
+  if(m){g('sm-dr').value=m.dr;g('sm-dre').value=m.dr_err??'';}
+}
+function onSampleCurve(ueId,id){markSampleDirty();fillDR(ueId,id);drawSampleCal(ueId);}
 function saveSample(ueId,id){
   const g=i=>document.getElementById(i),msg=s=>{g('sm-msg').textContent=s;};
   const codigo=(g('sm-cod').value||'').trim();
   if(!codigo){g('sm-cod').style.borderColor='var(--danger)';return;}
   if(muestrasOfUE(ueId).some(x=>x.id!==id&&String(x.codigo)===codigo)){msg(t('dup_sample'));return;}
   const bp=parseNum(g('sm-bp').value),error=parseNum(g('sm-err').value);
-  if(Number.isNaN(bp)||Number.isNaN(error)){msg(t('num_invalid'));return;}
+  const dr=parseNum(g('sm-dr').value),dr_err=parseNum(g('sm-dre').value);
+  if([bp,error,dr,dr_err].some(Number.isNaN)){msg(t('num_invalid'));return;}
   const v=i=>(g(i).value||'').trim();
-  const data={codigo,bp,error,cal:v('sm-cal'),fecha_rel:v('sm-rel').slice(0,30),material:v('sm-mat'),x:v('sm-x'),y:v('sm-y'),z:v('sm-z')};
+  const data={codigo,bp,error,cal:v('sm-cal'),fecha_rel:v('sm-rel').slice(0,30),material:v('sm-mat'),x:v('sm-x'),y:v('sm-y'),z:v('sm-z'),curva:g('sm-cur').value,dr,dr_err};
   if(id)Object.assign(muestraById(id),data);
   else DB.muestras.push({id:uuid(),ue_id:ueId,...data});
   saveSnapshot();closeModal2();refreshUESamples(ueId);render();

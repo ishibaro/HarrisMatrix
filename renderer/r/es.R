@@ -14,8 +14,6 @@ calendario   <- "BCAD"  # "BCAD": años a. C. y d. C. "BP": años antes de 1950
 agrupar      <- 50      # las fechas de una misma unidad separadas por menos de estos años
                         # cuentan como una sola en la SPD. 0: cada fecha cuenta aparte
 normalizadas <- TRUE    # FALSE evita picos falsos en la SPD donde la curva es muy inclinada
-delta_r      <- 0       # solo para Marine20: corrección local (ΔR) y su error
-delta_r_err  <- 0
 
 # ── Leer los archivos ──────────────────────────────────────────────────────────
 if (!requireNamespace("rcarbon", quietly = TRUE))
@@ -53,10 +51,10 @@ orden <- if (hay_orden) leer("orden.csv") else
 if (!hay_orden) message("No hay orden.csv: se sigue sin el orden estratigráfico.")
 
 marina <- fechas$curva == "marine20"
-if (any(marina) && delta_r == 0 && delta_r_err == 0)
-  warning("Se usa Marine20 sin corrección local. Escribe delta_r y delta_r_err al principio.")
-fechas$delta_r     <- ifelse(marina, delta_r, 0)
-fechas$delta_r_err <- ifelse(marina, delta_r_err, 0)
+if (any(marina & fechas$delta_r == ""))
+  warning("Hay fechas con Marine20 sin corrección local (ΔR). Escríbela en la app o en fechas.csv.")
+fechas$delta_r     <- ifelse(marina & fechas$delta_r != "", as.numeric(fechas$delta_r), 0)
+fechas$delta_r_err <- ifelse(marina & fechas$delta_r_err != "", as.numeric(fechas$delta_r_err), 0)
 
 # ── Calibrar ───────────────────────────────────────────────────────────────────
 calibrar <- function(f) calibrate(f$edad, f$error, ids = f$id, calCurves = f$curva,

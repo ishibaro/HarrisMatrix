@@ -54,4 +54,4 @@ function calRange([a,b]){
   const A=calYear(a),B=calYear(b),era=s=>s.replace(/^\d+ /,'');
   return a===b?A:era(A)===era(B)?`${A.split(' ')[0]}–${B}`:`${A} – ${B}`;
 }
-const pct=q=>(q*100).toFixed(1).replace('.',LANG==='es'?',':'.')+' %';
+const pct=q=>LANG==='es'?(q*100).toFixed(1).replace('.',',')+' %':(q*100).toFixed(1)+'%';

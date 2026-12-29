@@ -1,0 +1,41 @@
+<p class="hp-lead">The program calibrates each radiocarbon date and draws it with its curve. It only needs the age and its error.</p>
+
+<h2>Where to see them</h2>
+<ul>
+  <li>In the data of a sample: the full chart appears as you type the age and the error.</li>
+  <li>In the <b data-t="tl_samples"></b> view, press <b data-t="cal_chart"></b>: all the dates of the section, on the same axis. Press one to open its sample.</li>
+  <li>In the matrix, when you choose a unit: its dates, in small.</li>
+</ul>
+
+<h2>Read the chart</h2>
+<table>
+  <thead><tr><th>Part</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td>Left, in grey</td><td>The C14 age and its error, in years BP.</td></tr>
+    <tr><td>Band across</td><td>The calibration curve and its error.</td></tr>
+    <tr><td>Bottom</td><td>The calibrated date. The higher it is, the more probable that year.</td></tr>
+    <tr><td>Dark tone</td><td>The most probable years that add up to 68.3%.</td></tr>
+    <tr><td>Medium tone</td><td>Those that add up to 95.4%.</td></tr>
+  </tbody>
+</table>
+<p>A range may have several parts, each with its probability. The median is only a point of reference: to cite a date, use the range.</p>
+
+<h2>Sort by the matrix</h2>
+<p>In the chart of the section, <b data-t="cal_o_matrix"></b> puts the samples of the latest units at the top. A date out of place may belong to a residual or intrusive sample.</p>
+
+<h2>The curve</h2>
+<table>
+  <thead><tr><th>Curve</th><th>For</th></tr></thead>
+  <tbody>
+    <tr><td>IntCal20</td><td>Terrestrial samples from the Northern Hemisphere.</td></tr>
+    <tr><td>SHCal20</td><td>Terrestrial samples from the Southern Hemisphere.</td></tr>
+    <tr><td>Marine20</td><td>Shells and other marine samples. It needs the local correction (ΔR) and its error.</td></tr>
+  </tbody>
+</table>
+<p>The program proposes one from the latitude of the section. You can choose another in the data of the section, and a different one in a sample. Near the equator, the limit between the first two is not exact: decide according to your region.</p>
+
+<h2>What you should know</h2>
+<p>The <b data-t="cal"></b> field does not change: it keeps what you type, such as the date the laboratory gave. The calculation gives the same results as rcarbon. To analyse the dates together, take them to R: <a data-page="fechas"></a>.</p>
+
+<h2>Related pages</h2>
+<ul class="hp-see"><li><a data-page="muestras"></a></li><li><a data-page="fechas"></a></li><li><a data-page="secciones"></a></li></ul>

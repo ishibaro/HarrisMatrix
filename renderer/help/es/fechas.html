@@ -1,15 +1,15 @@
-<p class="hp-lead">Lleva las fechas de carbono 14 a R, con el orden que les da la matriz, para calibrarlas con rcarbon o usarlas en un modelo de nimbleCarbon.</p>
+<p class="hp-lead">Lleva las fechas de carbono 14 a R, con el orden que les da la matriz, para analizarlas con rcarbon o usarlas en un modelo de nimbleCarbon.</p>
 
 <h2>Exportar</h2>
 <ol>
   <li>En la vista <b data-t="tl_samples"></b>, pulsa <b data-t="dx_title"></b>.</li>
-  <li>Elige esta sección o todo el proyecto, y la curva. El programa propone una según la latitud.</li>
+  <li>Elige esta sección o todo el proyecto. Cada fecha sale con la curva que ya tiene en el programa: <a data-page="calibrar"></a>.</li>
   <li>Pulsa <b data-t="dx_ok"></b>. Los archivos van en una carpeta nueva, dentro de la que elijas; si exportas otra vez, se crea otra y la anterior no cambia.</li>
 </ol>
 <table>
   <thead><tr><th>Archivo</th><th>Contenido</th></tr></thead>
   <tbody>
-    <tr><td>fechas.csv</td><td>Una fila por fecha: id, muestra, sitio, seccion, ue, edad, error, material y curva. El sitio es el nombre del proyecto.</td></tr>
+    <tr><td>fechas.csv</td><td>Una fila por fecha: id, muestra, sitio, seccion, ue, edad, error, material, curva, delta_r y delta_r_err. El sitio es el nombre del proyecto.</td></tr>
     <tr><td>orden.csv</td><td>Qué muestra debe ser más reciente que cuál. Solo los pares necesarios: si A está sobre B y B sobre C, no se repite que A está sobre C.</td></tr>
     <tr><td>analisis.R</td><td>El script que lee los otros dos.</td></tr>
   </tbody>
@@ -23,18 +23,7 @@
 </ol>
 <p>Si la instalación falla en <b>spatstat</b>, tu R no es la última versión. Actualízalo o, en Windows y Mac, escribe <b>install.packages(c("spatstat", "rcarbon"), type = "binary")</b>.</p>
 <p>En la misma carpeta aparecen tres archivos: fechas_calibradas.csv, con la mediana y los rangos del 95 %; graficas.pdf, con las fechas y la SPD de cada sección, y nimbleCarbon.rds, con los datos listos para un modelo. El modelo lo eliges tú.</p>
-<p>Al principio del script puedes cambiar el calendario, la agrupación de fechas de una misma unidad y la corrección local.</p>
-
-<h2>La curva</h2>
-<table>
-  <thead><tr><th>Curva</th><th>Para</th></tr></thead>
-  <tbody>
-    <tr><td>IntCal20</td><td>Muestras terrestres del hemisferio norte.</td></tr>
-    <tr><td>SHCal20</td><td>Muestras terrestres del hemisferio sur.</td></tr>
-    <tr><td>Marine20</td><td>Conchas y otras muestras marinas. Necesita la corrección local (ΔR), que se escribe en el script.</td></tr>
-  </tbody>
-</table>
-<p>Cerca del ecuador, el límite entre las dos primeras no es exacto: decide según tu región. Si algunas muestras usan otra curva, cámbiala en la columna curva de fechas.csv.</p>
+<p>Al principio del script puedes cambiar el calendario y la agrupación de fechas de una misma unidad.</p>
 
 <h2>Qué debes saber</h2>
 <p>El orden es el de los depósitos. Una muestra residual o intrusiva puede contradecirlo sin que haya un error en la matriz. Con pocas fechas, la forma de una SPD no es fiable; la gráfica dice cuántas hay.</p>

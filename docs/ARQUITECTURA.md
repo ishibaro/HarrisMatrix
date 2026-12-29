@@ -237,7 +237,7 @@ Lo que EchM puede aportar es **la estratigrafía junto a las fechas**. De la mat
 
 | Salida | Contenido |
 |---|---|
-| `fechas.csv` | `id, muestra, sitio, seccion, ue, edad, error, material, curva` |
+| `fechas.csv` | `id, muestra, sitio, seccion, ue, edad, error, material, curva, delta_r, delta_r_err` |
 | `orden.csv` | `mas_reciente, mas_antigua`: solo pares necesarios, sin redundantes |
 | `analisis.R` | carga los dos archivos, calibra, dibuja y prepara los datos de nimbleCarbon |
 | `modelo.oxcal` | el mismo orden, en el lenguaje de OxCal |

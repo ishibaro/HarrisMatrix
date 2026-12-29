@@ -43,21 +43,32 @@ function dateProblem(m){
   const age=parseNum(m.bp),err=parseNum(m.error);
   return age===null||Number.isNaN(age)?'age':err===null||!(err>0)?'error':'';
 }
-// The curve to propose, from the latitude of the sections. mixed: there are some on each side
-function proposeCurve(secs){
-  const lat=secs.map(s=>parseNum(s.lat)).filter(v=>v!==null&&Math.abs(v)<=90);
-  const south=lat.filter(v=>v<0).length;
-  return{curve:south>lat.length/2?'SHCal20':'IntCal20',known:lat.length>0,mixed:south>0&&south<lat.length};
+const okCurve=c=>DATE_CURVES.includes(c)?c:''; // a project file may bring anything
+// The curve to propose for a section, from its latitude
+function proposeCurve(s){
+  const lat=parseNum(s.lat),known=lat!==null&&Math.abs(lat)<=90;
+  return{curve:known&&lat<0?'SHCal20':'IntCal20',known};
+}
+// The curve of a sample: its own, or that of its section, or the one proposed
+const secCurve=s=>okCurve(s.curva)||proposeCurve(s).curve;
+const dateCurve=(m,s)=>okCurve(m.curva)||secCurve(s);
+// What calibrating a sample needs, or null if its age or its error is missing.
+// ΔR only counts for marine samples; noDR: it is missing
+function dateOf(m,s){
+  if(dateProblem(m))return null;
+  const curve=dateCurve(m,s),marine=curve==='Marine20',dr=marine?parseNum(m.dr):null,de=marine?parseNum(m.dr_err):null;
+  return{age:parseNum(m.bp),error:parseNum(m.error),curve,dr:dr||0,drErr:de>0?de:0,noDR:marine&&(dr===null||Number.isNaN(dr))};
 }
 const csvCell=v=>{const s=String(v??'');return /[",\r\n]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 const csvOut=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 
 // data: the project. secs: ids of the sections. graphs: section id → {edges, cycle, errors}
-// → {files:[{name,text}], count, pairs, skipped:[{label,why}], cycles:[section name], clashes:[section name]}
-function exportDates(data,{secs,graphs,curve}){
+// → {files:[{name,text}], count, pairs, curves:{curve: dates}, noDR: marine dates without ΔR,
+// guess: sections with neither latitude nor curve, skipped:[{label,why}], cycles:[section name], clashes:[section name]}
+function exportDates(data,{secs,graphs}){
   const units=new Map(data.unidades.map(u=>[u.id,u])),cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-  const rows=[['id','muestra','sitio','seccion','ue','edad','error','material','curva']],order=[['mas_reciente','mas_antigua']];
-  const skipped=[],cycles=[],clashes=[],used=new Set(),site=data.proyecto.nombre||'';let withOrder=0;
+  const rows=[['id','muestra','sitio','seccion','ue','edad','error','material','curva','delta_r','delta_r_err']],order=[['mas_reciente','mas_antigua']];
+  const skipped=[],cycles=[],clashes=[],guess=[],curves={},used=new Set(),site=data.proyecto.nombre||'';let withOrder=0,noDR=0;
   const line=v=>String(v??'').replace(/\s+/g,' ').trim(); // one row, one line
   data.secciones.filter(s=>secs.includes(s.id)).forEach(s=>{
     const mine=data.muestras.filter(m=>units.get(m.ue_id)?.seccion_id===s.id)
@@ -65,11 +76,13 @@ function exportDates(data,{secs,graphs,curve}){
     if(!mine.length)return;
     const ids=new Map();
     mine.forEach(m=>{
-      const u=units.get(m.ue_id),label=[s.nombre,u.nombre,m.codigo].map(x=>line(x)||'?').join(':'),why=dateProblem(m);
+      const u=units.get(m.ue_id),label=[s.nombre,u.nombre,m.codigo].map(x=>line(x)||'?').join(':'),why=dateProblem(m),d=dateOf(m,s);
       if(why){skipped.push({label,why});return;}
       let id=label;for(let n=2;used.has(id);n++)id=`${label} (${n})`; // two sections may share a name
       used.add(id);ids.set(m.id,id);
-      rows.push([id,line(m.codigo),line(site),line(s.nombre),line(u.nombre),parseNum(m.bp),parseNum(m.error),line(m.material),curve]);
+      rows.push([id,line(m.codigo),line(site),line(s.nombre),line(u.nombre),d.age,d.error,line(m.material),d.curve,...d.curve==='Marine20'&&!d.noDR?[d.dr,d.drErr]:['','']]);
+      curves[d.curve]=(curves[d.curve]||0)+1;if(d.noDR)noDR++;
+      if(!okCurve(m.curva)&&!okCurve(s.curva)&&!proposeCurve(s).known&&!guess.includes(line(s.nombre)||'?'))guess.push(line(s.nombre)||'?');
     });
     if(!ids.size)return;
     if(graphs[s.id].cycle){cycles.push(line(s.nombre)||'?');return;}
@@ -78,6 +91,6 @@ function exportDates(data,{secs,graphs,curve}){
   });
   const files=[{name:'fechas.csv',text:csvOut(rows)}];
   if(withOrder)files.push({name:'orden.csv',text:csvOut(order)});
-  return{files,count:rows.length-1,pairs:order.length-1,skipped,cycles,clashes};
+  return{files,count:rows.length-1,pairs:order.length-1,curves,noDR,guess,skipped,cycles,clashes};
 }
 registerModule('exporter',{id:'dates',name:'rcarbon, nimbleCarbon',build:exportDates});
