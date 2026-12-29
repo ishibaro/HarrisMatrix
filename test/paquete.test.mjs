@@ -7,7 +7,8 @@ import { RAIZ } from './util/cargar.mjs'
 
 const leer = f => fs.readFileSync(path.join(RAIZ, f))
 test('SQLite: la copia incluida es la de la versión de package.json', () => {
-  assert.ok(leer('renderer/vendor/sql-wasm-inline.js').equals(leer('node_modules/sql.js/dist/sql-wasm-inline.js')), 'copia node_modules/sql.js/dist/sql-wasm-inline.js en renderer/vendor/')
+  const texto = f => leer(f).toString('utf8').replace(/\r\n/g, '\n') // en Windows, Git cambia los finales de línea
+  assert.ok(texto('renderer/vendor/sql-wasm-inline.js') === texto('node_modules/sql.js/dist/sql-wasm-inline.js'), 'copia node_modules/sql.js/dist/sql-wasm-inline.js en renderer/vendor/')
 })
 test('cada librería incluida lleva su licencia, y la app lleva la suya', () => {
   const v = 'renderer/vendor'
