@@ -136,9 +136,19 @@ dedicarse a darla a conocer. El detalle técnico está en
 | **0.11.0** | Traer de vuelta lo editado en QGIS (hecho) |
 | **0.12.0** | CSV de fechas para rcarbon y nimbleCarbon (hecho) |
 | **0.13.0** | Cada fecha calibrada con su curva, dentro de la app. Última con funciones nuevas |
-| **0.14.0** | Nombre EchM y logo, y correcciones de lo que salga al probar |
-| **0.15.0** | Revisión de seguridad, licencias y datos personales. Sin funciones nuevas |
-| **1.0** | La 0.15.0, probada |
+| **1.0.0** | Lo mismo que la 0.13.0, revisado y con el nombre EchM. Sin funciones nuevas |
+
+Decisión del autor (29 de diciembre de 2026): la aplicación ya es la 1.0. Antes de
+publicarla:
+
+- [ ] Revisión de seguridad de todo el código, licencias y datos personales, con lo que salga
+      corregido.
+- [ ] Changelog, estado, README y ayuda, al día y sin contradicciones.
+- [ ] Nombre EchM en la aplicación, los instaladores, los documentos y la cita. "Matriz de
+      Harris" se queda como nombre del método. Al actualizar no se pierde el trabajo
+      guardado: comprobarlo con una instalación anterior.
+- [ ] Icono: el mismo, con otras letras.
+- [ ] Número 1.0.0 y paso a `main`.
 
 **Después de la 1.0**, lo nuevo entra como una función aparte, integrada con módulos o
 plugins, sin cambiar la aplicación principal. Son ideas, sin fecha: plugin de QGIS (si se
