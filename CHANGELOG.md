@@ -5,6 +5,10 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [0.12.0] — en desarrollo
+
+---
+
 ## [0.11.0] — 2026-12-29
 
 ### Nuevo

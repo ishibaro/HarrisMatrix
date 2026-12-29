@@ -1,6 +1,6 @@
 
 // ── App state ──────────────────────────────────────────────
-const APP_VERSION='0.11.0';
+const APP_VERSION='0.12.0';
 let appState='home'; // 'home' | 'work'
 
 function goHome(){
