@@ -5,7 +5,7 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.11.0] — en desarrollo
+## [0.11.0] — 2026-12-29
 
 ### Nuevo
 - **Traer de vuelta lo editado en QGIS**: al abrir un GeoPackage exportado, la app lista

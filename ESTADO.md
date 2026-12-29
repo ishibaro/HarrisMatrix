@@ -1,6 +1,6 @@
 # Estado del programa
 
-Actualizado: 28 de diciembre de 2026. El detalle de cada versión está en
+Actualizado: 29 de diciembre de 2026. El detalle de cada versión está en
 [CHANGELOG.md](CHANGELOG.md).
 
 | | |
@@ -79,7 +79,8 @@ GeoTIFF queda para una versión posterior.
 ## 0.11.0
 
 - [x] Traer de vuelta lo editado en QGIS, con revisión de lo que cambió en los dos lados.
-- [ ] Probarlo con el QGIS del autor.
+- [x] Probado con el QGIS del autor (3.44).
+- [ ] Pasarla a `main`.
 
 ## Hoja de ruta hasta la 1.0
 

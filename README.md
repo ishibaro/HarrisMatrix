@@ -2,7 +2,7 @@
 
 **A desktop editor for stratigraphic recording. Describe the relationships between stratigraphic units and the Harris Matrix is computed for you.**
 
-*Version 0.10.0 · [Versión en español](#español)*
+*Version 0.11.0 · [Versión en español](#español)*
 
 ![Screenshot](docs/screenshot.png)
 
@@ -27,7 +27,7 @@ HM is an editor of stratigraphic units that builds Harris Matrices. Instead of d
 - Three styles (Strata, Cut and Classic), each with a light and a dark theme.
 - **Built-in help**, offline and in both languages: one page per function, with a search box and examples to open. Press F1 or the "?" of any view.
 - **Private and offline.** Your data stays on your computer. The app only connects to OpenStreetMap, for the background of the map; everything else is blocked.
-- **GeoPackage export (.gpkg)** for QGIS: project, excavation units, stratigraphic units, samples and relationships, with a **QGIS project inside**: map, forms and related tables, ready to open.
+- **GeoPackage export (.gpkg)** for QGIS: project, excavation units, stratigraphic units, samples and relationships, with a **QGIS project inside**: map, forms and related tables, ready to open. What you edit in QGIS can be **brought back**, choosing which changes to accept.
 - Two examples to open: Harris's Figure 12 with extra cases, and a large fictional excavation (334 units).
 
 ![Built-in help](docs/help.png)
@@ -74,7 +74,7 @@ In Spanish: [current state and plan](ESTADO.md), [changelog](CHANGELOG.md), [ide
 
 ## Feedback
 
-This is an early version (0.10.0). Bug reports and suggestions are very welcome.
+This is an early version (0.11.0). Bug reports and suggestions are very welcome.
 
 ## License
 
@@ -108,7 +108,7 @@ HM es un gestor de unidades estratigráficas que puede producir matrices de Harr
 - Tres estilos (Estratos, Corte y Clásico), cada uno con tema claro y oscuro.
 - **Ayuda incluida**, sin internet y en los dos idiomas: una página por función, con buscador y ejemplos que se abren. Se llega con F1 o con el "?" de cada vista.
 - **Privado y sin internet.** Tus datos se quedan en tu equipo. La app solo se conecta a OpenStreetMap, para el fondo del mapa; todo lo demás está bloqueado.
-- **Exportación a GeoPackage (.gpkg)** para QGIS: proyecto, unidades de excavación, unidades estratigráficas, muestras y relaciones, con un **proyecto de QGIS dentro**: mapa, formularios y tablas relacionadas, listo para abrirse.
+- **Exportación a GeoPackage (.gpkg)** para QGIS: proyecto, unidades de excavación, unidades estratigráficas, muestras y relaciones, con un **proyecto de QGIS dentro**: mapa, formularios y tablas relacionadas, listo para abrirse. Lo que edites en QGIS se puede **traer de vuelta**, eligiendo qué cambios aceptar.
 - Dos ejemplos para abrir: la Figura 12 de Harris con casos adicionales, y una excavación grande y ficticia (334 unidades).
 
 ### Conseguir la aplicación
@@ -153,7 +153,7 @@ Para ejecutar las pruebas: `npm test`.
 
 ### Comentarios
 
-Es una versión temprana (0.10.0). Los reportes de errores y sugerencias son muy bienvenidos.
+Es una versión temprana (0.11.0). Los reportes de errores y sugerencias son muy bienvenidos.
 
 ### Licencia
 
