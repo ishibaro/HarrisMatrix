@@ -234,6 +234,8 @@ function openRefs(){
         <p>${LANG==='es'?'La Matriz de Harris fue desarrollada por Edward C. Harris.':'The Harris Matrix was developed by Edward C. Harris.'} <a href="https://harrismatrix.com/about-the-book/" target="_blank">Principles of Archaeological Stratigraphy</a>.</p>
         <h3>${LANG==='es'?'Datos de color Munsell':'Munsell colour data'}</h3>
         <p>${LANG==='es'?'Equivalencias hex:':'Hex equivalences:'} <a href="https://github.com/davidwcraig/munspace/" target="_blank">munspace (David W. Craig)</a>. ${LANG==='es'?'Nombres perceptuales:':'Perceptual names:'} USDA Soil Survey Manual / Munsell Soil Color Charts.</p>
+        <h3>${LANG==='es'?'Curvas de calibración':'Calibration curves'}</h3>
+        <p>IntCal20: <a href="https://doi.org/10.1017/RDC.2020.41" target="_blank">Reimer et al. 2020</a>. SHCal20: <a href="https://doi.org/10.1017/RDC.2020.59" target="_blank">Hogg et al. 2020</a>. Marine20: <a href="https://doi.org/10.1017/RDC.2020.68" target="_blank">Heaton et al. 2020</a>. <i>Radiocarbon</i> 62(4). CC BY 4.0.</p>
         <h3>${t('cite_title')}</h3>
         <div class="lic">iRO (2026). <i>${LANG==='es'?'Gestor de Matrices de Harris':'Harris Matrix Manager'}</i>. GPL v3.</div>
         <h3>${LANG==='es'?'Licencia':'License'}</h3>

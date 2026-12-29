@@ -140,14 +140,15 @@ function openSampleForm(ueId,id){
       </div>
       <div class="grid3">
         <label class="field"><span class="lbl">${t('bp')} <span class="opt">(${t('opt')})</span></span>
-          <input id="sm-bp" value="${val(v.bp)}" inputmode="decimal" placeholder="3780" oninput="onSampleBP(this.value)"></label>
+          <input id="sm-bp" value="${val(v.bp)}" inputmode="decimal" placeholder="3780" oninput="onSampleBP(this.value);drawSampleCal('${ueId}')"></label>
         <label class="field"><span class="lbl">${t('bp_err')} <span class="opt">(${t('opt')})</span></span>
-          <input id="sm-err" value="${val(v.error)}" inputmode="decimal" placeholder="35" oninput="markSampleDirty()"></label>
+          <input id="sm-err" value="${val(v.error)}" inputmode="decimal" placeholder="35" oninput="markSampleDirty();drawSampleCal('${ueId}')"></label>
         <label class="field"><span class="lbl">${t('cal')} <span class="opt">(${t('opt')})</span></span>
           <input id="sm-cal" value="${val(v.cal)}" placeholder="${t('cal_ph')}" oninput="markSampleDirty()"></label>
       </div>
       <div class="munsell-preview" style="margin:-2px 0 10px"><span id="sm-nom-t">${esc(nominalText(v.bp))}</span></div>
       <div style="font-size:11px;color:var(--text3);margin:-6px 0 10px">${t('nominal_note')}</div>
+      <div id="sm-plot"></div>
       <label class="field"><span class="lbl">${t('rel_date')} <span class="opt">(${t('opt')})</span></span>
         <input id="sm-rel" value="${val(v.fecha_rel)}" maxlength="30" placeholder="${t('rel_ph')}" oninput="markSampleDirty()"></label>
       <div class="grid3">
@@ -163,7 +164,7 @@ function openSampleForm(ueId,id){
         <button class="primary" onclick="saveSample('${ueId}',${editing?`'${m.id}'`:'null'})">${editing?t('save_'):t('create')}</button>
       </div>
     </div></div>`;
-  focusField('sm-cod');
+  focusField('sm-cod');drawSampleCal(ueId);
 }
 function saveSample(ueId,id){
   const g=i=>document.getElementById(i),msg=s=>{g('sm-msg').textContent=s;};

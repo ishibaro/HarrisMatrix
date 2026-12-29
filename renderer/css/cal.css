@@ -1,0 +1,22 @@
+/* Calibrated dates (js/calplot.js) */
+.cal-fig{margin:2px 0 12px;padding:10px 10px 8px;border:1px solid var(--border);border-radius:var(--r)}
+.cal-plot{display:block;width:100%;height:auto}
+.cal-plot text{font-size:11px;fill:var(--text2);font-variant-numeric:tabular-nums}
+.cal-plot path{fill:none}
+.cal-plot .cal-axis{stroke:var(--text2);stroke-width:1}
+.cal-plot .cal-grid{stroke:var(--border);stroke-width:.7}
+.cal-plot .cal-guide{stroke:var(--text2);stroke-width:1;stroke-dasharray:3 3}
+.cal-plot .cal-c14{fill:var(--text2);fill-opacity:.35}
+.cal-plot .cal-band{fill:var(--blue);fill-opacity:.35}
+.cal-plot .cal-line{stroke:var(--blue);stroke-width:1.2}
+.cal-plot .cal-all{fill:var(--coral);fill-opacity:.18}
+.cal-plot .cal-95{fill:var(--coral);fill-opacity:.4}
+.cal-plot .cal-68{fill:var(--coral);fill-opacity:.7}
+.cal-plot .cal-bar{stroke:var(--coral);stroke-width:1.4}
+.cal-fig table{border-collapse:collapse;margin:8px 0 6px;font-size:13px;font-variant-numeric:tabular-nums}
+.cal-fig th{padding:2px 14px 2px 0;font-weight:500;color:var(--text2);text-align:left;vertical-align:top;white-space:nowrap}
+.cal-fig td{padding:2px 0}
+.cal-fig td span{display:inline-block;margin-right:14px}
+.cal-fig small{font-size:11px;color:var(--text2)}
+.cal-key{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--coral);opacity:.85}
+.cal-key.k95{opacity:.45}

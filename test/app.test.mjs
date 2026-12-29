@@ -322,6 +322,23 @@ test('exportar fechas: propone la curva, avisa de lo que falta y guarda sin reem
   assert.equal(await win.evaluate(() => activeSecId), 's1')
   assert.deepEqual(errores, [])
 })
+test('ficha de la muestra: la fecha se calibra al escribir, con la curva de su hemisferio', async () => {
+  const d = proyecto(['A sobre B'])
+  d.secciones[0].lat = '-13.16'
+  await poner(d)
+  await win.evaluate(() => openSampleForm('u-A'))
+  assert.equal(await win.locator('#sm-plot svg').count(), 0)
+  await win.locator('#sm-bp').fill('1565'); assert.equal(await win.locator('#sm-plot svg').count(), 0) // falta el error
+  await win.locator('#sm-err').fill('35')
+  await win.locator('#sm-plot svg').waitFor()
+  assert.match(await win.locator('#sm-plot').innerText(), /95,4 %[^]*d\. C\.[^]*Mediana[^]*SHCal20/)
+  assert.doesNotMatch(await win.locator('#sm-plot').innerHTML(), /NaN|undefined/)
+  await win.locator('#sm-bp').fill('-500')
+  await win.waitForFunction(() => /fuera de SHCal20/.test(document.getElementById('sm-plot').innerText))
+  await win.locator('#sm-err').fill('')
+  await win.waitForFunction(() => !document.getElementById('sm-plot').innerHTML)
+  assert.deepEqual(errores, [])
+})
 test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su matriz', async () => {
   const d = proyecto(['A sobre B', 'B sobre C'])
   d.secciones[0].lat = '19.4'; d.secciones[0].lon = '-98.7'

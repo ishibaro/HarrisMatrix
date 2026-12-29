@@ -6,8 +6,8 @@ Actualizado: 29 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| En desarrollo | 0.12.0, en la rama `v0.12.0` |
-| Terminada, sin publicar | 0.11.0, en `main` (incluye desde la 0.7.0) |
+| En desarrollo | 0.13.0, en la rama `v0.13.0` (incluye la 0.12.0) |
+| Terminada, sin publicar | 0.12.0, en su rama; 0.11.0, en `main` (incluye desde la 0.7.0) |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; para macOS 11, la última publicada es la 0.6.2 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -100,7 +100,24 @@ sección o todo el proyecto.
 - [x] Script probado en R 4.5 con rcarbon 1.5.2, y sus datos en un modelo de nimbleCarbon
       0.2.6. Pruebas en el repositorio y página de ayuda.
 - [x] Probado por el autor en Windows, con su R (4.4).
-- [ ] En `main`.
+- [ ] En `main`: pasará con la 0.13.0, por decisión del autor.
+
+## 0.13.0
+
+Plan aprobado el 29 de diciembre de 2026. Cada fecha con su curva, dentro de la app. Con
+esta versión se cierran las funciones: la SPD y lo aorístico quedan para después de la 1.0.
+
+- [x] Curvas IntCal20, SHCal20 y Marine20 incluidas y citadas. Las tres publicaciones tienen
+      licencia CC BY 4.0, que permite el uso comercial si se citan.
+- [x] Cálculo igual al de rcarbon: 120 fechas, con las mismas medianas y rangos.
+- [x] Gráfica en la ficha de la muestra.
+- [ ] El autor da el visto bueno a la gráfica.
+- [ ] Vista Muestras: las fechas de la sección, una debajo de otra y con el mismo eje.
+- [ ] Ficha de la unidad, desde la matriz: su fecha calibrada en pequeño.
+- [ ] Curva por sección, que se puede cambiar en cada muestra, y ΔR. La usa también la
+      exportación a R.
+- [ ] El campo "Cal." no se toca.
+- [ ] Ayuda: leer la gráfica, y que las fechas se pueden analizar con rcarbon.
 
 ## Hoja de ruta hasta la 1.0
 
@@ -112,15 +129,16 @@ dedicarse a darla a conocer. El detalle técnico está en
 | Versión | Contenido |
 |---|---|
 | **0.11.0** | Traer de vuelta lo editado en QGIS (hecho) |
-| **0.12.0** | CSV de fechas para rcarbon y nimbleCarbon |
-| **0.13.0** | Fechas calibradas y SPD por sección, dentro de la app |
+| **0.12.0** | CSV de fechas para rcarbon y nimbleCarbon (hecho) |
+| **0.13.0** | Cada fecha calibrada con su curva, dentro de la app. Última con funciones nuevas |
 | **0.14.0** | Nombre EchM y logo, y correcciones de lo que salga al probar |
 | **0.15.0** | Revisión de seguridad, licencias y datos personales. Sin funciones nuevas |
 | **1.0** | La 0.15.0, probada |
 
 **Después de la 1.0**, lo nuevo entra como una función aparte, integrada con módulos o
 plugins, sin cambiar la aplicación principal. Son ideas, sin fecha: plugin de QGIS (si se
-venden al menos 10 copias), OxCal, captura en campo y plugins de terceros. La lista
+venden al menos 10 copias), SPD y análisis aorístico, incertidumbre visible, persistencia,
+redes y desigualdad (Gini), OxCal, captura en campo y plugins de terceros. La lista
 completa está en [IDEAS.md](IDEAS.md).
 
 ## Problemas conocidos

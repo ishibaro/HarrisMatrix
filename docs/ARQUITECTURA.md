@@ -21,6 +21,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Datos, análisis y deshacer | `js/data.js` |
 | Dibujo | `js/matrix.js`, `js/routing.js`, `js/matrixview.js` |
 | Vistas y formularios | `js/views.js`, `unitsview.js`, `samples.js`, `modals.js`, `position.js`, `uepicker.js` |
+| Fechas calibradas | `js/calibrate.js` (cálculo, sin pantalla), `js/calplot.js` (gráfica), `curves/` (curvas, con su cita) |
 | Mapa | `js/csv.js` (lectura y coordenadas, sin pantalla), `js/maplayers.js` (cuadro y capas), `js/layers/` (un lector por formato) |
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
@@ -67,6 +68,7 @@ usan una carpeta temporal.
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `csv.test.mjs` | Separadores, acentos, números, columnas y filas con errores. La conversión de UTM se compara con valores de PROJ, la librería de QGIS |
 | `capas.test.mjs` | GeoJSON y Shapefile: geometrías, datos y sistemas de coordenadas. KML y GeoPackage se prueban con la app abierta. `datos/` tiene archivos inventados, escritos con GDAL |
+| `calibrar.test.mjs` | La calibración da lo mismo que rcarbon en 120 fechas (`datos/rcarbon.json`), y lo que queda fuera de la curva |
 | `fechas.test.mjs` | Exportar fechas: el orden, sin pares que falten ni sobren, también en 40 matrices al azar; columnas, curva propuesta, y que el script de R sea el mismo en los dos idiomas |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |

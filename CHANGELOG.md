@@ -5,7 +5,17 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
-## [0.12.0] — en desarrollo
+## [0.13.0] — en desarrollo
+
+### Nuevo
+- **Fecha calibrada con su curva**, en la ficha de cada muestra: aparece al escribir la edad y
+  el error, con los rangos del 68,3 y del 95,4 % y la mediana. La curva se propone por la
+  latitud de la sección. El cálculo da lo mismo que rcarbon.
+- IntCal20, SHCal20 y Marine20 van dentro de la app y se citan en los créditos.
+
+---
+
+## [0.12.0] — 2026-12-29
 
 ### Nuevo
 - **Exportar fechas**, en la vista Muestras: guarda las fechas de carbono 14 de una sección

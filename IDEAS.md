@@ -71,11 +71,28 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 - [x] ~~Tabla de restricciones: qué fecha debe ser anterior a cuál, según la matriz~~ (0.12.0)
 - [ ] Script de OxCal a partir de la matriz
 - [ ] Calibrar en la app (IntCal20, SHCal20 y Marine20) (0.13.0)
-- [ ] SPD por sección (0.13.0); después, por sitio o conjunto, con aviso si hay pocas fechas. Hay un
-  script del autor que puede servir de base
 - [ ] Avisar de fechas que contradicen la estratigrafía (residuales o intrusivas)
 - [ ] Leer los resultados de OxCal y nimbleCarbon
 - [ ] Otros calendarios: maya, persa y chino
+- [ ] Mostrar las fechas relativas junto a las calibradas. Para ordenarlas o dibujarlas hace
+  falta un inicio y un fin en años; hoy el campo es texto libre
+
+## Análisis, después de la 1.0
+
+Ideas del autor (29 de diciembre de 2026). Aportará su script, sus artículos y ejemplos de
+cómo presentarlo; se diseña a partir de ellos.
+
+- [ ] SPD por sección, sitio o conjunto. Condición propuesta: al menos 5 secciones y un
+  mínimo de fechas por decidir
+- [ ] Análisis aorístico, también para fechas relativas como la cerámica
+- [ ] Medir la incertidumbre y verla en la gráfica
+- [ ] Persistencia: cuánto dura la ocupación de un lugar, hasta el análisis regional
+- [ ] "Matrices" horizontales: relaciones entre contextos, casas o sitios, no solo entre
+  estratos. Análisis de redes y de conectividad (Circuitscape)
+- [ ] Desigualdad (Gini): guardar medidas por sitio y por área, casa o contexto, además de las
+  secciones. Pide un nivel más en los datos, entre la sección y el sitio, y campos con número
+  y unidad: decidirlo antes de programar cualquiera de estos análisis
+- [ ] QGIS como puente para lo espacial, con el GeoPackage que ya va y vuelve
 
 ## Interfaz
 
