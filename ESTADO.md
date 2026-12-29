@@ -6,8 +6,8 @@ Actualizado: 29 de diciembre de 2026. El detalle de cada versión está en
 | | |
 |---|---|
 | Última versión publicada | 0.6.2 |
-| En desarrollo | 0.11.0, en la rama `v0.11.0` |
-| Terminada, sin publicar | 0.10.0, en `main` (incluye desde la 0.7.0) |
+| En desarrollo | 0.12.0, en la rama `v0.12.0` |
+| Terminada, sin publicar | 0.11.0, en `main` (incluye desde la 0.7.0) |
 | Sistemas | Windows y Mac. Desde la 0.9.0, macOS 12 o posterior; para macOS 11, la última publicada es la 0.6.2 |
 | Formato de archivo | `.harris.json`, esquema 6; 7 si usa "Igual a" |
 
@@ -35,7 +35,7 @@ Actualizado: 29 de diciembre de 2026. El detalle de cada versión está en
 ## Falta para publicar
 
 **Objetivo: antes del 6 de enero de 2027.** Se publica lo que esté en `main`:
-ahora la 0.10.0, o una posterior si se termina a tiempo. La 0.9.0 sigue en su rama.
+ahora la 0.11.0, o una posterior si se termina a tiempo. La 0.9.0 sigue en su rama.
 
 - [ ] Compilar desde `main` con la casilla de Mac marcada, para comprobar que
       arranca con el aislamiento activado en Windows y Mac.
@@ -80,7 +80,22 @@ GeoTIFF queda para una versión posterior.
 
 - [x] Traer de vuelta lo editado en QGIS, con revisión de lo que cambió en los dos lados.
 - [x] Probado con el QGIS del autor (3.44).
-- [ ] Pasarla a `main`.
+- [x] En `main`.
+
+## 0.12.0
+
+Plan aprobado el 29 de diciembre de 2026. En Muestras, un botón "Exportar fechas": esta
+sección o todo el proyecto.
+
+- [ ] `fechas.csv`: muestra, sitio, sección, UdE, edad, error, material y curva.
+- [ ] `orden.csv`: qué muestra debe ser más reciente que cuál, según la matriz, sin pares
+      que sobren. Si la matriz tiene un ciclo, no se exporta el orden y se avisa.
+- [ ] `analisis.R`: carga los dos, calibra con rcarbon y dibuja las fechas y la SPD de
+      cada sección. Deja listos los datos para nimbleCarbon, sin elegir el modelo.
+- [ ] Curva a elegir al exportar: se propone IntCal20 o SHCal20 por la latitud. Marine20,
+      con aviso: necesita la corrección local (ΔR).
+- [ ] Las fechas sin edad o sin error no se exportan, y se dice cuáles son.
+- [ ] Probar el script en R, pruebas en el repositorio y página de ayuda.
 
 ## Hoja de ruta hasta la 1.0
 
@@ -91,7 +106,7 @@ dedicarse a darla a conocer. El detalle técnico está en
 
 | Versión | Contenido |
 |---|---|
-| **0.11.0** | Traer de vuelta lo editado en QGIS |
+| **0.11.0** | Traer de vuelta lo editado en QGIS (hecho) |
 | **0.12.0** | CSV de fechas para rcarbon y nimbleCarbon |
 | **0.13.0** | Fechas calibradas y SPD por sección, dentro de la app |
 | **0.14.0** | Nombre EchM y logo, y correcciones de lo que salga al probar |
