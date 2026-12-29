@@ -48,16 +48,19 @@ function readSHP(b,o={}){
   try{
     for(let p=100,i=0;p+12<=end;i++){
       const len=v.getInt32(p+4)*2,s=p+8,type=v.getInt32(s,true)%10,xy=q=>[v.getFloat64(q,true),v.getFloat64(q+8,true)];
-      if(len<4)throw layerError('bad');
+      const fits=n=>{if(n>len)throw layerError('bad');}; // what a record says it has must be inside it
+      fits(4);
       p=s+len;
       if(![1,3,5,8].includes(type))continue; // no geometry, or 3D surfaces
       const props=row?row(i):[],f=newFeature(featureName(props),props);
-      if(type===1)f.pts.push(at(xy(s+4)));
-      else if(type===8)for(let k=0,n=v.getInt32(s+36,true);k<n;k++)f.pts.push(at(xy(s+40+16*k)));
+      if(type===1){fits(20);f.pts.push(at(xy(s+4)));}
+      else if(type===8){const n=v.getInt32(s+36,true);fits(40+16*n);for(let k=0;k<n;k++)f.pts.push(at(xy(s+40+16*k)));}
       else{
         const np=v.getInt32(s+36,true),n=v.getInt32(s+40,true),q=s+44+4*np,parts=[];
+        fits(44+4*np+16*n);
         for(let k=0;k<np;k++){
           const a=v.getInt32(s+44+4*k,true),z=k+1<np?v.getInt32(s+48+4*k,true):n,l=[];
+          if(a<0||z<a||z>n)throw layerError('bad'); // parts never overlap
           for(let j=a;j<z;j++)l.push(xy(q+16*j));
           if(l.length>1)parts.push(l);
         }

@@ -105,3 +105,11 @@ test('el script de R es el mismo en los dos idiomas, salvo los textos', () => {
     .replace(/"(?:\\.|[^"\\])*"/g, s => /[\s]|^"[^"]*:/.test(s) ? '"…"' : s).replace(/\s*#.*$/gm, '').replace(/^\s*\n/gm, '')
   assert.equal(codigo('en'), codigo('es'))
 })
+test('un nombre que Excel tomaría por fórmula lleva un apóstrofo; los números no cambian', () => {
+  assert.equal(app.run('csvOut([["=1+1","@SUM(A1)","+x","-A1","-5","-12,5",-50,"A=1","S;=1+1","=\\"a\\""]])'), `'=1+1,'@SUM(A1),'+x,'-A1,-5,"-12,5",-50,A=1,S;'=1+1,"'=""a"""\r\n`)
+  const d = conFechas(proyecto(['A sobre B']), ['A', 'B']); d.secciones[0].nombre = '=HYPERLINK("http://x")'
+  const [f, o] = exportar(d).files.map(x => x.text)
+  assert.ok(!/(^|\n)"?=/.test(f + o))
+  const id = l => l.split(':A:')[0]
+  assert.equal(id(f.split('\r\n')[1]), id(o.split('\r\n')[1])) // el mismo id en los dos archivos
+})

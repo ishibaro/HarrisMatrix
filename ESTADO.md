@@ -141,8 +141,11 @@ dedicarse a darla a conocer. El detalle técnico está en
 Decisión del autor (29 de diciembre de 2026): la aplicación ya es la 1.0. Antes de
 publicarla:
 
-- [ ] Revisión de seguridad de todo el código, licencias y datos personales, con lo que salga
-      corregido.
+- [x] Revisión de seguridad de todo el código, licencias y datos personales, con lo que salga
+      corregido. Resultado en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md), "Seguridad".
+- [ ] Decidir si se publica con Electron 43, que deja de recibir correcciones el 5 de enero
+      de 2027, o se sube de versión y se deja fuera macOS 12.
+- [ ] Confirmar la licencia de los datos Munsell (munspace, de David W. Craig).
 - [ ] Changelog, estado, README y ayuda, al día y sin contradicciones.
 - [ ] Nombre EchM en la aplicación, los instaladores, los documentos y la cita. "Matriz de
       Harris" se queda como nombre del método. Al actualizar no se pierde el trabajo

@@ -5,6 +5,32 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ---
 
+## [1.0.0] — en desarrollo
+
+Sin funciones nuevas.
+
+### Seguridad
+Revisión de todo el código, con lo que entró después de la 0.8.0. Ningún fallo permitía
+ejecutar código; estos son los que se corrigieron:
+- Un proyecto preparado con identificadores reservados de JavaScript, o con filas que no son
+  datos, podía estropear la aplicación hasta cerrarla.
+- Si un proyecto no se puede dibujar, vuelve el que estaba abierto.
+- Un KMZ, un Shapefile, un GeoPackage o una matriz de ArchEd con trampa, de pocos KB, podía
+  bloquear la aplicación o agotar la memoria. Ahora se rechazan.
+- `fechas.csv` y `orden.csv`: un nombre que empieza por `=`, `+`, `-` o `@` lleva delante un
+  apóstrofo, para que Excel no lo ejecute como fórmula.
+- La página tiene una política de contenido: solo carga sus archivos y el fondo del mapa. La
+  cámara, el micrófono y la ubicación están denegados.
+- SQLite 3.54.1 (sql.js 1.17.0).
+- Al abrir archivos, el límite es de 300 MB, como en las capas.
+
+### Corregido
+- Un CSV de más de unas 120.000 filas no se abría, y no se avisaba.
+- El SVG exportado ya no lleva restos de los botones de la aplicación.
+- El instalador incluye el texto de la licencia GPL y el de la licencia de sql.js.
+
+---
+
 ## [0.13.0] — en desarrollo
 
 ### Nuevo

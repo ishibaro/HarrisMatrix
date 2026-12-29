@@ -59,7 +59,10 @@ function dateOf(m,s){
   const curve=dateCurve(m,s),marine=curve==='Marine20',dr=marine?parseNum(m.dr):null,de=marine?parseNum(m.dr_err):null;
   return{age:parseNum(m.bp),error:parseNum(m.error),curve,dr:dr||0,drErr:de>0?de:0,noDR:marine&&(dr===null||Number.isNaN(dr))};
 }
-const csvCell=v=>{const s=String(v??'');return /[",\r\n]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+// Excel runs a cell that starts with = + - or @ as a formula, and the names may come from a
+// project of someone else: those get an apostrophe. Also after ";", the separator in Spain
+const noFormula=v=>/^[+-]?\d+([.,]\d+)?$/.test(v)?v:v.replace(/(^|;)(\s*)(?=[=+\-@＝＋－＠])/g,"$1$2'");
+const csvCell=v=>{const s=typeof v==='string'?noFormula(v):String(v??'');return /[",\r\n]|^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
 const csvOut=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
 
 // data: the project. secs: ids of the sections. graphs: section id → {edges, cycle, errors}

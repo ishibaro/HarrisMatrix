@@ -57,7 +57,7 @@ function renderSecciones(){
         </div>
         <div style="font-size:11px;color:var(--text2);margin-top:6px;line-height:1.6">
           ${hasCoords?`<span style="color:var(--ok)">✓</span> ${esc(s.lat)}, ${esc(s.lon)}`:`<span style="color:var(--text3)">${LANG==='es'?'sin coordenadas':'no coordinates'}</span>`}
-          <br>${ueCount} ${t('stat_ues')}${s.notes?` · ${esc(s.notes).substring(0,40)}`:'' }
+          <br>${ueCount} ${t('stat_ues')}${s.notes?` · ${esc(String(s.notes).substring(0,40))}`:'' }
         </div>
       </div>`;
     });

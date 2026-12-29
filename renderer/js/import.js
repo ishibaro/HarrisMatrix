@@ -5,6 +5,7 @@ let impFiles=[];
 // files: [{name, data: Uint8Array}]
 async function openFiles(files){
   if(!files||!files.length)return;
+  const big=files.find(f=>f.big);if(big){customAlert(`${big.name}: ${t('file_big')}`);return;}
   const ext=f=>(/\.([^.]+)$/.exec(f.name)||['',''])[1].toLowerCase();
   if(files.length===1&&ext(files[0])==='gpkg'){await openBack(files[0]);return;}
   if(files.length===1&&!importerFor(ext(files[0]))){await openProjectText(new TextDecoder().decode(files[0].data));return;}

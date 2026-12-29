@@ -274,6 +274,7 @@
     "save_": "Guardar",
     "discard_q": "¿Descartar cambios sin guardar?",
     "dup_name": "Ya existe una UdE con ese nombre en esta sección.",
+    "file_big": "pesa más de 300 MB y no se puede abrir.",
     "invalid_file": "Archivo no válido",
     "new_proj_q": "¿Nuevo proyecto? Se perderá lo no guardado.",
     "rels_s": "rel.",

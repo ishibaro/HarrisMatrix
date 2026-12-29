@@ -70,6 +70,7 @@ usan una carpeta temporal.
 | `capas.test.mjs` | GeoJSON y Shapefile: geometrías, datos y sistemas de coordenadas. KML y GeoPackage se prueban con la app abierta. `datos/` tiene archivos inventados, escritos con GDAL |
 | `calibrar.test.mjs` | La calibración da lo mismo que rcarbon en 120 fechas (`datos/rcarbon.json`), y lo que queda fuera de la curva |
 | `fechas.test.mjs` | Exportar fechas: el orden, sin pares que falten ni sobren, también en 40 matrices al azar; columnas, curva propuesta, y que el script de R sea el mismo en los dos idiomas |
+| `paquete.test.mjs` | SQLite es la copia de la versión de `package.json`, y cada librería lleva su licencia |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
@@ -109,6 +110,37 @@ pantalla. El CSV va aparte, porque antes hay que preguntar las columnas. Un KML 
 descarga nada: sus enlaces e imágenes se ignoran. Un GeoPackage puede tener varias capas:
 el módulo las enumera con `tables` y el proyecto recuerda cuál es en `tabla`. Con un
 `.shp`, `main.js` entrega también los archivos que lo acompañan.
+
+## Seguridad
+
+Revisada el 29 de diciembre de 2026, antes de la 1.0. La regla: **un archivo puede venir de
+cualquiera**, y ninguno debe ejecutar código, leer otros archivos ni conectarse a internet.
+
+- **Proyecto:** `_cleanProject` cambia los identificadores que no son letras, números, `-` o `_`,
+  y los reservados de JavaScript (`__proto__`); quita las filas que no son objetos y los colores
+  raros. Lo usan el archivo, la copia automática y el GeoPackage de vuelta. Todo texto que va a
+  la página pasa por `esc()`.
+- **Lectores:** ninguno se fía de los tamaños que declara el archivo. Hay un límite de 300 MB,
+  también para lo que sale de un KMZ. De un GeoPackage no se leen tablas virtuales ni vistas
+  con `WITH`, que pueden no terminar nunca.
+- **CSV exportado:** un texto que Excel tomaría por fórmula lleva un apóstrofo.
+- **Ventana:** aislada, sin Node, con política de contenido en `index.html` y sin permisos de
+  cámara, micrófono ni ubicación. `main.js` bloquea toda conexión salvo el fondo del mapa.
+
+**Lo que queda, sabido:**
+
+- La política de contenido permite `'unsafe-inline'`, porque los botones usan `onclick`. Si un día
+  se escapa un texto sin `esc()`, no lo frenaría. Quitarlo pide cambiar todos los botones.
+- Un GeoPackage o un proyecto enorme y mal intencionado todavía puede dejar la app trabada un
+  rato. No se pierde nada: la copia automática está guardada.
+- `npm audit` avisa de fallos en electron-builder y en sus dependencias. Son herramientas para
+  compilar: no van en la aplicación.
+- Los instaladores no están firmados.
+- Un proyecto con capas guarda la ruta de cada archivo, que suele llevar el nombre de usuario
+  de Windows. Quien reciba el proyecto lo verá.
+
+Para actualizar SQLite: cambiar la versión de `sql.js` en `package.json`, `npm install` y copiar
+`node_modules/sql.js/dist/sql-wasm-inline.js` a `renderer/vendor/`. Una prueba compara los dos.
 
 ## Rendimiento y memoria
 

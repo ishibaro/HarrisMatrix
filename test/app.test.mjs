@@ -245,6 +245,41 @@ test('un archivo manipulado no ejecuta código en ninguna vista', { timeout: 120
   assert.equal(await win.evaluate(() => document.querySelectorAll('img[src="x"]').length), 0)
   await win.evaluate(() => setPref('style', 'estratos'))
 })
+test('un archivo con ids reservados o filas que no son objetos no estropea la app', async () => {
+  const d = proyecto(['A sobre B', 'B sobre C'])
+  d.secciones[0].id = '__proto__'; d.unidades.forEach(u => { u.seccion_id = '__proto__' }); d.unidades[0].id = 'constructor'; d.relaciones[0].ue1_id = 'constructor'
+  d.unidades.push(null, 7, 'x', []); d.relaciones.push(null); d.muestras = [null, { ue_id: 'u-B' }]; delete d.unidades[1].nombre
+  await poner(d)
+  for (const tab of ['secciones', 'unidades', 'muestras', 'relmat', 'diagnostico']) await win.evaluate(v => switchTab(v), tab)
+  assert.deepEqual(await cuenta(), [1, 3, 2])
+  assert.deepEqual(await win.evaluate(() => [[][0] === undefined, ({}).k === undefined, analyze().numPhases, !!DB.muestras[0].id]), [true, true, 3, true])
+  assert.deepEqual(errores, [])
+})
+test('un archivo que no se puede dibujar no reemplaza el proyecto abierto', async () => {
+  await poner(proyecto(['A sobre B']))
+  const n = 30000, d = proyecto(Array.from({ length: n }, (_, i) => `${i} sobre ${i + 1}`)) // más niveles de los que caben en el cálculo
+  win.evaluate(t => { openProjectText(t) }, JSON.stringify(d))
+  await win.locator('#cc-ok').click()
+  await win.locator('#ca-ok').click({ timeout: 60000 })
+  assert.deepEqual(await cuenta(), [1, 2, 1])
+  assert.deepEqual(await win.evaluate(() => _undoHist.length), 1)
+})
+test('la página solo puede cargar sus archivos y el fondo del mapa, y no tiene cámara, micrófono ni ubicación', async () => {
+  const r = await win.evaluate(async () => {
+    const no = []; document.addEventListener('securitypolicyviolation', e => no.push(e.effectiveDirective))
+    const pide = f => f().then(() => 'sí', () => 'no')
+    const i = new Image(); i.src = 'https://example.com/x.png'
+    const f = document.createElement('iframe'); f.src = 'data:text/html,x'; document.body.append(f)
+    const s = document.createElement('script'); s.src = 'https://example.com/x.js'; document.body.append(s)
+    const red = await pide(() => fetch('https://example.com/')), propio = await pide(() => fetch('lang/es.json'))
+    const camara = await pide(() => navigator.mediaDevices.getUserMedia({ audio: true }))
+    const permiso = (await navigator.permissions.query({ name: 'geolocation' })).state
+    await new Promise(r => setTimeout(r, 200)); f.remove(); s.remove()
+    return { red, propio, camara, permiso, no: [...new Set(no)].sort() }
+  })
+  assert.deepEqual(r, { red: 'no', propio: 'sí', camara: 'no', permiso: 'denied', no: ['connect-src', 'frame-src', 'img-src', 'script-src-elem'] })
+  errores = []
+})
 test('un archivo de una versión futura, o que no es un proyecto, no reemplaza el actual', async () => {
   await poner(proyecto(['A sobre B']))
   for (const x of ['{"version":99,"secciones":[],"unidades":[]}', '{"a":1}', 'nada']) {
@@ -365,9 +400,10 @@ test('gráfica de la sección, curva de cada muestra y ficha de la unidad', asyn
   await win.evaluate(() => { closeModal2(); openSecForm('s1') })
   await win.locator('#s-cur').selectOption('SHCal20'); await win.evaluate(() => saveSec('s1'))
   assert.equal(await win.evaluate(() => dateCurve(muestraById('m1'), secById('s1'))), 'SHCal20')
-  await win.evaluate(() => { setSamplesView('table'); switchTab('relmat'); selectUE('u-B') })
+  await win.evaluate(() => { setSamplesView('table'); switchTab('relmat'); openUEPopup('u-B') }) // al lado de la matriz o, si la ventana es estrecha, en un cuadro
   await win.locator('.cal-mini svg').first().waitFor()
   assert.match(await win.locator('.cal-mini').first().innerText(), /95,4 %/)
+  await win.evaluate(() => closeModal())
   assert.deepEqual(errores, [])
 })
 test('mapa: el punto muestra la columna de su sección, y al pulsarla se abre su matriz', async () => {
@@ -466,6 +502,10 @@ test('capas GeoJSON, KML y KMZ: se dibujan, se recuerdan y no ejecutan nada', as
   await win.waitForFunction(() => layerGroup?.getLayers().length === 9)
   for (const k of [6, 7, 8]) { await win.evaluate(k => layerGroup.getLayers()[k].openPopup(), k); await win.locator('.map-attr b').first().waitFor() }
 
+  // un KMZ pequeño que al abrirse ocuparía más de 300 MB
+  fs.writeFileSync(path.join(tmp, 'e.kmz'), kmz(Buffer.alloc(301 * 1024 * 1024, 32))); await responder([path.join(tmp, 'e.kmz')])
+  await win.locator('.map-bar button').first().click()
+  assert.match(await win.locator('#ca-msg').innerText(), /300 MB/); await win.keyboard.press('Escape')
   // uno dañado no se añade; uno que se daña después, avisa
   fs.writeFileSync(path.join(tmp, 'd.kml'), '<kml><Placemark>'); await responder([path.join(tmp, 'd.kml')])
   await win.locator('.map-bar button').first().click()
@@ -521,6 +561,19 @@ test('capas GeoPackage y Shapefile: elegir entre varias, recordarlas y corregir 
   await win.waitForFunction(() => document.querySelectorAll('.map-layers .bad').length === 1)
   assert.deepEqual(await win.evaluate(() => [DB.capas[1].tabla, layerData.get(DB.capas[1].id).feats[0].name]), ['caminos', 'Calzada'])
   assert.deepEqual(errores, [])
+})
+test('GeoPackage con trampa: una vista sin fin o una tabla virtual no se leen; una vista normal, sí', async () => {
+  const r = await win.evaluate(async () => {
+    const S = await getSQL(), prueba = async sql => {
+      const db = new S.Database()
+      db.run("CREATE TABLE gpkg_contents(table_name,data_type,identifier);CREATE TABLE gpkg_geometry_columns(table_name,column_name,geometry_type_name,srs_id);CREATE TABLE gpkg_spatial_ref_sys(srs_id,srs_name,organization,organization_coordsys_id);INSERT INTO gpkg_contents VALUES('x','features','x');INSERT INTO gpkg_geometry_columns VALUES('x','geom','POINT',4326);INSERT INTO gpkg_spatial_ref_sys VALUES(4326,'w','EPSG',4326);CREATE TABLE y(geom,nombre)")
+      db.run('INSERT INTO y VALUES(?,?)', [gpkgPoint(-98.7, 19.4, 4326), 'uno']); db.run(sql)
+      const b = db.export(); db.close()
+      try { return [(await gpkgTables(b))[0].count, (await readGPKG(b, { table: 'x' })).length] } catch (e) { return e.why }
+    }
+    return [await prueba('CREATE VIEW x AS SELECT * FROM y'), await prueba('CREATE VIEW x AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n) SELECT i AS geom FROM n'), await prueba('CREATE VIRTUAL TABLE x USING fts3(geom)')]
+  })
+  assert.deepEqual(r, [[1, 1], 'bad', 'bad'])
 })
 test('ayuda: "?" abre la página de la vista, el buscador lleva al apartado y los dibujos no tocan el proyecto', async () => {
   await poner(proyecto(['A sobre B', 'B sobre C', 'A sobre C']))

@@ -63,7 +63,7 @@ function munsellSuggestions(input){
 function nrm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'')}
 
 // Relation type map — "Anterior a" is INVERTED before analysis
-const REL_MAP={sobre:'sobre',corta:'sobre',encima:'sobre',interfaz:'sobre',contemporanea:'contemp',correlacion:'contemp',iguala:'equal',sincontacto:'nocontact','anteriora':'sobre_inv'};
+const REL_MAP={__proto__:null,sobre:'sobre',corta:'sobre',encima:'sobre',interfaz:'sobre',contemporanea:'contemp',correlacion:'contemp',iguala:'equal',sincontacto:'nocontact','anteriora':'sobre_inv'};
 
 // ── Analyze ────────────────────────────────────────────────
 function analyze(){

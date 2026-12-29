@@ -14,7 +14,7 @@ function cleanLayers(list){
   const s=(v,n=300)=>typeof v==='string'?v.slice(0,n):'';
   return(Array.isArray(list)?list:[]).filter(l=>l&&(l.tipo==='csv'||MODULES.layer.some(m=>m.id===l.tipo))).slice(0,50).map(l=>{
     const c=l.columnas||{},zona=Math.trunc(+c.zona);
-    return{id:/^[\w-]{1,64}$/.test(l.id)?l.id:uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:l.tipo,...l.tabla&&{tabla:s(l.tabla)},color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
+    return{id:okId(l.id)?String(l.id):uuid(),nombre:s(l.nombre),ruta:s(l.ruta,2000),tipo:l.tipo,...l.tabla&&{tabla:s(l.tabla)},color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:LAYER_COLORS[0],visible:l.visible!==false,
       ...l.tipo==='csv'&&{columnas:{utm:c.utm===true,a:s(c.a),b:s(c.b),nombre:s(c.nombre),notas:s(c.notas),zona:zona>=1&&zona<=60?zona:0,sur:c.sur===true}}};
   });
 }

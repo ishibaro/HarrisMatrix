@@ -61,3 +61,8 @@ test('al importar se crea una sección nueva, y los nombres repetidos se disting
   assert.equal(r.rel.filter(x => x === 'Igual a').length, 4)
   assert.equal(r.rel.filter(x => x === 'Contemporánea').length, 2)
 })
+test('.lst con líneas larguísimas de espacios: no se atasca', () => {
+  const hueco = ' '.repeat(200000), t = performance.now()
+  assert.equal(leer(new TextEncoder().encode(`t\n\n\nName\nA  n${hueco}x\n  above: B${hueco}x\n${hueco}x\n`), 'lst').units.length > 1, true)
+  assert.ok(performance.now() - t < 2000)
+})

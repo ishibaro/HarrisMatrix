@@ -9,12 +9,19 @@ async function openGPKG(bytes){
   try{db.exec('SELECT 1 FROM gpkg_contents LIMIT 1');}catch(e){db.close();throw layerError('bad');}
   return db;
 }
+// A layer is a normal table, or a view. Not a virtual table, which runs parts of SQLite that
+// the app does not need, nor a view with WITH, which can go on for ever.
+function checkTable(db,name){
+  const all=db.exec('SELECT type,name,sql FROM sqlite_master')[0]?.values||[],x=all.find(r=>(r[0]==='table'||r[0]==='view')&&r[1]===name);
+  if(!x)throw layerError('table',name||'?');
+  if(x[0]==='table'?/^\s*CREATE\s+VIRTUAL/i.test(x[2]):all.some(r=>r[0]==='view'&&/\bWITH\b/i.test(r[2])))throw layerError('bad');
+}
 const sqlName=n=>'"'+String(n).replace(/"/g,'""')+'"';
 async function gpkgTables(bytes){
   const db=await openGPKG(bytes);
   try{
     return(db.exec("SELECT c.table_name,c.identifier,g.geometry_type_name FROM gpkg_contents c JOIN gpkg_geometry_columns g ON g.table_name=c.table_name WHERE c.data_type='features' ORDER BY c.rowid")[0]?.values||[])
-      .map(([table,name,type])=>({table,name:name||table,kinds:/POLYGON/i.test(type)?['areas']:/LINESTRING/i.test(type)?['lines']:/POINT/i.test(type)?['pts']:['areas','lines','pts'],count:db.exec(`SELECT count(*) FROM ${sqlName(table)}`)[0].values[0][0]}));
+      .map(([table,name,type])=>(checkTable(db,table),{table,name:name||table,kinds:/POLYGON/i.test(type)?['areas']:/LINESTRING/i.test(type)?['lines']:/POINT/i.test(type)?['pts']:['areas','lines','pts'],count:db.exec(`SELECT count(*) FROM ${sqlName(table)}`)[0].values[0][0]}));
   }catch(e){throw layerError('bad');}finally{db.close();}
 }
 function wkbInto(f,b,start,at){
@@ -40,6 +47,7 @@ async function readGPKG(bytes,o={}){
   try{
     const g=db.exec('SELECT g.column_name,s.organization,s.organization_coordsys_id,s.srs_name FROM gpkg_geometry_columns g LEFT JOIN gpkg_spatial_ref_sys s ON s.srs_id=g.srs_id WHERE g.table_name=?',[o.table||''])[0]?.values[0];
     if(!g)throw layerError('table',o.table||'?');
+    checkTable(db,o.table);
     const[col,org,code,srs]=g;
     if(code>0&&!/^epsg$/i.test(org||''))throw layerError('crs',srs||org);
     const at=crsReader(code>0?code:0),out=[];

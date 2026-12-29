@@ -89,6 +89,7 @@ function readArchEdHM(bytes){
   map.forEach(o=>{
     if(!o||o.type!=='HMCRelation')return;
     if(!at.has(o.a)||!at.has(o.b))throw new ArchEdError('relation');
+    if(above.length+at.get(o.a).length*at.get(o.b).length>1e6)throw new ArchEdError('count'); // two huge composites in a small file
     at.get(o.a).forEach(i=>at.get(o.b).forEach(j=>above.push([i,j])));
   });
   map.forEach(o=>{if(o&&o.type==='HMCConRelation')contemp.push(o.members.map(m=>{if(!at.has(m))throw new ArchEdError('contemporary');return at.get(m)[0];}));});
@@ -103,11 +104,11 @@ function readLST(bytes){
   try{txt=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(e){txt=new TextDecoder('windows-1252').decode(bytes);}
   const lines=txt.replace(/^\uFEFF/,'').split(/\r\n|\r|\n/);
   let k=lines.findIndex(l=>/^\s*name\s*$/i.test(l));k=k<0?3:k+1;
-  const raw=[],KEY=/^\s+(above|below|contemporary with|contemporary|equal to|equal)\s*:\s*(.*)$/i,OTHER=/^\s+[^:,]+:(?!:)(\s|$)/;
+  const raw=[],KEY=/^\s+(above|below|contemporary with|contemporary|equal to|equal)\s*:\s*(.*)$/i,OTHER=/^\s+[^\s:,][^:,]*:(?!:)(\s|$)/;
   let u=null,key='';
   for(;k<lines.length;k++){
     if(/^\*{5}/.test(lines[k]))break; // ArchEd's .txt ends with statistics
-    const l=lines[k].replace(/[\u001a\s]+$/,'');if(!l)continue;
+    const l=lines[k].replace(/\u001a/g,'').trimEnd();if(!l)continue;
     if(!/^\s/.test(l)){const m=/^(.*?)(?:\s{2,}|\t+)(.*)$/.exec(l);u={name:(m?m[1]:l).trim(),note:m?m[2].trim():'',above:'',below:'',contemporary:'',equal:''};raw.push(u);key='';continue;}
     if(!u)continue;
     const m=KEY.exec(l);

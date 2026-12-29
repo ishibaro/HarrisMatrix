@@ -202,7 +202,7 @@ function save(){
   catch(e){console.error('Autosave',e);if(!saveWarned){saveWarned=true;customAlert(t('autosave_err'));}} // the copy kept between sessions is full
 }
 function loadDB(){
-  try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];DB.capas=cleanLayers(d.capas);activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
+  try{const r=localStorage.getItem('harris-db-v5');if(r){const d=JSON.parse(r);_cleanProject(d);DB.proyecto=d.proyecto||DB.proyecto;DB.secciones=d.secciones||[];DB.unidades=d.unidades||[];DB.muestras=d.muestras||[];DB.relaciones=d.relaciones||[];DB.capas=cleanLayers(d.capas);activeSecId=d._activeSecId||DB.secciones[0]?.id||null;return true;}}catch(e){}return false;
 }
 async function exportProject(){
   const out={format:'harris-matrix',version:DB.relaciones.some(r=>r.tipo==='Igual a')?SCHEMA_VERSION:6,exported:new Date().toISOString(),...DB};
@@ -216,7 +216,8 @@ async function exportProject(){
 }
 async function importProject(){
   if(window.electronAPI){
-    await openFiles(await window.electronAPI.openFile());
+    try{await openFiles(await window.electronAPI.openFile());}
+    catch(e){console.error('Open',e);customAlert(t('invalid_file')+': '+e.message);}
   }else{document.getElementById('file-input').click();}
 }
 // Opening a file or an example replaces the current project: ask first.
@@ -229,25 +230,38 @@ async function confirmReplace(name){
   finally{replacing=false;}
 }
 async function openProjectText(text){
+  let was=null;
   try{
     const d=JSON.parse(text);_checkProject(d);
     if(!await confirmReplace(d.proyecto&&d.proyecto.nombre))return;
+    was={db:{...DB},sec:activeSecId,hist:_undoHist,at:_undoIdx,home:appState==='home'};
     _loadProjectData(d);leaveHome();render();
-  }catch(e){customAlert(t('invalid_file')+': '+e.message);}
+  }catch(e){
+    if(was){ // it could not be shown: the project that was open comes back
+      Object.assign(DB,was.db);activeSecId=was.sec;_undoHist=was.hist;_undoIdx=was.at;layerData.clear();
+      if(was.home)goHome();else render();
+    }
+    customAlert(t('invalid_file')+': '+e.message);
+  }
 }
 function _checkProject(d){
   if(!d||![d.secciones,d.localizaciones,d.unidades].some(Array.isArray))throw new Error(LANG==='es'?'no es un proyecto de esta aplicación':'not a project of this app');
   if(d.version>SCHEMA_VERSION)throw new Error(LANG==='es'?`archivo de una versión más nueva (${d.version}); actualiza la aplicación`:`file from a newer version (${d.version}); please update the app`);
 }
 // A project file may come from anyone, and its ids and colours are written into the
-// page as they are: ids with other characters are replaced and odd colours dropped.
+// page as they are: ids with other characters are replaced and odd colours dropped. So are
+// ids such as "__proto__", which every object already has, and rows that are not objects.
+const okId=v=>/^[\w-]{1,64}$/.test(v)&&!(v in {});
 function _cleanProject(d){
-  const ok=/^[\w-]{1,64}$/,ren=new Map(),fix=v=>{
-    if(v==null||v==='')return v;v=String(v);if(ok.test(v))return v;
+  const LISTS=['secciones','localizaciones','unidades','muestras','relaciones'];
+  LISTS.forEach(k=>{if(k in d)d[k]=Array.isArray(d[k])?d[k].filter(o=>o&&typeof o==='object'&&!Array.isArray(o)):undefined;});
+  if(d.proyecto&&(typeof d.proyecto!=='object'||Array.isArray(d.proyecto)))d.proyecto=undefined;
+  LISTS.forEach(k=>d[k]?.forEach(o=>{if(o.id==null||o.id==='')o.id=uuid();if(k!=='muestras'&&k!=='relaciones')o.nombre=String(o.nombre??'');}));
+  const ren=new Map(),fix=v=>{
+    if(v==null||v==='')return v;v=String(v);if(okId(v))return v;
     if(!ren.has(v))ren.set(v,uuid());return ren.get(v);};
   const KEYS=['id','proyecto_id','seccion_id','localizacion_id','ue_id','ue1_id','ue2_id','pos_a','pos_b'];
-  [[d.proyecto||{}],d.secciones,d.localizaciones,d.unidades,d.muestras,d.relaciones].forEach(l=>Array.isArray(l)&&l.forEach(o=>{
-    if(!o||typeof o!=='object')return;
+  [[d.proyecto||{}],...LISTS.map(k=>d[k]||[])].forEach(l=>l.forEach(o=>{
     KEYS.forEach(k=>{if(k in o)o[k]=fix(o[k]);});
     if('color' in o&&!/^#[0-9a-f]{3,8}$/i.test(o.color))o.color='';
     ['nombre','etiqueta','descripcion','munsell','munsell_nombre','composicion','inclusiones','notes','lat','lon'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='string')o[k]=String(o[k]);});

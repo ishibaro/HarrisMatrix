@@ -49,6 +49,7 @@ async function readBack(bytes){
     let original=null;
     if(has.has('echm_original'))try{original=JSON.parse(db.exec('SELECT datos FROM echm_original')[0].values[0][0]);}catch(e){console.error('Original',e);}
     if(original&&!Object.keys(BACK).every(k=>k==='proyecto'?original[k]:Array.isArray(original[k])))original=null;
+    if(original)_cleanProject(original); // the file may come from anyone
     // a section moved on the map: its coordinates, unless they were also typed in the table
     const pts=new Map();let stray=0;
     if(has.has('puntos'))rows('puntos').forEach(r=>{

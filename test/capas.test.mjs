@@ -73,3 +73,15 @@ test('Shapefile: nombres de sistema de coordenadas de QGIS y de ArcGIS', () => {
   assert.equal(c('PROJCS["WGS_1984_Web_Mercator_Auxiliary_Sphere",GEOGCS["GCS_WGS_1984"]]'), 3857)
   assert.equal(c('PROJCS["MEXICO_ITRF_2008_LCC",GEOGCS["GCS_ITRF_2008"]]'), 'crs')
 })
+test('Shapefile con trampa: un archivo pequeño que dice tener millones de puntos se rechaza', () => {
+  const np = 4000, n = 4000, b = Buffer.alloc(152 + 4 * np + 16 * n)
+  b.writeInt32BE(9994, 0); b.writeInt32BE(b.length / 2, 24); b.writeInt32BE((b.length - 108) / 2, 104)
+  b.writeInt32LE(3, 108); b.writeInt32LE(np, 144); b.writeInt32LE(n, 148)
+  for (let k = 0; k < np; k++) b.writeInt32LE(k % 2 ? n : 0, 152 + 4 * k) // las partes se repiten
+  const falla = x => { try { app.run('readSHP(__a[0])', new Uint8Array(x)) } catch (e) { return e.why } }
+  assert.equal(falla(b), 'bad')
+  for (let k = 0; k < np; k++) b.writeInt32LE(0, 152 + 4 * k)
+  assert.equal(falla(b), undefined) // partes vacías: raro, pero cabe
+  b.writeInt32BE(30, 104)
+  assert.equal(falla(b), 'bad') // el registro dice medir menos de lo que contiene
+})

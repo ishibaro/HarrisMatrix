@@ -200,7 +200,7 @@ ipcMain.handle('dialog:open', async (_, kind) => {
     keepLayer(f)
     return [{ name: path.basename(f), path: f, ...readLayerFile(f) }]
   }
-  return result.filePaths.map(f => ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)), wal: hasWal(f) }))
+  return result.filePaths.map(f => fs.statSync(f).size > LAYER_MAX ? { name: path.basename(f), big: true } : ({ name: path.basename(f), data: new Uint8Array(fs.readFileSync(f)), wal: hasWal(f) }))
 })
 
 ipcMain.handle('dialog:save', async (_, data, defaultName) => {
@@ -252,7 +252,7 @@ ipcMain.handle('dialog:saveDates', async (_, files, name) => {
   if (!mainWindow || !Array.isArray(files) || !files.every(f => DATE_FILES.includes(f.name) && typeof f.text === 'string')) return null
   const result = await dialog.showOpenDialog(mainWindow, { defaultPath: startDir(), properties: ['openDirectory', 'createDirectory'] })
   if (result.canceled || !result.filePaths.length) return null
-  const base = path.join(result.filePaths[0], path.basename(String(name)).slice(0, 100))
+  const base = path.join(result.filePaths[0], String(name).replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 100) || 'fechas')
   let dir = base
   for (let n = 2; fs.existsSync(dir); n++) dir = `${base}_${n}`
   fs.mkdirSync(dir)
@@ -262,7 +262,7 @@ ipcMain.handle('dialog:saveDates', async (_, files, name) => {
 })
 
 ipcMain.on('menu:setlang', (_, lang) => {
-  currentLang = lang
+  currentLang = Object.hasOwn(L, lang) ? lang : 'es'
   buildMenu()
 })
 
@@ -288,6 +288,9 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) => {
     cb({ cancel: !/^https:\/\/[abc]\.tile\.openstreetmap\.org\//.test(d.url) })
   })
+  // Camera, microphone, location, notifications…: the app uses none of them
+  session.defaultSession.setPermissionRequestHandler((_, what, cb) => cb(false))
+  session.defaultSession.setPermissionCheckHandler(() => false)
   // SVG, PNG and GeoJSON are saved as downloads: same folder as the rest
   session.defaultSession.on('will-download', (_, item) => {
     item.setSaveDialogOptions({ defaultPath: path.join(startDir(), item.getFilename()) })

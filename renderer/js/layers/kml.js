@@ -1,6 +1,16 @@
 // ── Layers of the map: KML, and KMZ, which is a KML in a zip ──
 // Only what is drawn in the file itself: links to other files or to the internet are not
 // followed. KML is always in WGS 84. Its colours are not used: each layer has its own.
+const KML_MAX=300*1024*1024; // a small file can hold gigabytes of zeros
+async function inflate(data){
+  const r=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let n=0;
+  for(;;){
+    const{done,value}=await r.read();if(done)break;
+    n+=value.length;if(n>KML_MAX){r.cancel().catch(()=>{});throw layerError('big');}
+    parts.push(value);
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
 async function kmlFromZip(b){
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength);let end=b.length-22;
   while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--;
@@ -16,10 +26,10 @@ async function kmlFromZip(b){
   const p=found.pos+30+v.getUint16(found.pos+26,true)+v.getUint16(found.pos+28,true),data=b.subarray(p,p+found.size);
   if(found.how===0)return data;
   if(found.how!==8)throw layerError('bad');
-  return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return inflate(data);
 }
 async function readKML(bytes){
-  if(bytes[0]===0x50&&bytes[1]===0x4B)try{bytes=await kmlFromZip(bytes);}catch(e){throw layerError('bad');}
+  if(bytes[0]===0x50&&bytes[1]===0x4B)try{bytes=await kmlFromZip(bytes);}catch(e){throw e.why?e:layerError('bad');}
   const doc=new DOMParser().parseFromString(csvText(bytes).replace(/^\uFEFF/,''),'text/xml');
   if(doc.querySelector('parsererror')||doc.documentElement.localName!=='kml')throw layerError('bad');
   const all=(e,n)=>[...e.getElementsByTagNameNS('*',n)],kid=(e,n)=>[...e.children].find(c=>c.localName===n)?.textContent.trim()||'';

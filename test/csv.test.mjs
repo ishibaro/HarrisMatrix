@@ -49,3 +49,6 @@ test('las filas que no se pueden leer se apartan con su motivo', () => {
   const u = puntos('n,e,n\nA,486017.288,2148644.893\nB,2148644,486017', { utm: true, name: 0, a: 2, b: 1, zone: 14, south: false })
   assert.deepEqual([u.points[0].lat, u.points[0].lon, u.bad[0].why], [19.4321, -99.1332, 'utm'])
 })
+test('un CSV de 200.000 filas se lee', () => {
+  assert.equal(app.run('parseCSV(__a[0]).rows.length', 'n,lat,lon\n' + 'a,1,2\n'.repeat(200000)), 200000)
+})

@@ -255,7 +255,7 @@ function buildMatrixSVG(an,opts={}){
     const q=pos.get(n);if(!q)return;
     const cu=members(n).map(ueById).find(u=>u&&u.color),fillColor=(colors&&cu)?cu.color:dFill;
     const isC=isCorteType(typeOf[n]||'');
-    const click=opts.static?'':`onclick="openUEPopup('${n}')" style="cursor:pointer"`;
+    const click=opts.static||transparent?'':`onclick="openUEPopup('${n}')" style="cursor:pointer"`;
     const own=fillColor!==dFill,far=!transparent&&!opts.static;
     const hi=!!(opts.highlight&&members(n).some(m=>opts.highlight.has(m)));
     const kind=shapeOf(typeOf[n]),ink=own?inkOn(fillColor,isC?CCink:undefined):isC?CC:dText;

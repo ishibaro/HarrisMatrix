@@ -15,7 +15,8 @@
   "devDependencies": {
     "electron": "^43.10.1",
     "electron-builder": "^26.18.0",
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "sql.js": "1.17.0"
   },
   "build": {
     "appId": "com.iro.harris-matrix",
@@ -30,6 +31,9 @@
       "main.js",
       "renderer/**",
       "preload.js"
+    ],
+    "extraResources": [
+      "LICENSE"
     ],
     "mac": {
       "category": "public.app-category.education",
@@ -70,8 +74,5 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
-  },
-  "dependencies": {
-    "sql.js": "^1.15.0"
   }
 }

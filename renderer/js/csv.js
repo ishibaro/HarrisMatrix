@@ -30,7 +30,7 @@ function parseCSV(text){
   }
   if(cell||row.length)endRow();
   if(!rows.length)return{head:[],rows:[],from:1};
-  const width=Math.max(...rows.map(r=>r.length)),col=i=>`${LANG==='es'?'Columna':'Column'} ${i+1}`;
+  const width=rows.reduce((m,r)=>Math.max(m,r.length),0),col=i=>`${LANG==='es'?'Columna':'Column'} ${i+1}`;
   // without a line of titles, the first one already has the coordinates
   const bare=rows[0].filter(c=>csvNum(c)!==null).length>=2,first=bare?[]:rows.shift();
   return{head:Array.from({length:width},(_,i)=>first[i]||col(i)),rows,from:bare?1:2};
