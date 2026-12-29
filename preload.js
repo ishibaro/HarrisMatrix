@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveFile: (data, name)   => ipcRenderer.invoke('dialog:save', data, name),
   chooseBinary: (name)     => ipcRenderer.invoke('dialog:chooseBinary', name),
   writeBinary: (bytes)     => ipcRenderer.invoke('file:writeBinary', bytes),
+  saveDates: (files, name) => ipcRenderer.invoke('dialog:saveDates', files, name),
   // Menu sync
   setLang:  (lang)         => ipcRenderer.send('menu:setlang', lang),
   // Receive menu actions (new, open, save, undo, redo)

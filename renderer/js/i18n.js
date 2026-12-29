@@ -59,7 +59,7 @@ function t(k, ...args) {
 function tParam(k, ...args) {
   let s = LANG_DICT.strings ? LANG_DICT.strings[k] : undefined;
   if (s === undefined) return k;
-  args.forEach((a, i) => { s = s.replace(`{${i}}`, a); });
+  args.forEach((a, i) => { s = s.replace(`{${i}}`, () => a); });
   return s;
 }
 // del_ue_q(name, relCount) and del_sec_q(name, ueCount) — conditional templates

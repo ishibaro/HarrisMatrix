@@ -23,6 +23,7 @@ Actualizado: 29 de diciembre de 2026. El detalle de cada versión está en
 - Relaciones: sobre, corta, contemporánea, igual a, sin contacto y anterior a.
 - Importación desde ArchEd (`.hm`, `.lst` y `.txt`), BASP Harris y Stratify (`.lst`).
 - Exportación a SVG, PNG, GeoJSON y GeoPackage.
+- Exportación de fechas y su orden estratigráfico para rcarbon y nimbleCarbon.
 - Dos ejemplos incluidos, que se eligen en "Abrir ejemplos".
 - Mapa de secciones; cada punto muestra su columna y abre su matriz.
 - Capas propias en el mapa (GeoJSON, KML, KMZ, GeoPackage, Shapefile y CSV).
@@ -87,15 +88,19 @@ GeoTIFF queda para una versión posterior.
 Plan aprobado el 29 de diciembre de 2026. En Muestras, un botón "Exportar fechas": esta
 sección o todo el proyecto.
 
-- [ ] `fechas.csv`: muestra, sitio, sección, UdE, edad, error, material y curva.
-- [ ] `orden.csv`: qué muestra debe ser más reciente que cuál, según la matriz, sin pares
+- [x] `fechas.csv`: id, muestra, sitio, sección, UdE, edad, error, material y curva. El `id`
+      (sección:UdE:muestra) se añadió porque un código puede repetirse en dos unidades.
+- [x] `orden.csv`: qué muestra debe ser más reciente que cuál, según la matriz, sin pares
       que sobren. Si la matriz tiene un ciclo, no se exporta el orden y se avisa.
-- [ ] `analisis.R`: carga los dos, calibra con rcarbon y dibuja las fechas y la SPD de
+- [x] `analisis.R`: carga los dos, calibra con rcarbon y dibuja las fechas y la SPD de
       cada sección. Deja listos los datos para nimbleCarbon, sin elegir el modelo.
-- [ ] Curva a elegir al exportar: se propone IntCal20 o SHCal20 por la latitud. Marine20,
+- [x] Curva a elegir al exportar: se propone IntCal20 o SHCal20 por la latitud. Marine20,
       con aviso: necesita la corrección local (ΔR).
-- [ ] Las fechas sin edad o sin error no se exportan, y se dice cuáles son.
-- [ ] Probar el script en R, pruebas en el repositorio y página de ayuda.
+- [x] Las fechas sin edad o sin error no se exportan, y se dice cuáles son.
+- [x] Script probado en R 4.5 con rcarbon 1.5.2, y sus datos en un modelo de nimbleCarbon
+      0.2.6. Pruebas en el repositorio y página de ayuda.
+- [ ] Probado por el autor en Windows, con su R.
+- [ ] En `main`.
 
 ## Hoja de ruta hasta la 1.0
 

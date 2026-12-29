@@ -7,6 +7,18 @@ Licencia: GNU General Public License v3 — https://www.gnu.org/licenses/
 
 ## [0.12.0] — en desarrollo
 
+### Nuevo
+- **Exportar fechas**, en la vista Muestras: guarda las fechas de carbono 14 de una sección
+  o de todo el proyecto en `fechas.csv`, y en `orden.csv` qué muestra debe ser más reciente
+  que cuál, según la matriz y sin pares que sobren. Con su página de ayuda.
+- `analisis.R` lee los dos archivos, calibra con rcarbon, dibuja las fechas y la SPD de cada
+  sección y deja los datos listos para nimbleCarbon. No elige el modelo.
+- La curva se propone por la latitud (IntCal20 o SHCal20). Con Marine20 se avisa de que
+  hace falta la corrección local (ΔR).
+- Las muestras sin edad o sin error no se exportan y se dice cuáles son. Si una sección
+  tiene un ciclo, salen sus fechas pero no su orden.
+- Cada exportación va en una carpeta nueva: nunca reemplaza un script ya modificado.
+
 ---
 
 ## [0.11.0] — 2026-12-29

@@ -245,6 +245,22 @@ ipcMain.handle('file:writeBinary', (_, bytes) => {
   return true
 })
 
+// The files with the dates go together in a new folder, inside the one the user chooses.
+// Nothing is replaced: the user may have changed the R script of an earlier export.
+const DATE_FILES = ['fechas.csv', 'orden.csv', 'analisis.R']
+ipcMain.handle('dialog:saveDates', async (_, files, name) => {
+  if (!mainWindow || !Array.isArray(files) || !files.every(f => DATE_FILES.includes(f.name) && typeof f.text === 'string')) return null
+  const result = await dialog.showOpenDialog(mainWindow, { defaultPath: startDir(), properties: ['openDirectory', 'createDirectory'] })
+  if (result.canceled || !result.filePaths.length) return null
+  const base = path.join(result.filePaths[0], path.basename(String(name)).slice(0, 100))
+  let dir = base
+  for (let n = 2; fs.existsSync(dir); n++) dir = `${base}_${n}`
+  fs.mkdirSync(dir)
+  for (const f of files) fs.writeFileSync(path.join(dir, f.name), f.text, 'utf8')
+  keepDir(dir)
+  return dir
+})
+
 ipcMain.on('menu:setlang', (_, lang) => {
   currentLang = lang
   buildMenu()

@@ -25,7 +25,7 @@ de la distribución un dibujo. Cada paso solo depende del anterior.
 | Ayuda | `js/help.js`, `help/` |
 | Estilos | `js/estratos.js`, `js/corte.js`, `css/` |
 | Módulos | `js/modules.js`, `js/import.js`, `js/importers/` |
-| Exportar | `js/gpkg.js`, `js/qgis.js` (proyecto de QGIS dentro), `js/gpkgback.js` (traer lo editado en QGIS); SVG, PNG y GeoJSON en `js/main.js` |
+| Exportar | `js/gpkg.js`, `js/qgis.js` (proyecto de QGIS dentro), `js/gpkgback.js` (traer lo editado en QGIS); `js/exporters/dates.js` (fechas para R, sin pantalla), `js/datesexport.js` (su cuadro) y `r/` (el script); SVG, PNG y GeoJSON en `js/main.js` |
 
 Unas 3.300 líneas propias. Sin framework y sin paso de compilación: lo que está en
 el repositorio es lo que se ejecuta.
@@ -67,6 +67,7 @@ usan una carpeta temporal.
 | `importar.test.mjs` | `.hm` y `.lst` dan la misma matriz; archivos cortados o dañados |
 | `csv.test.mjs` | Separadores, acentos, números, columnas y filas con errores. La conversión de UTM se compara con valores de PROJ, la librería de QGIS |
 | `capas.test.mjs` | GeoJSON y Shapefile: geometrías, datos y sistemas de coordenadas. KML y GeoPackage se prueban con la app abierta. `datos/` tiene archivos inventados, escritos con GDAL |
+| `fechas.test.mjs` | Exportar fechas: el orden, sin pares que falten ni sobren, también en 40 matrices al azar; columnas, curva propuesta, y que el script de R sea el mismo en los dos idiomas |
 | `rendimiento.test.mjs` | Avisa si el cálculo se vuelve mucho más lento |
 | `ayuda.test.mjs` | Páginas de ayuda: iguales en los dos idiomas, y sin textos, ejemplos ni enlaces que no existan |
 | `app.test.mjs` | La app abierta: vistas, estilos, idiomas, deshacer, archivo manipulado, guardar, abrir y última carpeta. También que no se conecte a nada salvo al fondo del mapa |
@@ -178,7 +179,7 @@ registerModule('importer', { id:'arched', name:'ArchEd', exts:['hm','lst','txt']
 |---|---|---|
 | `importer` | bytes → unidades y relaciones | ArchEd (0.8.0) |
 | `view` | una pestaña con su página de ayuda | Ayuda (0.9.0) |
-| `exporter` | proyecto → archivo | rcarbon y nimbleCarbon |
+| `exporter` | proyecto → archivos | rcarbon y nimbleCarbon (0.12.0) |
 | `layer` | archivo → puntos, líneas y polígonos | GeoJSON, KML, GeoPackage, Shapefile (0.10.0) |
 | `analysis` | proyecto → tabla, gráfica o avisos | SPD |
 
@@ -234,11 +235,18 @@ Lo que EchM puede aportar es **la estratigrafía junto a las fechas**. De la mat
 
 | Salida | Contenido |
 |---|---|
-| `fechas.csv` | `id, sitio, seccion, ue, nivel, edad, error, material, curva` |
+| `fechas.csv` | `id, muestra, sitio, seccion, ue, edad, error, material, curva` |
 | `orden.csv` | `mas_reciente, mas_antigua`: solo pares necesarios, sin redundantes |
-| `analisis.R` | carga los dos archivos y deja listo un primer análisis |
+| `analisis.R` | carga los dos archivos, calibra, dibuja y prepara los datos de nimbleCarbon |
 | `modelo.oxcal` | el mismo orden, en el lenguaje de OxCal |
 
+- **Hecho en la 0.12.0:** los tres primeros. Las unidades iguales o contemporáneas son un
+  solo paso de la secuencia, como en la matriz: no hay orden entre sus muestras, pero sí con
+  las demás. Una relación con error (una contradicción) no cuenta, y se avisa.
+- **El script** es fijo, uno por idioma (`renderer/r/`), y solo cambian los textos. No lleva
+  nada del proyecto dentro: un nombre podría ejecutarse como código. Las pruebas del
+  repositorio no lo ejecutan, porque piden R: **si se cambia, hay que probarlo en R** con
+  Monte Tláloc, una sola fecha, una fecha fuera de la curva, Marine20 y sin `orden.csv`.
 - **rcarbon y nimbleCarbon.** rcarbon calibra y hace las SPD a partir de las edades y sus
   errores; nimbleCarbon ajusta modelos bayesianos. Los dos CSV bastan para ambos. Es lo
   más sencillo y lo primero que conviene hacer. nimbleCarbon necesita R y un compilador

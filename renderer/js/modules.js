@@ -4,7 +4,8 @@
 //   importer  {id, name, exts:['hm'], read(bytes, ext) → see importers/arched.js}
 //   layer     {id, exts:['kml'], read(bytes,{side,table}) → see layers/geojson.js,
 //             tables(bytes) → [{table,name,count,kinds}], if a file may hold several}
-const MODULES={importer:[],layer:[]};
+//   exporter  {id, name, build(project,options) → {files:[{name,text}], …}, see exporters/dates.js}
+const MODULES={importer:[],layer:[],exporter:[]};
 function registerModule(kind,def){
   if(!MODULES[kind])throw new Error('Unknown kind of module: '+kind);
   MODULES[kind]=MODULES[kind].filter(m=>m.id!==def.id).concat(def);

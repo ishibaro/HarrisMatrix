@@ -67,8 +67,8 @@ Marcas: `[x]` hecho · `[ ]` pendiente · `[?]` falta decidir · `[-]` descartad
 ## Cronología
 
 - [x] ~~Muestras de C14 por unidad, con fecha nominal~~ (0.6)
-- [ ] CSV de fechas para rcarbon y nimbleCarbon, con el contexto de cada muestra (0.12.0)
-- [ ] Tabla de restricciones: qué fecha debe ser anterior a cuál, según la matriz
+- [x] ~~CSV de fechas para rcarbon y nimbleCarbon, con el contexto de cada muestra~~ (0.12.0)
+- [x] ~~Tabla de restricciones: qué fecha debe ser anterior a cuál, según la matriz~~ (0.12.0)
 - [ ] Script de OxCal a partir de la matriz
 - [ ] Calibrar en la app (IntCal20, SHCal20 y Marine20) (0.13.0)
 - [ ] SPD por sección (0.13.0); después, por sitio o conjunto, con aviso si hay pocas fechas. Hay un
